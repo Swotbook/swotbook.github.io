@@ -17,10 +17,10 @@ const DECKS = {ma:() => import('./data/cards-maths.js'), ph:() => import('./data
 const loaded = {};
 
 /* Maths keeps its cards in lists, and each topic says which ones are its: 'list 0 2 5, another-list' */
-const drawn = (k, cards, from) => from.split(',').flatMap(x => {
+const drawn = (k, cards, from, not) => from.split(',').flatMap(x => {
   const [src, ...n] = x.trim().split(' '), L = cards[src] || [];
   return (n.length ? n.map(Number) : L.map((_, i) => i)).filter(i => L[i]).map(i => { const [q, a, s, w] = L[i]; return {id:`p:${k}-${src}:${i}`, q, a, s, w}; });
-});
+}).filter(c => !not || !drawn(k, cards, not).some(x => x.id === c.id));
 
 /* A deck's `alias` lends its cards to other boards' topics: a list of topic ids, or [id, [card numbers], option].
    Cards keep the ids of the deck they come from, so progress follows a card wherever it is shown. */
@@ -72,7 +72,7 @@ export async function setCourse(sel = {}) {
   SUBJ = subj; KEYS = [...keys, ...own.map(([k]) => k)]; SPECS = specs; PMT = pmt; PAST = past; HOME = home; BASE = base; EXAMS = exams;
   ALL_TOPICS = keys.flatMap(k => subj[k].papers.flatMap(p => p.ids));
   LEARN = Object.assign({}, ...keys.map(k => loaded[k]?.default || {}));
-  for (const k of keys) if (loaded[k]?.cards) for (const [id, t] of Object.entries(loaded[k].default)) LEARN[id] = {s:t.s, any:true, x:drawn(k, loaded[k].cards, t.from)};
+  for (const k of keys) if (loaded[k]?.cards) for (const [id, t] of Object.entries(loaded[k].default)) LEARN[id] = {s:t.s, any:true, x:drawn(k, loaded[k].cards, t.from, t.not?.[sel[k]])};
   /* x = lent cards; xv = lent cards for each option */
   for (const k of keys) for (const [id, a] of Object.entries(loaded[k]?.alias?.[sel[k]] || {}))
     LEARN[id] = Array.isArray(a) ? {x:lend(loaded[k].default, a)} : {xv:Object.fromEntries(Object.entries(a.v).map(([n, l]) => [n, lend(loaded[k].default, l)]))};

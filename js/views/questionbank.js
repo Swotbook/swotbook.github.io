@@ -50,7 +50,7 @@ function whyNext(q) {
   const b = bestOf(q.id), c = S.conf[q.topic], P = lostOn()[q.topic];
   return b ? `You got ${b.s} out of ${b.m}, ${ago(b.d)}.` : P ? `This topic cost you marks in ${esc(paperName(P) || 'a past paper')}.` : c === 1 || c === 2 ? `You rated this topic ${c === 1 ? 'red' : 'amber'}.` : S.exq.some(a => a.topic === q.topic) ? '' : 'You haven’t tried this topic yet.';
 }
-const mins = q => Math.max(1, Math.round(timeFor(q.k, q.m, S.prefs.timer === 'extra' ? 'extra' : 'on') / 60));
+const mins = q => Math.max(1, Math.round(timeFor([q], S.prefs.timer === 'extra' ? 'extra' : 'on') / 60));
 const nextCard = q => `<section class="panel nq" aria-labelledby="nqT"><h3 id="nqT">Next question</h3>
     <p class="note">${esc(placeOf(q))}\u00a0· ${nb(plural(q.m, 'mark'))}\u00a0· ${nb(`about ${mins(q)} min`)}</p>
     <p class="nq-q">${show(brief(q), q.k)}</p>

@@ -40,7 +40,7 @@ export function kindsFor(id) {
   const r = topicRef(id), F = r && !r.own && files[r.k]; if (!F) return [];
   const at = s => (s || '').split(' ').filter(Boolean).map(i => kindsIn(r.k).get(i)).filter(Boolean), lent = F.lent?.[board(r.k)];
   if (lent) return at(lent[id]);
-  const opt = optionOf(r); return [...(F.default[id] || []), ...at(F.also?.[id])].filter(x => !x.o || x.o === opt);
+  const opt = optionOf(r); return [...(F.default[id] || []), ...at(F.also?.[id])].filter(x => (!x.o || x.o === opt) && (!x.on || x.on.split(' ').includes(board(r.k))));
 }
 export const kindBy = (k, id) => kindsIn(k).get(id);
 

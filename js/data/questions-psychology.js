@@ -460,7 +460,7 @@ export default {
  "ps-review-of-studies":[
   {m:4, q:"Evaluate the ethics of Watson and Rayner's (1920) study of Little Albert.", ms:[
     ["1", "Albert was made frightened and upset on purpose, so he wasn't protected from harm", /harm|distress|upset|frighten|scared|fear/],
-    ["1", "The fear wasn't removed before he left, so it may have lasted", /(not|never|n't).{0,30}(remov|revers|extinguish|undone|treated|decondition)|lasted|long-?term|afterwards/],
+    ["1", "The fear wasn't removed before he left, so it may have lasted", /(not|never|can'?t|couldn'?t|wasn'?t|weren'?t|didn'?t).{0,30}(remov|revers|extinguish|undone|treated|decondition)|lasted|long-?term|afterwards/],
     ["1", "He was a baby, so he couldn't agree to take part or ask to stop, and it isn't clear what his mother had been told", /consent|withdraw|mother|agree|ask to stop|leave the study/],
     ["1", "But there were no formal ethical guidelines in 1920", /guideline|ethical code|code of (ethics|conduct)|at the time|no rules/],
     ["1", "But it showed that fears can be learned, which helped to develop treatments for phobias", /phobia|treatment|therap|desensiti|benefit/]],

@@ -18,7 +18,7 @@ export const plain = s => String(s ?? '').normalize('NFC')
   .replace(/(\d+) ?([½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞])/g, (m, a, c) => `(${a}+${VUL[c]})`).replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g, c => VUL[c])
   .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾ˣʸᵗⁿᵏᐟ]+/g, r => `^(${[...r].map(c => SUP[c]).join('')})`)
   .replace(/log([₀-₉ₐ]+)/g, (m, b) => `log_(${[...b].map(c => SUB[c]).join('')})`)
-  .replace(/[−–—‒]/g, '-').replace(/[×∙⋅·]/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi').replace(/[θϑ]/g, 'θ').replace(/√/g, 'sqrt').replace(/∛/g, 'cbrt').replace(/[‘’′]/g, "'").replace(/[\u00a0\u2009\u202f]/g, ' ')
+  .replace(/[−–—‒]/g, '-').replace(/[×∙⋅·]/g, '*').replace(/÷/g, '/').replace(/π/g, 'pi').replace(/[θϑ]/g, 'θ').replace(/√/g, 'sqrt').replace(/∛|cube ?root(?: of)? ?/gi, 'cbrt').replace(/(?:square ?)?root(?: of)? ?/gi, 'sqrt').replace(/[‘’′]/g, "'").replace(/[\u00a0\u2009\u202f]/g, ' ')
   .replace(/[[{]/g, '(').replace(/[\]}]/g, ')').replace(/\*\*/g, '^').replace(/(^|[^\d.])(\d+) +(\d+)\/(\d+)(?![\d.])/g, '$1($2+$3/$4)').replace(/(\d),(?=\d{3}(?!\d))/g, '$1').trim();
 
 /* the pieces: numbers, letters, names of functions and signs */

@@ -1145,7 +1145,7 @@ export default {
     if (R.b()) return {q:`X ~ N(${m}, σ²) and P(X ${hi ? '>' : '<'} ${N(x)}) = ${N(p)}. Find σ, to 3 significant figures.`, a:V(S1, 'σ ='), s:['Turn the probability into a z value, then use z = (x − μ)/σ.', `z = ${dp(z, 4)}`, `${dp(z, 4)} = (${N(x)} − ${m})/σ`, `σ = ${N(x - m)} ÷ ${z < 0 ? `(${dp(z, 4)})` : dp(z, 4)} = ${sf(S1)}`]};
     return {q:`X ~ N(μ, ${N(s)}²) and P(X ${hi ? '>' : '<'} ${N(x)}) = ${N(p)}. Find μ, to 3 significant figures.`, a:V(M1, 'μ ='), t:[[V(x + z * s), 'Check the sign: is the mean above or below that value?']], s:['Turn the probability into a z value, then use z = (x − μ)/σ.', `z = ${dp(z, 4)}`, `${dp(z, 4)} = (${N(x)} − μ)/${N(s)}`, `μ = ${N(x)} ${z < 0 ? '+' : '−'} ${dp(Math.abs(z), 4)} × ${N(s)} = ${sf(M1)}`]};
   }},
-  {id:'no-approx', n:'Instead of the binomial', g(R) {
+  {id:'no-approx', on:'edexcel', n:'Instead of the binomial', g(R) {
     const n = R.i(8, 30) * 10, p = R.i(6, 14) / 20, m = n * p, v = m * (1 - p), s = Math.sqrt(v), hi = R.b(), r = Math.round(m + R.p([-1, 1]) * R.i(4, 16) / 10 * s), b = hi ? r - .5 : r + .5, P0 = hi ? 1 - phi((b - m) / s) : phi((b - m) / s);
     return {q:`X ~ B(${n}, ${N(p)}). Use a normal approximation, with a continuity correction, to estimate P(X ${hi ? '≥' : '≤'} ${r}), to 3 significant figures.`, a:V(P0), t:[[V(hi ? 1 - phi((r - m) / s) : phi((r - m) / s)), `Use the continuity correction: P(X ${hi ? '≥' : '≤'} ${r}) becomes P(Y ${hi ? '>' : '<'} ${N(b)}).`]], s:['Match the mean np and the variance np(1 − p), then go half a unit further so the end value is included.', `Mean = ${N(m)}, variance = ${N(v)}`, `P(X ${hi ? '≥' : '≤'} ${r}) ≈ P(Y ${hi ? '>' : '<'} ${N(b)})`, `= ${sf(P0)}`]};
   }},

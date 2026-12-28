@@ -253,7 +253,7 @@ export function items() {
     if (mk || mz || pd.length && !a) ;   // a mini mock or a past paper is today's exam practice
     else if (bx) L.push(bx);
     else if (a) L.push({id:'exam', k:a.k, t:'Exam question', b:topicLabel(a.topic), m:0, done:true, note:`${a.s}/${a.m} marks`});
-    else if (xq) L.push({id:'exam', k:xq.k, t:'Exam question', b:`${topicLabel(xq.topic)} · ${nb(plural(xq.m, 'mark'))}`, m:Math.round(timeFor(xq.k, xq.m) / 60) + 1, done:false,
+    else if (xq) L.push({id:'exam', k:xq.k, t:'Exam question', b:`${topicLabel(xq.topic)} · ${nb(plural(xq.m, 'mark'))}`, m:Math.round(timeFor([xq]) / 60) + 1, done:false,
       s:`${esc(topicLabel(xq.topic))} · ${plural(xq.m, 'mark')}`, go:started(xq.id) ? ['Carry on', () => openQuestion(xq.id, 'today', true)] : ['Try the question', () => openQuestion(xq.id, 'today')], more:[['Another one', swapQuestion], ['Mini mock', () => openMock(xq.k, 'today')]]});
     else if (waiting) L.push({id:'exam', t:'Exam question', b:'Finding one for you', s:'', m:0, done:false, wait:true, more:[]});
   }

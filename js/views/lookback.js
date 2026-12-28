@@ -9,7 +9,7 @@ import { addCards, deleteCard } from '../decks.js';
 import { same, MAX_Q } from '../parsecards.js';
 import { marksOf, levelAt, dur, attemptsOf } from '../questions.js';
 import { notice } from '../xp.js';
-import { show, lines, passage } from '../maths.js';
+import { show, lines, passage, around } from '../maths.js';
 import { typed } from '../typed.js';
 import { sfx } from '../sound.js';
 
@@ -20,8 +20,8 @@ const ticked = (q, a) => a.p?.length === q.ms.length ? [...a.p].map(x => x === '
 export const missed = (q, a) => { const T = a.s < a.m ? ticked(q, a) : null; return T ? q.ms.filter((x, i) => !T[i]) : []; };
 
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.6 4 4L18.5 7.8"/></svg>';
-const point = (x, k, on) => `<li${on == null ? '' : ` class="${on ? 'got' : 'no'}"`}>${on == null ? '' : `<span class="pt">${on ? TICK : ''}</span>`}<span class="code">${esc(x[0])}</span><span>${lines(x[1], k)}${on == null ? '' : `<span class="sr">${on ? ' You got this.' : ' You missed this.'}</span>`}</span></li>`;
-const points = (L, q, T) => `<ul class="ms look" style="--n:${Math.max(...q.ms.map(x => String(x[0]).length))}">${L.map((x, i) => point(x, q.k, T?.[i])).join('')}</ul>`;
+const point = (x, k, on, V) => `<li${on == null ? '' : ` class="${on ? 'got' : 'no'}"`}>${on == null ? '' : `<span class="pt">${on ? TICK : ''}</span>`}<span class="code">${esc(x[0])}</span><span>${lines(x[1], k, V)}${on == null ? '' : `<span class="sr">${on ? ' You got this.' : ' You missed this.'}</span>`}</span></li>`;
+const points = (L, q, T) => `<ul class="ms look" style="--n:${Math.max(...q.ms.map(x => String(x[0]).length))}">${L.map((x, i) => point(x, q.k, T?.[i], around(q.q, q.k))).join('')}</ul>`;
 
 /* ---------- a flashcard of what you missed ----------
    The question on the front, with its data if that's short, and the points on the back: four at most, or it's no longer a flashcard */
@@ -45,12 +45,12 @@ export function missedBlock(q, a) {
 /* ---------- the whole answer ----------
    o: {head, foot} the question above it and the buttons below */
 export function lookPage(q, a, {head, foot}) {
-  const goes = attemptsOf(q.id).sort((x, y) => y.at - x.at), T = ticked(q, a), text = String(a.a || '').trim(), L = q.lv && a.l >= 0 ? q.lv[levelAt(q, a.s)] : null;
+  const goes = attemptsOf(q.id).sort((x, y) => y.at - x.at), T = ticked(q, a), text = String(a.a || '').trim(), L = q.lv && a.l >= 0 ? q.lv[levelAt(q, a.s)] : null, V = around(q.q, q.k);
   return `<article class="paper xlook" id="xLook" tabindex="-1">${goes.length > 1 ? `<div class="xgoes" role="group" aria-label="Your attempts">${goes.map(x => `<button type="button" class="ghost x" data-look="${esc(x.id)}" aria-pressed="${x === a}">${fmtDay(x.d)} <b>${x.s}/${x.m}</b></button>`).join('')}</div>` : ''}
     ${head}
     <div class="mgrid">
       <section><h4>Your answer<small>${fmtDay(a.d)}${a.t >= 5 ? `, ${dur(a.t)}` : ''}</small></h4>
-        ${text ? `<div class="yourans">${typed(a.a, q.k)}</div>` : `<p class="onp">${a.w ? 'You did this one on paper.' : 'You didn’t type anything for this one.'}</p>`}
+        ${text ? `<div class="yourans">${typed(a.a, q.k, V)}</div>` : `<p class="onp">${a.w ? 'You did this one on paper.' : 'You didn’t type anything for this one.'}</p>`}
         ${a.f ? `<p class="aifb"><b>Claude’s feedback.</b> ${lines(a.f, q.k)}</p>` : ''}</section>
       <section><h4>Mark scheme</h4>
         ${T ? '' : '<p class="note">Your ticks weren’t kept for this one.</p>'}
@@ -58,8 +58,8 @@ export function lookPage(q, a, {head, foot}) {
         ${L ? `<p class="lk-lv"><b>${esc(L[0])}: ${L[1]}–${L[2]} marks</b><span>${show(L[3])}</span></p>` : ''}
         <div class="total"><span>Your mark</span><b>${a.s}</b><span>out of ${a.m}</span></div>
         ${missed(q, a).length ? cardButton(q, a) : ''}
-        ${q.model ? `<details class="model" open><summary>Model answer</summary>${passage(q.model, q.k)}</details>` : ''}
-        ${q.tip ? `<p class="tip"><b>Examiner’s tip.</b> ${show(q.tip, q.k)}</p>` : ''}</section>
+        ${q.model ? `<details class="model" open><summary>Model answer</summary>${passage(q.model, q.k, V)}</details>` : ''}
+        ${q.tip ? `<p class="tip"><b>Examiner’s tip.</b> ${show(q.tip, q.k, V)}</p>` : ''}</section>
     </div>
     <div class="row xfoot">${foot}</div></article>`;
 }

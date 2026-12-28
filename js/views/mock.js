@@ -34,8 +34,8 @@ const keep = open => { kept = Date.now(); if (M) { M.at = kept; M.open = !!open;
 const fresh = () => { if (P.get() === M) return false; M = P.get(); return true; };
 const mode = () => S.prefs.timer || 'on', box = () => $('mmBox');
 const sum = (L, f) => L.reduce((a, x) => a + f(x), 0), marks = L => sum(L, q => q.m);
-/* the whole minutes allowed for m marks */
-const limit = (k, m) => Math.ceil(timeFor(k, m, mode()) / 60) * 60;
+/* the whole minutes allowed for some questions, or for m marks of questions like them */
+const limit = (L, m) => Math.ceil(timeFor(L, mode(), m) / 60) * 60;
 const mins = s => { const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return [h && `${h} h`, m && `${m} min`].filter(Boolean).join(' ') || '0 min'; };
 const paperName = x => `${SUBJ[x.k]?.name || ''} mini mock${x.name ? ` · ${x.name}` : ''}`;
 
@@ -69,7 +69,7 @@ function scopes(k) {
   return L.filter(([id, , q]) => id === 'all' || (marks(q) >= LEAST && (!['mine', 'weak'].includes(id) || q.length < known.length))).map(([id, name, list, own, mine]) => ({id, name, list, own, m:marks(list), mine:mine || id === 'mine'}));
 }
 /* one for the weekend: 20 marks on the topics you've started, or null if you haven't started enough of them. Its questions must be loaded */
-export function mockFor(k) { const sc = scopes(k).find(x => x.mine), n = SIZES[0]; return sc && marks(usable(sc.list, n)) >= n ? {scope:sc.id, n, m:Math.round(limit(k, n) / 60)} : null; }
+export function mockFor(k) { const sc = scopes(k).find(x => x.mine), n = SIZES[0]; return sc && marks(usable(sc.list, n)) >= n ? {scope:sc.id, n, m:Math.round(limit(sc.list, n) / 60)} : null; }
 /* no single question takes more than about four fifths of a paper */
 const usable = (list, want) => list.filter(q => q.m <= Math.max(want * .8, 4));
 /* questions adding up to about the marks you asked for: spread over topics, mostly ones you haven't tried or didn't do well
@@ -110,7 +110,7 @@ async function renderSet() {
       ${subj.length > 1 ? `<div class="lrow"><span class="lab">Subject</span><div class="seg fc-subj" role="group" aria-label="Subject">${subj.map(x => `<button type="button" data-mk="${x}" aria-pressed="${x === k}">${esc(SUBJ[x].name)}</button>`).join('')}</div></div>` : ''}
       <div class="lrow"><label class="lab" for="mmScope">Topics</label><select id="mmScope">${L.map(x => `<option value="${x.id}" ${x === sc ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
       ${unset(k).map(o => `<div class="lrow"><span class="lab">${esc(o.t)}<small>Choose your option to include it</small></span>${optionMenu(o)}</div>`).join('')}
-      <div class="lrow"><span class="lab">Length</span><div class="mm-size" role="group" aria-label="Length">${sizes.map(n => `<button type="button" data-ms="${n}" aria-pressed="${n === O.size}"><b>${n} marks</b><small>${mode() === 'off' ? 'no limit' : mins(limit(k, n))}</small></button>`).join('')}</div></div>
+      <div class="lrow"><span class="lab">Length</span><div class="mm-size" role="group" aria-label="Length">${sizes.map(n => `<button type="button" data-ms="${n}" aria-pressed="${n === O.size}"><b>${n} marks</b><small>${mode() === 'off' ? 'no limit' : mins(limit(sc.list, n))}</small></button>`).join('')}</div></div>
       <div class="lrow"><span class="lab">Timer</span>${timerSeg()}</div>
       <div class="lrow"><span class="lab">Answer</span>${paperSeg(k)}</div>
       <div class="row mm-start"><button type="button" class="big-btn" id="mmStart">Start${on ? ' a new one' : ''}</button><button type="button" class="ghost" id="mmBack">Back</button></div>
@@ -123,7 +123,7 @@ export const pastRow = z => `<li><button type="button" class="mm-row" data-mz="$
 function start() {
   const sc = scopes(O.k).find(x => x.id === O.scope) || scopes(O.k)[0], L = build(sc, O.size); if (!L.length) return;
   const m = marks(L), was = M; qs = L;
-  stopAll(); dropPhotos(pics); allSaid = ''; M = {k:O.k, name:/^[py]/.test(sc.id) ? sc.name : '', ids:L.map(q => q.id), m, paper:onPaper(O.k), seen:[], lim:mode() === 'off' ? 0 : limit(O.k, m), state:'write', i:0, used:0, t:L.map(() => 0), a:L.map(() => ''), up:false, over:false, sh:null};
+  stopAll(); dropPhotos(pics); allSaid = ''; M = {k:O.k, name:/^[py]/.test(sc.id) ? sc.name : '', ids:L.map(q => q.id), m, paper:onPaper(O.k), seen:[], lim:mode() === 'off' ? 0 : limit(L), state:'write', i:0, used:0, t:L.map(() => 0), a:L.map(() => ''), up:false, over:false, sh:null};
   keep(true); paper(); sfx('begin');
   if (was) notice('Your other paper was thrown away.', () => { M = was; keep(); resumeMock(); });
 }

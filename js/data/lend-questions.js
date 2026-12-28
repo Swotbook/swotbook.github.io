@@ -7,7 +7,7 @@
    Maths is the same on every board, and its questions were written when it had fewer, bigger topics: this says where each
    one belongs now that it's split by year. */
 const MATHS = {
-  'ma-proof':'proof 0 2 3',
+  'ma-proof':'proof 0 2 3 4',
   'ma-algebra-and-functions':'algebra-and-functions 3, quadratics',
   'ma-equations-and-inequalities':'algebra-and-functions 1, equations-and-inequalities',
   'ma-coordinate-geometry':'coordinate-geometry 2 3, straight-lines',
@@ -15,22 +15,22 @@ const MATHS = {
   'ma-polynomials-and-factor-theorem':'algebra-and-functions 0, polynomials-and-factor-theorem',
   'ma-binomial-expansion':'sequences-and-series 2, binomial-expansion',
   'ma-trigonometry':'trigonometry 0, trig-identities-and-equations',
-  'ma-vectors':'vectors 1 3 4',
-  'ma-differentiation':'differentiation 0 2 1, paper-2-mixed-pure-practice 0, differentiation 4',
-  'ma-integration':'integration 0 1 4',
-  'ma-data-presentation-and-interpretation':'data-presentation-and-interpretation 1 3',
+  'ma-vectors':'vectors 1 3 4 5',
+  'ma-differentiation':'differentiation 0 2 5 1, paper-2-mixed-pure-practice 0, differentiation 4',
+  'ma-integration':'integration 0 1 5 4',
+  'ma-data-presentation-and-interpretation':'data-presentation-and-interpretation 1 3 4',
   'ma-charts-and-outliers':'data-presentation-and-interpretation 0, charts-and-outliers',
   'ma-correlation-and-regression':'data-presentation-and-interpretation 2, correlation-and-regression',
   'ma-probability':'probability 0 2 4',
-  'ma-statistical-distributions':'statistical-distributions 0 2 4',
-  'ma-hypothesis-testing':'hypothesis-testing 0 1 3',
+  'ma-statistical-distributions':'statistical-distributions 0 2 4 5',
+  'ma-hypothesis-testing':'hypothesis-testing 0 1 3 4',
   'ma-kinematics':'kinematics 0 3 4',
-  'ma-forces-and-newton-s-laws':'forces-and-newton-s-laws 1 2 4',
+  'ma-forces-and-newton-s-laws':'forces-and-newton-s-laws 5 1 4 6',
   'ma-variable-acceleration':'kinematics 2, variable-acceleration',
   'ma-proof-by-contradiction':'proof 1, proof-by-contradiction',
   'ma-partial-fractions':'paper-2-mixed-pure-practice 1, partial-fractions',
   'ma-functions-and-modulus':'algebra-and-functions 2, functions-and-modulus',
-  'ma-sequences-and-series':'sequences-and-series 0 1 3',
+  'ma-sequences-and-series':'sequences-and-series 0 1 3 4 5',
   'ma-radians':'trigonometry 2, radians',
   'ma-compound-and-double-angles':'trigonometry 1 3, compound-and-double-angles',
   'ma-parametric-equations':'paper-2-mixed-pure-practice 2 3, parametric-equations',
@@ -42,8 +42,10 @@ const MATHS = {
   'ma-further-hypothesis-testing':'hypothesis-testing 2, further-hypothesis-testing',
   'ma-friction-and-slopes':'forces-and-newton-s-laws 0 3, friction-and-slopes',
   'ma-projectiles':'kinematics 1, projectiles'};
+/* only Edexcel asks for a normal approximation with a continuity correction */
+const LESS = {...MATHS, 'ma-normal-distribution':'statistical-distributions 1 3, normal-distribution 0'};
 export const LENT = {
-  ma:{edexcel:MATHS, aqa:MATHS, ocr:MATHS},
+  ma:{edexcel:MATHS, aqa:LESS, ocr:LESS},
   ch:{
     aqa:{
       'ch-atomic-structure':'atomic-structure, electrons-and-bonding 1',
@@ -179,8 +181,9 @@ export const LENT = {
       'ge-global-systems-and-global-governance':'globalisation 0 2 4, superpowers 2, global-development-and-connections 10',
       'ge-changing-places':'shaping-places 2 4 7 10',
       'ge-your-option-urban-population-or-resource-security':{'Contemporary urban environments':'contemporary-urban-environments, shaping-places 9', 'Resource security':'the-water-cycle-and-water-insecurity 2 4 5, the-carbon-cycle-and-energy-security 1 2 4'},
-      'ge-geographical-skills':'synoptic-investigation-skills 0 1'},
+      'ge-geographical-skills':'geographical-skills 0 1 2 5 6 7 8 9, synoptic-investigation-skills 0 1'},
     ocr:{
+      'ge-geographical-skills':'geographical-skills 0 1 2 3 5 6 7 8 9, synoptic-investigation-skills 0 1',
       'ge-landscape-systems-coastal-glaciated-or-dryland':{'Coastal landscapes':'landscape-systems 0 1 2 6', 'Glaciated landscapes':'landscape-systems 3 4 5 9 10'},
       'ge-earth-s-life-support-systems':'the-water-cycle-and-water-insecurity 0 3, the-carbon-cycle-and-energy-security 0 3',
       'ge-changing-spaces-making-places':'shaping-places 1 2 4 6 7 8 10',
@@ -196,10 +199,11 @@ export const LENT = {
       'ph-further-mechanics':'mechanics-and-materials 1 8, periodic-motion-6-1 0 3 4',
       'ph-periodic-motion-6-1':'periodic-motion-6-1 1 2 5 6 7 8',
       'ph-thermal-physics-6-2':'thermal-physics-6-2 0 2 3 5 6 9',
-      'ph-electric-fields':'electric-fields, capacitors 0 1 2 4 5 6 7, magnetic-fields 0 1 2 4 6 10 11',
-      'ph-waves':'waves 0 1 2 3 4 5 7 8 9, particles-and-radiation 0 1 2 7 8 10',
+      'ph-electric-fields':'electric-fields, capacitors 0 1 2 4 6 7, magnetic-fields 0 1 2 4 6 10 11',
+      'ph-waves':'waves 0 1 2 3 5 7 8, particles-and-radiation 0 1 2 7 8',
       'ph-particles-and-radiation':'particles-and-radiation 3 6, nuclear-physics 3, magnetic-fields 5',
-      'ph-nuclear-physics':'nuclear-physics 0 1 2 5 6 7 8',
+      'ph-nuclear-physics':'nuclear-physics 0 1 2 5 6 8',
+      'ph-gravitational-fields':'gravitational-fields 0 1 2 4 5 6 7',
       'ph-space':'option-topic 0 1 5 25',
       'ph-core-practicals':'required-practicals-12 0 1 3 4 5 7'},
     ocr:{
@@ -208,11 +212,12 @@ export const LENT = {
       'ph-materials':'mechanics-and-materials 2 10 12',
       'ph-newton-s-laws-and-momentum':'mechanics-and-materials 1 8',
       'ph-thermal-physics-6-2':'thermal-physics-6-2 0 1 2 3 5 6 7 9',
-      'ph-waves':'waves 0 1 3 4 5 7 8 9',
-      'ph-particles-and-radiation':'particles-and-radiation 0 1 2 8 10',
+      'ph-waves':'waves 0 1 3 4 5 7 8',
+      'ph-periodic-motion-6-1':'periodic-motion-6-1 0 1 2 3 4 7 8',
+      'ph-particles-and-radiation':'particles-and-radiation 0 1 2 8',
       'ph-magnetic-fields':'magnetic-fields 0 1 2 3 4 6 8 10 11',
-      'ph-nuclear-physics':'nuclear-physics 0 1 2 3 5 6 7 8 10, particles-and-radiation 3 6',
+      'ph-nuclear-physics':'nuclear-physics 0 1 2 3 5 6 8 10, particles-and-radiation 3 6',
       'ph-astrophysics-and-cosmology':'option-topic 0 1 5 25, particles-and-radiation 7',
       'ph-medical-imaging':'option-topic 7 8 9 28',
-      'ph-practical-skills-pag':'required-practicals-12'}}
+      'ph-practical-skills-pag':'required-practicals-12 0 1 3 4 5 6 7'}}
 };

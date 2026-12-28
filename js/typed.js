@@ -1,5 +1,5 @@
 /* What you typed, set the way the exam prints it, when it's shown back to you beside the model answer.
-   - the signs a keyboard hasn't got: sqrt(2), <=, +-, 2pir, nlambda, log2(8), int x^2 dx, e^-2x, 25oC, and √2gh is the root of all of it
+   - the signs a keyboard hasn't got: sqrt(2), 4 - root 5, <=, +-, 2pir, nlambda, log2(8), int x^2 dx, e^-2x, 25oC, and √2gh is the root of all of it
    - an x that means times: 4.4 x 10^-19, 9.81 x sin 25, force x distance
    - fractions: 1/2mv^2 is half of mv², not 1 over 2mv², and x^-1/2 is a power
    - units, with or without the ^ and the spaces: 9.8 m s^-2, 12ms-1 (m s⁻¹, never per millisecond), 5mmoldm-3, 4.0m/s^2, 25cm3, 9J
@@ -49,12 +49,12 @@ const SIGNS = [
   [/(^|[^A-Za-z])[Pp]i(?=(?:[rd][hlL]?|sqrt|ft|[a-dfhj-mq-su-zA-Z])?(?![A-Za-z]))(?! ?[-−+] ?[\d.]*[a-z]?j\b)/g, '$1π'], [/(\d)pi(?!nt|e|p|xel|ll|g|n(?![a-z]))/g, '$1π'],
   [/\bmu(?=([A-Zx]|mg)?(?![A-Za-z]|²|\^2))/g, (m, by, i, s) => !by && /\b[mM]v\b/.test(s) ? m : 'μ'], [/(\d ?)mu(?=[gsmACFJNVW](?![A-Za-z]))/g, '$1μ'], [/(^|[^A-Za-z]|\b[A-Zd]{1,3}(?=phi))(phi|sigma|epsilon|eta|tau)(?=[A-Z\d]{0,4}(?![A-Za-z]))(?! notation)/g, (m, a, w) => a + ({phi:'φ', sigma:'σ', epsilon:'ε', eta:'η', tau:'τ'})[w]], [/(^|[^A-Za-z]|\b[A-Za-z]{1,3})[Dd]elta ?(?=[A-Zxtpvmrhlθλωφ](?![a-z])|mc ?[\^²2])/g, '$1Δ'], [/(^|[\s(=×+−/-])([B-HJ-Zb-z]) (?=[φλθωρ](?![A-Za-z]))/g, '$1$2'],
   [/\blog(\d\d?)(?= ?[([]| \d| [a-z](?![a-z])|K[acpw]?(?![A-Za-z]))/g, (m, n) => 'log' + low(n)],
-  [/sqrt\s*(?=[\w(πθλωΔ])(?!(?:of|the|both|and)\b)/gi, '√'], [/√(?=(?:of|the|both|and)\b)/g, '√ '], [/<=/g, '≤'], [/>=/g, '≥'], [/(\d|[nrk)](?=!=[A-Za-z(]))!=/g, '$1! = '], [/!=|=\/=/g, '≠'], [/\bV_?\+ ?[-−–] ?V_?[-−–](?![\w(])/g, 'V₊ − V₋'], [/\+\/?-/g, '±'], [/-+>/g, '→'], [/=>/g, '⇒'], [/([\w)²³πθ] ?)\*(?= ?[\w(√π])/g, '$1×'],
+  [/(^|[\d(+\-−–±*×/=,] ?)root ?(?=\d|\((?!s\)|[^()]*(?:=|[a-z]{3}))[^()]{1,24}\))/gim, '$1√'], [/sqrt\s*(?=[\w(πθλωΔ])(?!(?:of|the|both|and)\b)/gi, '√'], [/√(?=(?:of|the|both|and)\b)/g, '√ '], [/<=/g, '≤'], [/>=/g, '≥'], [/(\d|[nrk)](?=!=[A-Za-z(]))!=/g, '$1! = '], [/!=|=\/=/g, '≠'], [/\bV_?\+ ?[-−–] ?V_?[-−–](?![\w(])/g, 'V₊ − V₋'], [/\+\/?-/g, '±'], [/-+>/g, '→'], [/=>/g, '⇒'], [/([\w)²³πθ] ?)\*(?= ?[\w(√π])/g, '$1×'],
   [/e\^([-−][A-Za-zθλμω]{1,2}\/(?:[A-Za-zτλ]{1,2}|\([A-Za-z]{2,3}\))|[-−]?(?:\d+(?:\.\d+)?)?[A-Za-zθλμω]{1,2})(?![A-Za-z(^])/g, (m, x) => x[1] ? `e^(${x})` : m],
   [/\bint(?:egral)?(?: (?=(?:[a-z]|\d+[a-z]*|(?:sin|cos|tan|sec|cosec|cot|ln)[a-z]?)(?![a-z])|[(√])|(?=[(\d√]))/g, '∫ '],
   DEGREE,
   /* a hyphen that's a minus sign */
-  [/(^|[\s(=[])[-–](?=[\d.]|(?:ln|log|sin|cos|tan)\b)/gm, '$1−'], [/(= ?)[-–](?=\S)/g, '$1−'], [/([<>≤≥≈≠] ?)[-–](?=[\d.√(π]|[a-z](?![a-z]))/g, '$1−'],
+  [/(^|[\s(=[])[-–](?=[\d.]|(?:ln|log|sin|cos|tan)\b)/gm, '$1−'], [/[-–](?=√)/g, '−'], [/(= ?)[-–](?=\S)/g, '$1−'], [/([<>≤≥≈≠] ?)[-–](?=[\d.√(π]|[a-z](?![a-z]))/g, '$1−'],
   [new RegExp(`([\\d)\\]%°²³πθλωρμφσετηε₀′]|\\b${WEE}[A-Za-z]{1,2}\\d?) - (?=[\\d(\\[√∫πθλωρμφσετηΔΣ.−]|${SYMBOL})`, 'g'), '$1 − '],
   [/(\d) ?x ?(?=10 ?(?:\^|[-−–]\d|[⁻⁰¹²³⁴-⁹]))/gi, '$1 × '], ...TENS];
 /* N0 and I0 are the values at the start, H0 and H1 are hypotheses */
@@ -167,4 +167,4 @@ function airy(t, k) {
   });
 }
 /* ready to show: your own cards and questions, and what you typed */
-export const proper = (s, k) => airy(keyed(s, k), k), typed = (s, k) => show(proper(s, k), k);
+export const proper = (s, k) => airy(keyed(s, k), k), typed = (s, k, V) => show(proper(s, k), k, V);

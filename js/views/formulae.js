@@ -17,7 +17,7 @@ const lab = 'errors graphs', lab2 = {'data-analysis-and-uncertainties':lab};
 const MAP = {
   ph:{
     aqa:{...lab2, 'measurements-and-their-errors':'errors', 'particles-and-radiation':'quantum particles', waves:'waves refraction', 'mechanics-and-materials':'motion forces energy materials', electricity:'circuits', 'periodic-motion-6-1':'circular shm', 'thermal-physics-6-2':'heat gases', 'gravitational-fields':'gravity', 'electric-fields':'electric', capacitors:'caps', 'magnetic-fields':'magnetic', 'nuclear-physics':'nuclear', 'required-practicals-12':lab, 'option-topic':'astro medical engineering turning electronics'},
-    edexcel:{...lab2, 'measurements-and-their-errors':'errors', 'mechanics-and-materials':'motion forces energy', electricity:'circuits', 'further-mechanics':'forces circular', 'electric-fields':'electric caps magnetic', 'particles-and-radiation':'particles magnetic', materials:'materials', waves:'waves refraction lenses quantum', 'thermal-physics-6-2':'heat gases', space:'stars', 'nuclear-physics':'nuclear', 'gravitational-fields':'gravity', 'periodic-motion-6-1':'shm', 'core-practicals':lab},
+    edexcel:{...lab2, 'measurements-and-their-errors':'errors', 'mechanics-and-materials':'motion forces energy', electricity:'circuits', 'further-mechanics':'forces circular', 'electric-fields':'electric caps magnetic', 'particles-and-radiation':'particles magnetic', materials:'materials', waves:'waves refraction lenses quantum', 'thermal-physics-6-2':'heat gases stars', space:'stars', 'nuclear-physics':'nuclear', 'gravitational-fields':'gravity', 'periodic-motion-6-1':'shm', 'core-practicals':lab},
     ocr:{...lab2, 'measurements-and-their-errors':'errors', 'mechanics-and-materials':'motion forces energy', materials:'materials', 'newton-s-laws-and-momentum':'forces', 'thermal-physics-6-2':'heat gases', 'periodic-motion-6-1':'circular shm', 'gravitational-fields':'gravity', 'astrophysics-and-cosmology':'stars quantum', electricity:'circuits', waves:'waves refraction', 'particles-and-radiation':'quantum', capacitors:'caps', 'electric-fields':'electric', 'magnetic-fields':'magnetic', 'nuclear-physics':'nuclear particles', 'medical-imaging':'imaging', 'practical-skills-pag':lab}},
   ch:{
     aqa:{'atomic-structure':'atoms', 'amount-of-substance':'moles', energetics:'energetics', kinetics:'kinetics', 'chemical-equilibria-le-chatelier-and-kc':'equilibrium', thermodynamics:'thermo', 'rate-equations':'rates', 'equilibrium-constant-kp':'equilibrium', 'electrode-potentials-and-cells':'cells', 'acids-and-bases':'acids', 'group-7-the-halogens':'moles', 'transition-metals':'colour moles', alkanes:'moles', alcohols:'moles', 'carboxylic-acids-and-derivatives':'moles', 'aromatic-chemistry':'moles', 'organic-analysis':'moles', 'organic-synthesis':'moles', 'amino-acids-proteins-and-dna':'analysis', chromatography:'analysis', 'required-practicals-12':'uncert moles energetics rates analysis'},
@@ -30,29 +30,27 @@ const MAP = {
     ocr:{'cell-structure':'cells rate', 'biological-molecules':'respiration rate', enzymes:'rate', 'biological-membranes':'rate', 'cell-division-diversity-and-organisation':'cells genes', 'exchange-surfaces':'exchange', 'transport-in-animals':'heart', 'transport-in-plants':'rate', 'communication-and-homeostasis':'rate', excretion:'nerves', 'neuronal-communication':'nerves', photosynthesis:'respiration rate', respiration:'respiration rate', biodiversity:'diversity populations', 'classification-and-evolution':'stats', 'patterns-of-inheritance':'genes stats', 'manipulating-genomes':'genes', 'cloning-and-biotechnology':'bacteria', ecosystems:'energy', 'populations-and-sustainability':'populations', 'practical-skills-pag':'rate bacteria stats'}},
 };
 const LETTER = {edexcel:'e', aqa:'a', ocr:'o', 'edexcel-a':'x', 'edexcel-b':'y'};
-/* whose exam booklets are marked. Elsewhere there's a line telling you to check */
-const MARKED = {ma:['edexcel', 'aqa', 'ocr'], ph:['aqa'], ch:['aqa']};
-const board = k => S.prefs.course?.[k] || '', map = k => MAP[k]?.[board(k)] || {}, marked = k => !!MARKED[k]?.includes(board(k));
+const board = k => S.prefs.course?.[k] || '', map = k => MAP[k]?.[board(k)] || {};
 const has = k => KEYS.includes(k) && !!LETTER[board(k)] && (k === 'ma' || !!MAP[k]);
 /* is there a sheet for this subject, or this topic? Known without loading anything */
 export const hasFormulae = k => has(k);
 export function topicFormulae(id) { const r = topicRef(id); return !!r && !r.own && has(r.k) && (r.k === 'ma' || r.k === 'ph' || !!map(r.k)[id.slice(3)]); }
 /* the link that opens it, for a topic (its id). For a subject (its key), in a mini mock, it's only what the exam gives you:
-   Chemistry's data sheet has no formulae on it, and only the boards marked here are certain */
-export const formulaeLink = (id, only) => (only ? marked(id) && has(id) && id !== 'ch' : topicFormulae(id)) ? `<button type="button" class="lk" data-fml="${esc(id)}"${only ? ' data-only' : ''}>Formulae</button>` : '';
+   nothing in Biology, and in Chemistry only OCR's data sheet has any formulae on it */
+export const formulaeLink = (id, only) => (only ? has(id) && id !== 'bi' && (id !== 'ch' || board(id) === 'ocr') : topicFormulae(id)) ? `<button type="button" class="lk" data-fml="${esc(id)}"${only ? ' data-only' : ''}>Formulae</button>` : '';
 
 let F = null, loading = null;
 export const formulaeReady = () => !!F;
 export const loadFormulae = () => loading ||= import('../data/formulae.js').then(m => { F = m.default; }).catch(() => { loading = null; });
 
-/* a subject's groups on your board, in order: [{id, t: its name, p: the part of the course it's in (Maths), x, w, r: its rows}] */
+/* a subject's groups on your board, in order: [{id, t: its name, p: the part of the course it's in (Maths), w, r: its rows}] */
 function groups(k) {
   const l = LETTER[board(k)], rows = g => g.r.filter(r => !r[4]?.b || r[4].b.includes(l)), G = F[k];
   if (k === 'ma') return topicGroups(k).flatMap(p => p.own ? [] : p.ids.map(id => ({id:id.slice(3), topic:id, p:p.p, t:topicRef(id).t, g:G[id.slice(3)]}))).filter(x => x.g).map(({g, ...x}) => ({...x, w:g.w, r:rows(g)}));
   const on = new Set(Object.values(map(k)).join(' ').split(' ')), opt = HOME[k] ? S.prefs.choice?.[k + '-Option topic'] : '';
-  return Object.entries(G).filter(([id, g]) => (on.has(id) || g.x) && (!g.o || g.o === opt)).map(([id, g]) => ({id, t:g.t, w:g.w, x:g.x, r:rows(g)})).filter(g => g.r.length);
+  return Object.entries(G).filter(([id, g]) => (on.has(id) || g.x) && (!g.o || g.o === opt)).map(([id, g]) => ({id, t:g.t, w:g.w, r:rows(g)})).filter(g => g.r.length);
 }
-const given = (k, r) => marked(k) && (r[2] || '').includes(LETTER[board(k)]);
+const given = (k, r) => (r[2] || '').includes(LETTER[board(k)]);
 
 /* ---------- finding one ---------- */
 const words = q => plain(q).split(/\s+/).filter(Boolean);
@@ -84,12 +82,14 @@ const row = r => `<li><span class="fm-n">${put(r[0], r)}</span><span class="fm-m
 const list = L => `<ul class="fm-l">${L.map(row).join('')}</ul>`;
 /* one deck of formulae for each subject. The cards to make are the ones you aren't given: of the groups at the top, or of every topic you've got to */
 const deckName = () => `${SUBJ[k].name} formulae`, theDeck = () => S.decks.find(d => d.k === k && d.f);
-const toLearn = part => groups(k).filter(g => part ? top.includes(g.id) : !g.x && !(g.topic && notYet(g.topic))).flatMap(g => g.r.filter(r => !given(k, r)));
+const toLearn = part => groups(k).filter(g => part ? top.includes(g.id) : !(g.topic && notYet(g.topic))).flatMap(g => g.r.filter(r => !given(k, r)));
 const toMake = part => { const d = theDeck(), have = new Set(d ? S.my.filter(c => c.topic === d.id).map(c => same(c.q)) : []); return toLearn(part).filter(r => !have.has(same(r[0]))); };
-const note = () => only ? 'These are the ones you’d be given. You have to know the rest.'
+/* Edexcel's Physics papers give you every formula: in the booklet, or in the question */
+const free = () => k === 'ph' && board(k) === 'edexcel', sheet = () => k === 'ch' ? 'data sheet' : 'exam booklet';
+const note = () => only ? `These are the ones you’d be given. ${free() ? 'If a question needs any other, it gives it to you.' : 'You have to know the rest.'}`
   : k === 'bi' ? 'Some questions give you the formula. Learn these, so you’re not relying on it.'
-  : k === 'ch' && marked(k) ? 'Your data sheet has no formulae on it, so learn these. <em>Given</em> means it’s in the question when you need it.'
-  : marked(k) ? '<em>Given</em> means it’s in your exam booklet. Learn the rest.' : 'Check your exam booklet to see which of these you’re given, and learn the rest.';
+  : k === 'ch' && board(k) !== 'ocr' ? 'Your data booklet has no formulae in it, so learn these. <em>Given</em> means it’s in the question when you need it.'
+  : `<em>Given</em> means it’s ${k === 'ch' ? 'on' : 'in'} your ${sheet()}. ${free() ? 'If a question needs any other, it gives it to you, but it’s quicker to know them.' : 'Learn the rest.'}`;
 /* under the groups at the top ('top') and at the end of the sheet ('all') */
 function cardsLine(part, made) {
   const d = theDeck(), L = only ? [] : toMake(part === 'top'), n = L.length, some = groups(k).some(g => (part !== 'top' || top.includes(g.id)) && g.r.some(r => given(k, r)));
@@ -105,7 +105,7 @@ function body(q = '') {
 }
 function draw() {
   const L = all ? KEYS.filter(has) : [];
-  dlg.innerHTML = `<div class="sh-top"><div class="sh-head"><h2 id="fmTitle" tabindex="-1">${only ? 'Your exam booklet' : `${esc(SUBJ[k].name)} formulae`}</h2><button type="button" class="hicon" data-x aria-label="Close">${X}</button></div>
+  dlg.innerHTML = `<div class="sh-top"><div class="sh-head"><h2 id="fmTitle" tabindex="-1">${only ? `Your ${sheet()}` : `${esc(SUBJ[k].name)} formulae`}</h2><button type="button" class="hicon" data-x aria-label="Close">${X}</button></div>
       ${L.length > 1 ? `<div class="seg" role="group" aria-label="Subject">${L.map(x => `<button type="button" data-fk="${x}" aria-pressed="${x === k}">${esc(SUBJ[x].name)}</button>`).join('')}</div>` : ''}
       <input type="search" id="fmFind" placeholder="Find a formula" aria-label="Find a formula" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></div>
     <div id="fmList">${body()}</div>`;

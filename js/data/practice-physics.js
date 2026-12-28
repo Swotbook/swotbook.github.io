@@ -1,5 +1,5 @@
 /* Quick practice for Physics, laid out like practice-maths.js: {id, n: what it practises, g: R => question}. The numbers are
-   new every time. Topics are AQA's; `lent` at the bottom says which kinds each topic has on the other boards.
+   new every time. Topics are AQA's; `lent` at the bottom says which kinds each topic has on the other boards (bd is the board, where a kind asks for less).
    o is the option a kind belongs to. d is the data it needs, as the data sheet gives it. Ids are saved with your results, so
    never change one. */
 import { X, V, Q, P, C, N, sf, sci, sci4, r4, eng, eng4, dp, up, big, rad, deg, and } from '../gen.js';
@@ -57,8 +57,8 @@ export default {
     if (k === 1) return {q:`A laser gives out ${N(W)} mW of light with a wavelength of ${l} nm. How many photons does it give out each second?`, d:K('h c'), a:Q(W * 1e-3 / E, '', 'photons'), s:['Work out the energy of one photon, then see how many fit into the energy given out each second.', `One photon: hc/λ = ${sci4(E)} J`, `Each second: ${N(W)} × 10⁻³ ÷ (${sci4(E)}) = ${sci(W * 1e-3 / E)}`]};
     const V0 = R.d(1.8, 9.5), E1 = r4(V0 * e), L0 = h * c / E1; return {q:`A photon has an energy of ${N(V0)} eV. Find its wavelength.`, d:K('h c eV'), a:Q(L0, '', 'm'), t:[[Q(h * c / V0), 'Change the energy into joules first.']], s:['Change eV to J first, then rearrange E = hc/λ.', `E = ${N(V0)} × 1.60 × 10⁻¹⁹ = ${sci4(E1)} J`, `λ = hc/E = 6.63 × 10⁻³⁴ × 3.00 × 10⁸ ÷ (${sci4(E1)}) = ${sci(L0)} m`]};
   }},
-  {id:'p-photoel', n:'The photoelectric effect', g(R) {
-    const [metal, w] = R.p([['sodium', 2.3], ['calcium', 2.9], ['zinc', 4.3], ['magnesium', 3.7], ['caesium', 2.1], ['aluminium', 4.1], ['potassium', 2.2]]), f = R.d((w + .8) * e / h / 1e15, 2.6, 2), E = r4(h * f * 1e15), W = r4(w * e), ke = r4(E - W), k = R.i(0, 2);
+  {id:'p-photoel', n:'The photoelectric effect', g(R, bd) {   // only AQA asks for the stopping potential
+    const [metal, w] = R.p([['sodium', 2.3], ['calcium', 2.9], ['zinc', 4.3], ['magnesium', 3.7], ['caesium', 2.1], ['aluminium', 4.1], ['potassium', 2.2]]), f = R.d((w + .8) * e / h / 1e15, 2.6, 2), E = r4(h * f * 1e15), W = r4(w * e), ke = r4(E - W), k = R.i(0, bd === 'edexcel' || bd === 'ocr' ? 1 : 2);
     if (k === 0) return {q:`The work function of ${metal} is ${N(w)} eV. Find its threshold frequency.`, d:K('h eV'), a:Q(W / h, '', 'Hz'), t:[[Q(w / h), 'Change the work function into joules first.']], s:['At the threshold frequency, a photon has just enough energy to free an electron: hf = φ.', `φ = ${N(w)} × 1.60 × 10⁻¹⁹ = ${sci4(W)} J`, `f = ${sci4(W)} ÷ (6.63 × 10⁻³⁴) = ${sci(W / h)} Hz`]};
     const work = [`Photon energy: hf = 6.63 × 10⁻³⁴ × ${N(f)} × 10¹⁵ = ${sci(E, 4)} J`, `Work function: ${N(w)} × 1.60 × 10⁻¹⁹ = ${sci(W, 4)} J`, `Most kinetic energy = ${sci(E, 4)} − ${sci(W, 4)} = ${sci(ke, 4)} J`];
     if (k === 1) return {q:`Radiation of frequency ${N(f)} × 10¹⁵ Hz shines on ${metal}, which has a work function of ${N(w)} eV. Find the maximum kinetic energy of the electrons that come out.`, d:K('h eV'), a:Q(ke, '', 'J'), t:[[Q(E), 'That’s the photon’s energy. Take away the work function.'], [Q(E + W), 'The electron uses up the work function getting out, so take it away.']], s:['Einstein’s equation: hf = φ + Eₖ. Work in joules.', ...work]};
@@ -260,8 +260,8 @@ export default {
     if (R.b()) return {q:`A ${N(m)} kg mass bounces on a spring of stiffness ${k} N m⁻¹. Find its period and its frequency.`, a:[Q(T, 'T =', 's'), Q(1 / T, 'f =', 'Hz')], t:[[[2 * PI * Math.sqrt(k / m), null], 'It’s m/k in the square root, not k/m.']], s:['T = 2π√(m/k), and f = 1/T.', `T = 2π × √(${N(m)} ÷ ${k}) = ${sf(T, 4)} s`, `f = 1/${sf(T, 4)} = ${sf(1 / T)} Hz`]};
     const n = R.p([10, 20]), t = +(n * T).toFixed(1), k0 = m * (2 * PI * n / t) ** 2; return {q:`A ${N(m)} kg mass on a spring does ${n} complete bounces in ${N(t)} s. Find the stiffness of the spring.`, a:Q(k0, '', 'N m⁻¹'), t:[[Q(m * (2 * PI / t) ** 2), `That time is for ${n} bounces. Divide by ${n} first.`]], s:['Find the period first, then rearrange T = 2π√(m/k).', `T = ${N(t)}/${n} = ${N(t / n)} s`, `k = 4π²m/T² = 4π² × ${N(m)} ÷ ${N(t / n)}² = ${sf(k0)} N m⁻¹`]};
   }},
-  {id:'p-shm', n:'Simple harmonic motion', g(R) {
-    const A = R.i(12, 95) / 1000, f = R.d(.4, 6), w = r4(2 * PI * f), k = R.i(0, 2), Am = `${N(A * 1000)} mm`;
+  {id:'p-shm', n:'Simple harmonic motion', g(R, bd) {   // Edexcel doesn't teach v = ω√(A² − x²)
+    const A = R.i(12, 95) / 1000, f = R.d(.4, 6), w = r4(2 * PI * f), k = bd === 'edexcel' ? R.p([0, 2]) : R.i(0, 2), Am = `${N(A * 1000)} mm`;
     if (k === 0) return {q:`An object moves with simple harmonic motion of amplitude ${Am} and frequency ${N(f)} Hz. Find its greatest speed and its greatest acceleration.`, a:[Q(w * A, 'Speed =', 'm s⁻¹'), Q(w * w * A, 'Acceleration =', 'm s⁻²')], t:[[[f * A, null], 'Use ω = 2πf, not f.']], s:['Greatest speed = ωA in the middle. Greatest acceleration = ω²A at the ends.', `ω = 2π × ${N(f)} = ${sf(w, 4)} rad s⁻¹`, `Speed = ${sf(w, 4)} × ${N(A)} = ${sf(w * A)} m s⁻¹`, `Acceleration = ${sf(w, 4)}² × ${N(A)} = ${sf(w * w * A)} m s⁻²`]};
     if (k === 1) { const x = R.i(2, Math.floor(A * 1000 * .85)) / 1000, v = w * Math.sqrt(A * A - x * x); return {q:`An object moves with simple harmonic motion of amplitude ${Am} and frequency ${N(f)} Hz. Find its speed when it’s ${N(x * 1000)} mm from the middle.`, a:Q(v, '', 'm s⁻¹'), t:[[Q(w * x), 'That isn’t how speed changes. Use v = ω√(A² − x²).'], [Q(w * A), 'That’s its speed in the middle.']], s:['v = ω√(A² − x²).', `ω = 2π × ${N(f)} = ${sf(w, 4)} rad s⁻¹`, `v = ${sf(w, 4)} × √(${N(A)}² − ${N(x)}²) = ${sf(v)} m s⁻¹`]}; }
     const t = R.till(() => R.d(.02, .9 / f, 2), t => t > .015 && Math.abs(Math.cos(w * t)) > .15), a = r4(2 * PI * f * t), cs = r4(Math.cos(a)), x = A * cs; return {q:`An object is let go from ${Am} to one side and moves with simple harmonic motion of frequency ${N(f)} Hz. Find its displacement ${N(t)} s later.`, a:Q(x, '', 'm'), t:[[Q(A * Math.cos(rad(a))), 'Put your calculator in radians.'], [Q(-x), 'Check the sign: use cos, as it starts at its furthest point.']], s:['It starts at its furthest point, so x = A cos(ωt), with the calculator in radians.', `ωt = 2π × ${N(f)} × ${N(t)} = ${sf(a, 4)} rad`, `x = ${N(A)} × ${x < 0 ? `(${sf(cs, 4)})` : sf(cs, 4)} = ${eng(x)} m`]};
@@ -357,8 +357,8 @@ export default {
     const [C0, u, p] = R.p([[R.i(10, 95) * 10, 'µF', -6], [R.d(1.2, 9.5), 'mF', -3], [R.i(10, 99), 'µF', -6]]), V0 = R.d(3, 48), F = C0 * 10 ** p, q = F * V0;
     return {q:`A ${N(C0)} ${u} capacitor is charged to ${N(V0)} V. Find the charge on it, and the energy it stores.`, a:[Q(q, 'Q =', 'C'), Q(q * V0 / 2, 'E =', 'J')], t:[[[null, q * V0], 'The energy is half of QV: the area under the graph is a triangle.']], s:['Q = CV, and E = ½CV².', `Q = ${N(C0)} × 10${up(p)} × ${N(V0)} = ${eng(q)} C`, `E = ½ × ${N(C0)} × 10${up(p)} × ${N(V0)}² = ${eng(q * V0 / 2)} J`]};
   }},
-  {id:'p-rc', n:'Discharging and charging', g(R) {
-    const r = R.i(12, 95) * 10, C0 = R.i(10, 95) * 10, T = r * C0 / 1000, V0 = R.p([5, 6, 9, 12]), t = Math.max(1, Math.round(T * R.i(3, 22) / 10)), f = Math.exp(-t / T), ch = R.i(0, 2) === 0, v = ch ? V0 * (1 - f) : V0 * f;
+  {id:'p-rc', n:'Discharging and charging', g(R, bd) {   // Edexcel only has the equation for discharging
+    const r = R.i(12, 95) * 10, C0 = R.i(10, 95) * 10, T = r * C0 / 1000, V0 = R.p([5, 6, 9, 12]), t = Math.max(1, Math.round(T * R.i(3, 22) / 10)), f = Math.exp(-t / T), ch = bd !== 'edexcel' && R.i(0, 2) === 0, v = ch ? V0 * (1 - f) : V0 * f;
     return {q:ch ? `An empty ${C0} µF capacitor is charged through a ${r} kΩ resistor by a ${V0} V supply. Find the time constant, and the potential difference across the capacitor after ${t} s.` : `A ${C0} µF capacitor is charged to ${V0} V, then discharged through a ${r} kΩ resistor. Find the time constant, and the potential difference after ${t} s.`, a:[Q(T, 'RC =', 's'), Q(v, 'V =', 'V')], t:[[[null, V0 - v], ch ? 'That’s for a capacitor discharging. This one’s charging up.' : 'That’s for a capacitor charging up. This one’s discharging.']], s:[ch ? 'Time constant = RC. Charging: V = V₀(1 − e^(−t/RC)).' : 'Time constant = RC. Discharging: V = V₀e^(−t/RC).', `RC = ${r} × 10³ × ${C0} × 10⁻⁶ = ${N(T)} s`, ch ? `V = ${V0} × (1 − e^(−${t}/${N(T)})) = ${sf(v)} V` : `V = ${V0} × e^(−${t}/${N(T)}) = ${sf(v)} V`]};
   }},
   {id:'p-rctime', n:'How long it takes', g(R) {
@@ -617,8 +617,8 @@ export const lent = {
     'ph-particles-and-radiation':'p-quarks p-laws p-annihilate p-accel p-bqv',
     'ph-materials':'p-spring p-young p-stokes',
     'ph-waves':'p-phase p-string p-refract p-critical p-lens p-grating p-photon p-photoel p-levels p-debroglie',
-    'ph-thermal-physics-6-2':`${heat} p-pvnkt p-rms`,
-    'ph-space':stars,
+    'ph-thermal-physics-6-2':`${heat} p-pvnkt p-rms p-wien p-stefan`,
+    'ph-space':'p-parallax p-starflux p-hubble p-stefan',
     'ph-nuclear-physics':'p-chain p-activity p-decay p-age p-binding p-qvalue',
     'ph-gravitational-fields':grav,
     'ph-periodic-motion-6-1':'p-pend p-mass p-shm',
@@ -630,7 +630,7 @@ export const lent = {
     'ph-materials':'p-spring p-young',
     'ph-newton-s-laws-and-momentum':'p-momentum p-impulse',
     'ph-thermal-physics-6-2':`${heat} p-pvnrt p-pvnkt p-rms`,
-    'ph-periodic-motion-6-1':'p-circ p-loop p-pend p-mass p-shm',
+    'ph-periodic-motion-6-1':'p-circ p-loop p-shm',
     'ph-gravitational-fields':`${grav} p-escape`,
     'ph-astrophysics-and-cosmology':`p-levels p-grating ${stars}`,
     'ph-electricity':'p-charge p-drift p-resist p-network p-divider p-emf p-power',

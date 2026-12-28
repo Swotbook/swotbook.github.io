@@ -19,7 +19,7 @@ import { xpNow, gain, notice } from '../xp.js';
 import { markAnswer, aiMsg, imgMax } from '../ai.js';
 import { smaller } from '../tidyphoto.js';
 import { sfx } from '../sound.js';
-import { show, lines, passage } from '../maths.js';
+import { show, lines, passage, around } from '../maths.js';
 import { typed } from '../typed.js';
 import { common } from '../local.js';
 
@@ -63,7 +63,9 @@ export const toTop = (box = $('xBox')) => { const y = box.getBoundingClientRect(
 
 /* ---------- the question and the answer lines ---------- */
 export const questionHead = (n, m) => `<div class="qhead"><b class="qn">${n}</b><span class="qm">[${plural(m, 'mark')}]</span></div>`;
-export const questionBody = q => (q.d ? `<div class="qdata">${lines(q.d, q.k)}</div>` : '') + `<p class="qtext">${lines(q.q, q.k)}</p>`;
+/* Geography's resources are like a page of the exam's booklet: most lines start with a heading ("Water: rivers fed by glaciers…") */
+const resource = q => q.k === 'ge' ? q.d.split('\n').map(t => `<p>${lines(t, 'ge').replace(/^(<span[^>]*>)?([A-Z][\w ]{0,30}:)(?= )/, '$1<b>$2</b>')}</p>`).join('') : lines(q.d, q.k);
+export const questionBody = q => (q.d ? `<div class="qdata">${resource(q)}</div>` : '') + `<p class="qtext">${lines(q.q, q.k)}</p>`;
 export const answerLines = (id, m) => `<label class="sr" for="${id}">Your answer</label><textarea id="${id}" class="lines" rows="${Math.min(24, Math.max(6, m * 2 + 2))}" placeholder="Write your answer here"></textarea>`;
 /* the writing sits on the ruled lines, and the page grows with it (it never shrinks as you type: that makes a phone jump) */
 export function ruled(ta) { const sit = () => ta.style.setProperty('--b', baselineIn(ta).toFixed(1) + 'px'); sit(); document.fonts?.ready.then(sit); grow(ta); }
@@ -124,22 +126,22 @@ export const addPhotos = (P, input) => {
 export const dropPhotos = P => { for (const x of (P || []).splice(0)) URL.revokeObjectURL(x.url); };
 const photos = (o, p) => { const P = o.pics || [], n = P.length; return `<div class="xph ai-img-only">${thumbs(P, o.aiBusy)}${n ? aiRow(o, p, photoButton('', P, o.aiBusy)) : photoButton('Add a photo of it', P) + '<p class="note">Claude reads your writing and marks it. The photo isn’t kept.</p>'}</div>`; };
 export function markSheet(o, p, note) {
-  const q = o.q, lv = q.lv, total = q.ms.reduce((a, x) => a + marksOf(x[0]), 0), text = o.text.trim(), pics = o.pics?.length;
+  const q = o.q, lv = q.lv, total = q.ms.reduce((a, x) => a + marksOf(x[0]), 0), text = o.text.trim(), pics = o.pics?.length, V = around(q.q, q.k);
   const claude = !o.wait && (o.whole ? text || pics : text && !pics && (!o.paper || o.read));   // the button is beside your photos when there are some
   return `<div class="mgrid">
         <section><h4>Your answer${note ? `<small>${note}</small>` : ''}</h4>
           ${o.read ? '<p class="note">This is what Claude read. If it got something wrong, change the ticks.</p>' : o.paper ? `<p class="onp">It’s on paper. Have it next to you while you mark.</p>${text ? '<p class="note">You typed this part:</p>' : ''}` : text ? '' : '<p class="onp">You didn’t type anything for this one.</p>'}
-          ${text ? `<div class="yourans">${typed(o.text, q.k)}</div>` : ''}
+          ${text ? `<div class="yourans">${typed(o.text, q.k, V)}</div>` : ''}
           ${o.whole || (text && !o.read && !o.paper) ? '' : photos(o, p)}</section>
         <section><h4>Mark scheme</h4>
           ${claude ? aiRow(o, p) : ''}
           <p class="note mnote">${lv ? 'Tick what your answer covered, then choose the level that fits it best.' : o.ai ? '' : o.paper ? 'Tick each point you made.' : text ? 'Ticked points are where your answer seems to match. Check every point the way an examiner would: you decide.' : 'Did it on paper? Tick each point you made.'}${!lv && total > q.m ? ` Up to ${plural(q.m, 'mark')} from these.` : ''}</p>
-          <ul class="ms" style="--n:${Math.max(...q.ms.map(x => String(x[0]).length))}">${q.ms.map((x, i) => `<li class="${o.sugg[i] ? 'spot' : ''}"><label><input type="checkbox" data-pt="${i}" ${o.ticks[i] ? 'checked' : ''}><span class="code">${esc(x[0])}</span><span>${lines(x[1], q.k)}${o.ai?.why[i] ? `<small class="aiwhy">Claude: ${show(o.ai.why[i], q.k)}</small>` : ''}</span>${o.sugg[i] ? '<em>spotted</em>' : ''}</label></li>`).join('')}</ul>
+          <ul class="ms" style="--n:${Math.max(...q.ms.map(x => String(x[0]).length))}">${q.ms.map((x, i) => `<li class="${o.sugg[i] ? 'spot' : ''}"><label><input type="checkbox" data-pt="${i}" ${o.ticks[i] ? 'checked' : ''}><span class="code">${esc(x[0])}</span><span>${lines(x[1], q.k, V)}${o.ai?.why[i] ? `<small class="aiwhy">Claude: ${show(o.ai.why[i], q.k)}</small>` : ''}</span>${o.sugg[i] ? '<em>spotted</em>' : ''}</label></li>`).join('')}</ul>
           ${lv ? levels(o, p) : ''}
           ${o.ai?.feedback ? `<p class="aifb"><b>Claude’s feedback.</b> ${lines(o.ai.feedback, q.k)}</p>` : ''}
           <div class="total"><span>Your mark</span><b id="${p}Score">${scoreNow(o)}</b><span>out of ${q.m}</span></div>
-          ${q.model ? `<details class="model"><summary>Model answer</summary>${passage(q.model, q.k)}</details>` : ''}
-          ${q.tip ? `<p class="tip"><b>Examiner’s tip.</b> ${show(q.tip, q.k)}</p>` : ''}
+          ${q.model ? `<details class="model"><summary>Model answer</summary>${passage(q.model, q.k, V)}</details>` : ''}
+          ${q.tip ? `<p class="tip"><b>Examiner’s tip.</b> ${show(q.tip, q.k, V)}</p>` : ''}
         </section>
       </div>`;
 }
@@ -186,6 +188,8 @@ function carryOn() {
 }
 const place = () => { const list = questionsFor(X.q.topic), i = list.findIndex(x => x.id === X.q.id); return {n:i + 1, of:list.length, next:list[i + 1] || null}; };
 
+const hint = q => q.k === 'ma' ? 'Show your working: most of the marks are for method.' : !q.lv ? 'Use the key terms, and make a separate point for each mark.'
+  : `It’s marked by level, so link your points together instead of listing them${q.k === 'ge' && q.m > 8 ? ', and finish with a clear judgement' : ''}.`;
 function render() {
   const q = X.q, {n, of, next} = place(), box = $('xBox');
   box.style.setProperty('--c', `var(--${q.k})`);
@@ -202,13 +206,13 @@ function render() {
     </article>`;
     $('xOn').focus({preventScroll:true});
   } else if (X.state === 'intro') {
-    const t = timeFor(q.k, q.m, mode()), was = attemptsOf(q.id).reduce((a, b) => !a || b.at > a.at ? b : a, null);
+    const t = timeFor([q], mode()), was = attemptsOf(q.id).reduce((a, b) => !a || b.at > a.at ? b : a, null);
     box.innerHTML = `${chip}<article class="paper xintro">
       <h2>${plural(q.m, 'mark')}, ${t ? dur(t) : 'no time limit'}</h2>
       <p>${t ? 'That’s about the pace of the real papers. The question appears and the clock starts when you press Start. Then you mark your answer against the mark scheme.' : 'No clock this time. The question appears when you press Start. Take as long as you need, then mark your answer against the mark scheme.'}</p>
       ${was ? `<p class="xwas">You got <b>${was.s} out of ${was.m}</b> ${ago(was.d)}. <button type="button" class="lk" data-look="${esc(was.id)}">See your answer</button></p>` : ''}
       <div class="xset">${timerSeg()}${paperSeg(q.k)}</div>
-      <ul class="xtips">${q.k === 'ma' ? '<li>Show your working: most of the marks are for method.</li>' : '<li>Use the key terms, and make a separate point for each mark.</li>'}${onPaper(q.k) ? '<li class="ai-img-only">Take a photo of it afterwards and Claude can mark it.</li>' : ''}</ul>
+      <ul class="xtips"><li>${hint(q)}</li>${onPaper(q.k) ? '<li class="ai-img-only">Take a photo of it afterwards and Claude can mark it.</li>' : ''}</ul>
       <div class="row"><button type="button" class="big-btn" id="xStart">Start</button><button type="button" class="ghost" id="xBack">${backLabel()}</button></div>
     </article>`;
     $('xStart').focus({preventScroll:true});
@@ -364,7 +368,7 @@ export function initExam() {
     else if (b.id === 'xMarkB') { X.state = 'done'; render(); toTop(); }
     else if (X.state === 'mark' && sheetClick(X, b, 'x', redraw, stillOn(X))) return;
     else if (b.dataset.xcf) { const id = X.q.topic, v = +b.dataset.xcf, was = S.conf[id]; rate({[id]:v}); refresh(); render(); if (v === 3 && was !== 3) greened(id, box.querySelector('[data-xcf="3"]')); else sfx('tap'); }
-    else if (b.id === 'xStart') { X.state = 'write'; X.paper = onPaper(X.q.k); X.limit = timeFor(X.q.k, X.q.m, mode()); X.used = 0; render(); toTop(); sfx('start'); }
+    else if (b.id === 'xStart') { X.state = 'write'; X.paper = onPaper(X.q.k); X.limit = timeFor([X.q], mode()); X.used = 0; render(); toTop(); sfx('start'); }
     else if (b.id === 'xOn') carryOn();
     else if (b.id === 'xBack' || b.id === 'xQuit' || b.id === 'xExit') leave();
     else if (b.id === 'xDone' || b.id === 'xMark') finish();

@@ -142,7 +142,7 @@ function reader(str, o) {
   /* one thing to multiply by: a number, a letter, a bracket, a root, a function … */
   function factor(tight, inFn) {
     const t = at();
-    if (t.k === 'num') { p++; if (o.k === 'ph' && at().v === 'g') maths++; if (o.k === 'ma' && at().k === 'word' && at().v.length < 3 && !stop(at().v) && /^[a-z]+$/.test(at().v) && !/£/.test(t.v)) maths++; return tail([{t:'num', v:t.v}]); }
+    if (t.k === 'num') { p++; if (o.k === 'ph' && /^(?:g|mu)$/.test(at().v)) maths++; if (o.k === 'ma' && at().k === 'word' && at().v.length < 3 && !stop(at().v) && /^[a-z]+$/.test(at().v) && !/£/.test(t.v)) maths++; return tail([{t:'num', v:t.v}]); }
     if (t.k === 'vul') { p++; maths++; return tail([{t:'frac', n:[{t:'num', v:VUL[t.v][0]}], d:[{t:'num', v:VUL[t.v].slice(2)}], v:t.v}]); }
     if (t.k === 'gr') { p++; maths++; return tail([{t:/[Α-ΩΔπ∞]/.test(t.v) || (o.k === 'ph' && /^ν/.test(t.v)) ? 'up' : 'let', v:t.v}]); }
     if (t.k === 'sup') { if (/^[⁺⁻⁰]+$/.test(t.v)) return null; const q = p; p++; if (is('√')) { const r = root(); if (r) { maths++; r.ix = small('sup', t.v).c; return tail([r]); } return back(q); } if (at().k !== 'word' || at().v.length > 2) return back(q); const w = at().v; p++; maths++; return tail([small('sup', t.v), {t:'up', v:w}]); }
@@ -357,13 +357,15 @@ function run(L, o, pre = '', post = '') {
 
 /* a letter on its own in a sentence is a variable: "find k", "supports at A and C". Not the word a, nor a part label like (a) */
 /* In physics m, s, V, T and the rest are units as often as they are letters, so those need a word beside them that says which */
-const UNITISH = /[msgACNTVW]/, LABEL = /\b(?:star|section|paper|type|class|planet|vitamin|option|part|group|grade|hepatitis) $/i;
+const UNITISH = /[msgACNTVW]/, LABEL = /\b(?:star|section|paper|type|class|plan|route|machine|planet|vitamin|option|part|group|grade|hepatitis) $/i;
 const PH1 = /(?:^|[.:;(] ?|\b(?:of|at|by|is|are|on|with|find|and|or|for|against|where|if|happens to|into it|increase|increasing|decrease|decreasing|keep|double|doubles|when|gradient|intercept|acceleration|weight|slope|difference|pd|emf|mass|charge|current|force|speed|velocity|radius|length|height|time|distance|area|volume|tension|period|angle|side|sides|each|constant|than|give|gives|value|between|from|record|plot|measure|calculate|use|how|do|shows?|larger|smaller|higher|lower|bigger|greater|same|graph|proportional to|in terms of|uncertainty in|% in|without) |[×÷=+−∝] )$/i;
 const PH2 = /^(?:[.,;:?)]| ?$| \(| (?:and|is|of|to|for|from|with|at|in|by|against|then|on|has|gives|when|→|or|are|go|goes|into) )/;
 /* a quantity does things a unit can't ("V rises", "the V axis", "N lines"), or it's named or listed first: "mass m", "the extension, x, of", "in terms of F, L, A and ΔL" */
 const DOES = /^ (?:axis|rises|falls|stays|increases|decreases|doubles|halves|drops|varies|isn[’']t|doesn[’']t)\b/, DOES2 = /^ (?:must|all|constant|zero|lines|turns|atoms|nuclei|molecules)\b/;
 const NAMED = /\b(?:mass|charge|current|force|speed|velocity|tension|period|volume|area|weight|time|temperature|capacitance|displacement|pd|emf) $/i;
 const LISTED = /(?:\b(?!met|sec|gram|newt|volt|amp|coul|tesl|watt|joul|kelv)[a-z]{3,}|(?:^|[ (])(?:[BDEILMPQRXYZa-fh-lnp-rt-zα-ωΔ]|\S[₀-₉])), $|\bin terms of [^.?!]*, $/;
+/* the classes a star can be in are names: "class O, A, G and M stars" */
+const STARS = /\bclass(?:es)? [OBAFGKM]\b(?! [=∝])|\b[OBAFGKM] (?:blue|white|yellow|orange|red)\b/;
 /* kg, m, s and A: a list of four units, or of three if one of them can't be anything else */
 const ONEOF = '(?:kg|mol|cd|Pa|Hz|rad|[gmsAKNJWVCT]|Ω|°C)', ROW = new RegExp(`(?:^|[^\\w’'])((?:${ONEOF}(?:, and |, | and | or )){2,}${ONEOF})(?![\\w’'])`, 'g');
 const units = s => [...s.matchAll(ROW)].some(m => /kg|mol|cd|Pa|Hz|rad|Ω|°/.test(m[1]) || m[1].split(/, | and | or /).length > 3);
@@ -378,11 +380,11 @@ function prose(t, o, end = true, was = '') {
     const w = m[0], c = w[0], i = m.index, pre = s.slice(0, i), post = s.slice(i + w.length);
     /* AB, triangle PQR: points, in italics too. After "Find", among vectors, it's the vector */
     if (o.k === 'ma' && /^[A-Z]{2,4}$/.test(w) && !NOTPTS.test(w) && !/(?:(?:^| )(?:an?|the)|normal|binomial) $/i.test(pre) && (w.length === 2 || /\b(?:triangle|angle|sector|parallelogram|rectangle|square|rhombus|trapezium|quadrilateral|kite) $/i.test(pre) || /^(?:ABCD?|PQRS?|OABC?)$/.test(w))) {
-      const v = w.length === 2 && /(?:Find|vector) $/.test(pre) && o.V && [...o.V].some(x => x.length === 2);
+      const v = w.length === 2 && /(?:Find|Write|Express|vector) $/.test(pre) && o.V && [...o.V].some(x => x.length === 2);
       h += esc(s.slice(at, i)) + `<m-x>${v ? '<m-a>' : ''}<m-i>${w}</m-i>${v ? '</m-a>' : ''}</m-x>`; at = i + w.length; continue;
     }
-    if ((o.k === 'ma' ? /^(?:xy|uv|kx|kP|kt|mg|ma|mv|ax|ab)$/ : /^(?:hf|mv|rv|QV|IR|RC|BQ|BA|pV|mg|mgh|FA)$/).test(w)) { h += esc(s.slice(at, i)) + `<m-x><m-i>${w}</m-i></m-x>`; at = i + w.length; continue; }
-    if (w.length > 1 ? !(/^[a-zA-Z]-(?:axis|axes|value|coord|intercept|direction|component)/.test(w) || (o.k === 'ma' && /^[A-Z]’s$/.test(w))) : !/[a-zA-Z]/.test(w) || /^\.[a-z]/.test(post) || /[a-z]\.$/.test(pre)) continue;
+    if ((o.k === 'ma' ? /^(?:xy|uv|ut|np|kx|kP|kt|mg|ma|mv|ax|ab)$/ : /^(?:hf|mu|mv|rv|QV|IR|RC|BQ|BA|pV|kT|NkT|nRT|mg|mgh|FA)$/).test(w)) { h += esc(s.slice(at, i)) + `<m-x><m-i>${w}</m-i></m-x>`; at = i + w.length; continue; }
+    if (w.length > 1 ? !(/^[a-zA-Z]-(?:axis|axes|value|coord|intercept|direction|component)/.test(w) || (o.k === 'ma' && /^[A-Z]’s$/.test(w) && !LABEL.test(pre))) : !/[a-zA-Z]/.test(w) || /^\.[a-z]/.test(post) || /[a-z]\.$/.test(pre)) continue;
     if (w.length === 1) {
       const pair = /[A-Za-z]–$/.test(pre) || /^–[A-Za-z](?![A-Za-z])/.test(post);   // an I–V graph, but the H–R diagram
       if (c === 'I' && !pair && !/^ [=∝≈] /.test(post) && !(o.k === 'ph' && (DOES.test(post) || ((/(?:\b(?:currents?|intensity|and|of|against|from|by|finger|thumb|record|plot|shows|happens to) |[×÷=+−∝] )$/i.test(pre) || (i === last + 2 && /, $/.test(pre))) && PH2.test(post + ' '))))) continue;
@@ -390,6 +392,7 @@ function prose(t, o, end = true, was = '') {
       if (/(?:^|[^\p{L}\p{N}]|\p{L}\p{L})\($/u.test(pre) && /^\)/.test(post)) continue;   // (a), or value(s)
       if (c === 'a' && (!end && /^\s*$/.test(post) || !/^\s*(?:[.,;:?)=]|$)|^ (?:and|or|is|in terms|against|to \d|to (?:be|the nearest)|when|for|from|by|with|if|at|are|so|then|but|on|than) /.test(post + ' '))) continue;
       if (c === 'A' && (/^ level/.test(post) || !(/^\s*(?:[.,;:?)=”’]|$)|^ (?:and|or|is|to|has|given [A-Z]|at|on|in|with|from|for|by|are|than|then|when|where|but|so|does|will|would|can|cannot|moves|lies|acts|hits|meets|only|nor|if|as|of|reaches|passes)\b/.test(post) || /\b(?:at|from|to|about|of|through|and|or|on|between|near|point|event|events|not|over|than) $/.test(pre)))) continue;
+      if (o.k === 'ph' && /[OBAFGKM]/.test(c) && STARS.test(o.s)) continue;
       if (/\d $/.test(pre) || LABEL.test(pre) || (pair && /H–R/.test(s.slice(Math.max(0, i - 2), i + 3)))) continue;
       if (o.k === 'ma' && ((c === 'N' && /^ [ms]\b/.test(post)) || (/[ms]/.test(c) && /(?:^| )N $/.test(pre)))) continue;   // N m, N s
       if (o.k === 'ph' && !pair && !/^ [=∝≈×÷+−<>] /.test(post)) {
@@ -419,12 +422,17 @@ export function kind(k) {
   if (k === 'ma' || k === 'ph' || k === 'ch') return k;
   const n = SUBJ[k]?.name || ''; return /math|mechanic|statistic/i.test(n) ? 'ma' : /physic|engineer|electron/i.test(n) ? 'ph' : /chem/i.test(n) ? 'ch' : '';
 }
+/* OA = a and OB = b, OM = ½a + ½b or AB = b − a: a and b are vectors, with no i and j about to show it */
+const AB = '−?(?:\\d+|[½⅓⅔¼¾⅕⅖⅗⅘])?[ab]', GEO = new RegExp(`\\bO[A-Z] = ${AB}(?![\\w⁰¹²³⁴-⁹₀-₉])|\\b[A-Z]{2} = ${AB} − ${AB}(?![\\w⁰¹²³⁴-⁹₀-₉])`), LONE = c => new RegExp(`(?:^|[^A-Za-z])${c}(?![\\w’'])`);
+const geo = s => GEO.test(s) && LONE('a').test(s) && LONE('b').test(s);
+/* the same letters are vectors in a question's mark scheme and model answer: show(point, k, around(question, k)) */
+export const around = (s, k) => kind(k) === 'ma' && geo(curly(String(s ?? ''))) ? '→' : '';
 const seen = new Map();
 /* where a line can't break: before a dot between two things, inside a number like 1.6 × 10⁻¹⁹, or between an equals sign and its number */
 const hold = h => h.replace(/ · /g, NB + '· ').replace(/(\d) × (?=10(?:[⁰¹²³⁴-⁹⁻]|<m-u))/g, `$1${NB}×${NB}`).replace(/ = (?=[−\d])/g, ` =${NB}`)
   .replace(/\b([A-Z][a-z]?–)(?=[A-Z][a-z]?\b)/g, '$1\u2060').replace(/\([\d.,]+ [×÷+−→] [\d.,]+(?: =[ \u00a0][\d.,]+)?\)/g, m => m.length < 19 ? m.replace(/ /g, NB) : m);
 /* text for the page, as HTML. k: the subject key it belongs to */
-/* V: the letters in it that are vectors, when it hasn't got i and j to show they are: 'a b AB' */
+/* V: the letters in it that are vectors, when it hasn't got i and j to show they are: 'a b AB'. Or what around() gave for the question it goes with */
 export function show(s, k, V) {
   s = String(s ?? ''); if (!s) return '';
   const m = kind(k); if (!m && !/[\^√_]/.test(s)) return hold(esc(curly(s)));
@@ -444,7 +452,11 @@ function typeset(s, m, V) {
     o.V = new Set(); const R = L.filter(x => x.nodes).map(x => x.nodes); for (const x of R) vectors(x, o, o.V);
     for (const x of R) if (!x.some((y, i) => y.t === 'num' && L_EQ(x[i - 1]) && (!x[i + 1] || L_EQ(x[i + 1]) || x[i + 1].v === ' '))) { named(x, o.V); if (x.some(y => y.a)) vectors(x, o, o.V, true); }
   }
-  if (V) { o.V = new Set(V.split(' ')); for (const x of L) if (x.nodes) named(x.nodes, o.V); }
+  else if (m === 'ma' && (V === '→' || geo(s))) {
+    o.V = new Set('ab'); const R = L.filter(x => x.nodes).map(x => x.nodes);   // AN : NB = 2 : 1 is about lengths
+    for (const x of R) if (x.some(y => L_EQ(y)) && !x.some(y => /:/.test(y.v))) vectors(x, o, o.V, true); else named(x, new Set('ab'));
+  }
+  if (V && V !== '→') { o.V = new Set(V.split(' ')); for (const x of L) if (x.nodes) named(x.nodes, o.V); }
   L.forEach((x, i) => {
     if (!x.nodes) return; const a = L[i - 1], b = L[i + 1];
     const m = a && 'text' in a && /(?:^|\s)([(“‘]+)$/.exec(a.text); if (m) { x.pre = m[1]; a.text = a.text.slice(0, -m[1].length); }
@@ -453,12 +465,12 @@ function typeset(s, m, V) {
   return L.map((x, i) => x.unit ? esc(x.unit).replace(/ /g, NB) : x.nodes ? `<m-x role="img" aria-label="${esc(spoken(x.raw))}">${run(x.nodes, charged(x.nodes) || (o.k === 'ph' && FISSION.test(x.raw)) ? {...o, it:false} : o, x.pre, x.post)}</m-x>` : prose(x.text, o, !L[i + 1] || L[i + 1].text === '\n', L[i - 1]?.unit || (L[i - 1]?.nodes ? 'x' + (L[i - 1].post || '') : ''))).join('').replaceAll('∕', '/');
 }
 /* the same, over more than one line */
-export const lines = (s, k) => rows(s, k).join('<br>');
+export const lines = (s, k, V) => rows(s, k, V).join('<br>');
 /* things set apart by a wide gap ("h = 6.63 × 10⁻³⁴ J s    c = 3.00 × 10⁸ m s⁻¹") stay apart, and each keeps to one line where it fits */
-const rows = (s, k) => { const H = show(s, k).split('\n'); return String(s ?? '').split('\n').map((t, i) => / {3}/.test(t) ? t.split(/ {3,}/).map(x => `<span class="bit">${show(x, k)}</span>`).join(' ') : H[i]); };
+const rows = (s, k, V) => { const H = show(s, k, V).split('\n'); return String(s ?? '').split('\n').map((t, i) => / {3}/.test(t) ? t.split(/ {3,}/).map(x => `<span class="bit">${show(x, k, V)}</span>`).join(' ') : H[i]); };
 /* a model answer: its bullet points as a list, an essay's paragraphs with space between them, and lines of working kept together */
-export function passage(s, k) {
-  const T = String(s ?? '').split('\n'), H = rows(s, k), dot = /^•\s*/, long = t => t.length > 140, plain = T.filter(t => !dot.test(t)), apart = plain.filter(long).length * 2 >= plain.length, out = [];
+export function passage(s, k, V) {
+  const T = String(s ?? '').split('\n'), H = rows(s, k, V), dot = /^•\s*/, long = t => t.length > 140, plain = T.filter(t => !dot.test(t)), apart = plain.filter(long).length * 2 >= plain.length, out = [];
   T.forEach((t, i) => {
     const is = dot.test(t) ? 'ul' : 'p', last = out.at(-1), h = is === 'ul' ? `<li>${H[i].replace(dot, '')}</li>` : H[i];
     if (last?.is === is && (is === 'ul' || !apart && !long(t) && !last.long)) last.h += (is === 'ul' ? '' : '<br>') + h;

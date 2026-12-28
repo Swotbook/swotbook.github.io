@@ -11,8 +11,9 @@
    Built-in ids are 'q:<topic>:<position>', so only ever ADD questions to the end of a bank.
    Your own questions are 'u:<id>'. */
 import { dayDiff } from './util.js';
-import { topicRef, HOME } from './course.js';
+import { topicRef, HOME, EXAMS } from './course.js';
 import { S, topicLabel } from './store.js';
+import { minsOf } from './papers.js';
 import { factor, alike, unitLike } from './practice.js';
 import { keyed, proper } from './typed.js';
 import { LENT } from './data/lend-questions.js';
@@ -27,10 +28,20 @@ export function loadBank(k) {
   return waiting[k] ||= BANKS[k]().then(m => { banks[k] = m.default; }).catch(() => { delete waiting[k]; });
 }
 
-/* minutes per mark, close to the pace of each subject's real papers (e.g. 100 marks in 2 hours for Maths) */
-const MPM = {ma:1.2, ph:1.3, ch:1.2, bi:1.3, ge:1.25, ps:1.25};
-/* seconds allowed, to the nearest 15 s. mode: 'on', 'extra' (25% extra time) or 'off' */
-export const timeFor = (k, m, mode = 'on') => mode === 'off' ? 0 : Math.max(60, Math.round(m * (MPM[k] || 1.25) * 60 * (mode === 'extra' ? 1.25 : 1) / 15) * 15);
+/* Minutes for each mark, from the length and marks of your own board's papers: the paper a topic is on, or the average of them
+   all. In Geography's Paper 3 about half an hour goes on reading a long booklet: the ones here are a few lines, so it's left out */
+const READING = {'ge-3':30};
+function pace(k, id) {
+  const all = EXAMS.filter(e => e.k === k && e.m), n = /^Paper \d/.exec(topicRef(id)?.paper || '')?.[0], one = all.filter(e => n && e.p.startsWith(n));
+  const L = one.length ? one : all.filter(e => !READING[e.id]), add = f => L.reduce((a, e) => a + f(e), 0);
+  return L.length ? add(e => minsOf(e) - (READING[e.id] || 0)) / add(e => e.m) : 1.25;
+}
+/* seconds allowed for some questions, or for m marks of questions like them, to the nearest 15 s. mode: 'on', 'extra' (25% extra
+   time) or 'off' */
+export function timeFor(L, mode = 'on', m = 0) {
+  const all = L.reduce((a, q) => a + q.m, 0); if (mode === 'off' || !all) return 0;
+  return Math.max(60, Math.round((m || all) * L.reduce((a, q) => a + q.m * pace(q.k, q.topic), 0) / all * 60 * (mode === 'extra' ? 1.25 : 1) / 15) * 15);
+}
 export const dur = s => { const m = Math.floor(s / 60), r = s % 60; return [m && m + ' min', r && r + ' s'].filter(Boolean).join(' ') || '0 s'; };
 export const clock = s => { s = Math.max(0, Math.round(s)); const p = n => String(n).padStart(2, '0'), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + p(m) : m) + ':' + p(s % 60); };
 
@@ -111,7 +122,8 @@ export const norm = s => String(s || '')
   .replace(/[½¼¾⅓⅔⅕-⅞−–×÷√πθλΩμ°≤≥′’]/g, c => SYM[c])
   .toLowerCase().replace(/(\d)\s+x\s+(?=\d)/g, '$1*').replace(/\s+/g, ' ');
 const STOP = new Set('that this with from have which their there when where will into than then them they what your also more most each such only some very been being because about other these those both does used using uses gives give correct answer mark marks award allow accept ignore state states stated explain explains idea show shown shows must correctly reference named name example e.g. any one two three relevant valid point points level'.split(' '));
-/* Patterns are tried on the answer as typed, and again with its spaces taken out, so that "x = 3", "3 m s^-1" and "run off" match "x=3", "3ms^-1" and "runoff".
+/* Patterns are tried on the answer as typed, with the spaces round its signs taken out ("x=2 and y=1"), and with every space taken out, so that "x = 3", "3 m s^-1" and "run off"
+   match "x=3", "3ms^-1" and "runoff".
    A word has to match from its beginning: "different" isn't "rent", "unsaturated" isn't "saturated", and letters can't be borrowed from the word next door
    ("earthquakeS OF The" isn't "soft", "AN ION" isn't "anion"). Formulas run together, so anything with a number or a sign in it, and names like sin and sqrt, can start anywhere.
    To accept a longer word too, a pattern says so: /(land)?slide/ */
@@ -119,8 +131,11 @@ const LINK = new Set('an the of to is as it or and by at be he we if so'.split('
 const SUMS = /[^a-z\s'’,.-]|^(sqrt|a?sin|a?cos|a?tan|sec|cosec|cot|ln|log|exp|pi|theta|lambda|omega|delta|d[a-z]$)/;
 function finds(re, A) {
   const starts = (T, i) => !(i && abc(T[i]) && abc(T[i - 1]));
-  let m; re.lastIndex = 0;
-  while ((m = re.exec(A))) { if (starts(A, m.index) || SUMS.test(m[0])) return true; re.lastIndex = m.index + 1; }
+  let m;
+  for (const T of [A, A.replace(/ ?([-=+*/^<>≈≠±(),;:|~[\]]) ?/g, '$1')]) {
+    re.lastIndex = 0;
+    while ((m = re.exec(T))) { if (starts(T, m.index) || SUMS.test(m[0])) return true; re.lastIndex = m.index + 1; }
+  }
   let C = ''; const at = [];
   for (let i = 0; i < A.length; i++) if (!/\s/.test(A[i])) { C += A[i]; at.push(i); }
   const gap = i => i > 0 && at[i] !== at[i - 1] + 1 && abc(C[i]) && abc(C[i - 1]);      // a space between two letters came out just before this one

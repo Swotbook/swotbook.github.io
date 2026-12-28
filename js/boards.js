@@ -31,8 +31,9 @@ const MATHS = [
   [2, 'Mechanics', ['Moments', 'Friction and slopes', 'Projectiles', 'Equilibrium and ladders', 'Motion with vectors']]];
 /* [1, 2] as you'd say it */
 export const papersIn = L => L.length > 2 ? 'All three papers' : L.length > 1 ? `Papers ${L.join(' and ')}` : `Paper ${L[0]}`;
-/* on = the exam papers each part comes up on. A group has its year (y) and its part (s) as well as a name */
-const maths = (on, just) => MATHS.map(([y, s, t]) => ({p:`Year ${y} · ${s}`, d:papersIn(on[s]), y, s, on:on[s], just, t}));
+/* on = the exam papers each part comes up on. A group has its year (y) and its part (s) as well as a name. The boards share
+   everything except the data they ask about: Edexcel's is a set of weather readings, so only Edexcel has a topic on it */
+const maths = (on, just, data) => MATHS.map(([y, s, t]) => ({p:`Year ${y} · ${s}`, d:papersIn(on[s]), y, s, on:on[s], just, t:data && y === 1 && s === 'Statistics' ? [...t, data] : t}));
 const NEA = ['NEA: question and plan', 'NEA: fieldwork and data', 'NEA: write-up'];
 const NEA_D = 'Independent investigation · 3,000–4,000 words · 20%';
 
@@ -41,7 +42,7 @@ export const CATALOGUE = {
     edexcel:{label:'Edexcel', code:'9MA0', home:true, legacy:true,
       spec:PEARSON + 'mathematics-2017.html', past:PAST.edexcel, pmt:PMT + 'maths-revision/a-level-edexcel/',
       sum:'Three 2-hour papers, each 100 marks and one third of the A level. Papers 1 and 2 are pure maths; Paper 3 is statistics (Section A) and mechanics (Section B). A calculator is allowed in all papers.',
-      groups:maths({Pure:[1, 2], Statistics:[3], Mechanics:[3]}),
+      groups:maths({Pure:[1, 2], Statistics:[3], Mechanics:[3]}, undefined, 'Large data set'),
       exams:[['Paper 1: Pure Mathematics 1', '2h', 100], ['Paper 2: Pure Mathematics 2', '2h', 100], ['Paper 3: Statistics and Mechanics', '2h', 100]]},
     aqa:{label:'AQA', code:'7357',
       spec:AQA + 'mathematics/a-level/mathematics-7357', past:PAST.aqa, pmt:PMT + 'maths-revision/',
@@ -155,6 +156,7 @@ export const CATALOGUE = {
         {p:'Paper 1', d:'2h 15m · 105 marks · 30%', t:['Tectonic processes and hazards', 'Landscape systems', 'The water cycle and water insecurity', 'The carbon cycle and energy security']},
         {p:'Paper 2', d:'2h 15m · 105 marks · 30%', t:['Globalisation', 'Shaping places', 'Superpowers', 'Global development and connections']},
         {p:'Paper 3', d:'2h 15m · 70 marks · 20%', t:['Synoptic investigation skills']},
+        {p:'Skills', d:'All three papers', on:[1, 2, 3], t:['Geographical skills']},
         {p:'Coursework (NEA)', d:'3,000–4,000 words · 20%', t:NEA}],
       exams:[['Paper 1', '2h 15m', 105], ['Paper 2', '2h 15m', 105], ['Paper 3: Synoptic', '2h 15m', 70]]},
     aqa:{label:'AQA', code:'7037',
@@ -172,6 +174,7 @@ export const CATALOGUE = {
         {p:'Paper 1 · Physical systems', d:'1h 30m · 22%', t:['Landscape systems: coastal, glaciated or dryland', 'Earth’s life support systems']},
         {p:'Paper 2 · Human interactions', d:'1h 30m · 22%', t:['Changing spaces; making places', 'Global connections: trade or migration', 'Global connections: human rights or power and borders']},
         {p:'Paper 3 · Geographical debates', d:'2h 30m · 36%', t:['First debate option', 'Second debate option']},
+        {p:'Skills', d:'All three papers', on:[1, 2, 3], t:['Geographical skills']},
         {p:'Coursework (NEA)', d:NEA_D, t:NEA}],
       exams:[['Paper 1: Physical Systems', '1h 30m', 66], ['Paper 2: Human Interactions', '1h 30m', 66], ['Paper 3: Geographical Debates', '2h 30m', 108]]}
   }},
