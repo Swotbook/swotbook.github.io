@@ -21,6 +21,11 @@ label may be slightly different from what's written here.
 
 ## 2. Create the table
 
+**If the site is already connected** (step 4), open **https://swotbook.github.io/supabase/**, on a laptop if you can. It has
+a button to copy everything, a button that opens the right page in Supabase, and a button that checks it worked.
+
+By hand:
+
 1. In the left sidebar, click **SQL Editor** (the icon looks like `>_`).
 2. Click **New query** (or the **+** button).
 3. Open [`schema.sql`](schema.sql) in this folder, copy **all** of it, and paste it into the editor.
@@ -42,9 +47,9 @@ This creates four tables and turns on **Row Level Security** for them all:
 It also lets people delete their own account. To check: click **Table Editor** in the sidebar and look at each
 table. There should be no "RLS disabled" warning.
 
-**Set this up before 29 December 2026?** Do these steps again with the new `schema.sql`. Until you do, deleting
-an account, reporting a mistake and the count don't work. Everything saved stays as it is, and it's safe to run
-more than once.
+**Set this up before 29 December 2026?** It needs doing once more, with the newer `schema.sql`:
+https://swotbook.github.io/supabase/ has the buttons. Until then, deleting an account, reporting a mistake and the
+count don't work. Everything saved stays as it is, and it's safe to run more than once.
 
 ## 3. Let the site sign people in
 

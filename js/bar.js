@@ -1,7 +1,7 @@
 /* A message at the top of the page that stays until you've dealt with it. It's for things that matter, like progress that isn't being
    saved, where one that went away by itself could be missed. One shows at a time, the most important first. */
 import { $ } from './util.js';
-const ORDER = ['save', 'files', 'apart', 'lost', 'keep'], on = new Map();
+const ORDER = ['save', 'files', 'came', 'apart', 'moved', 'lost', 'keep'], on = new Map();
 const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 /* id: what it's about (ORDER) · html: what it says · acts: its buttons, [label, what it does]. Any of them closes it, and so does the
    cross: shut() is called when the cross is pressed */

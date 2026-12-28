@@ -5,6 +5,8 @@ let off = false;   // after signing out and clearing this computer, nothing more
 export const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 export const write = (k, v) => { if (off) return false; try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
 export const drop = k => { try { localStorage.removeItem(k); } catch (e) {} };
+/* the names of everything here that's Swotbook's */
+export const names = () => { try { return Object.keys(localStorage).filter(k => /^(?:alevel|swotbook)-/.test(k)); } catch (e) { return []; } };
 /* the same for anything that isn't just text */
 export const load = k => parse(read(k));
 export const keep = (k, v) => write(k, JSON.stringify(v));

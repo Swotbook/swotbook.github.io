@@ -6,11 +6,11 @@
    Requests to Supabase (your data) are never kept here.
    The list is written by tools/release.mjs, which has to be run whenever any of these files changes. */
 /* list */
-const CACHE = 'revision-v48-c89037';
+const CACHE = 'revision-v49-f9cbf1';
 const CORE = {
-  'index.html':'86cf269d1bd1a965',
+  'index.html':'1dce5e11fc9e9ef6',
   'manifest.json':'a70f4cf35f7f6a6a',
-  'css/style.css':'a5805f934a4edc07',
+  'css/style.css':'789bd2df2e47fd8f',
   'img/logo.png':'4b40721ae4b62bd8',
   'fonts/inter-greek.woff2':'3200c2fa36ae1ea9',
   'fonts/inter-latin.woff2':'7607354f1c7c3aff',
@@ -21,11 +21,11 @@ const CORE = {
   'fonts/stix-two-text-latin.woff2':'204888e44da6eecf',
   'js/ai.js':'9f5f9749086fbaea',
   'js/backup.js':'94fd2dc5613c2e48',
-  'js/bar.js':'f5a1dfb619b9c498',
+  'js/bar.js':'f791d49c8864c187',
   'js/boards.js':'eba416b3b7626461',
   'js/calc.js':'ceb25cffb287dd19',
   'js/clean.js':'57f2f093e720b400',
-  'js/config.js':'a02d0c4fb8135253',
+  'js/config.js':'8870d092c5d1784b',
   'js/course.js':'4fa8babe4aeba65e',
   'js/data/formulae.js':'d95b83b41c1f5fd9',
   'js/data/lend-questions.js':'124ca5209807d0f2',
@@ -40,13 +40,14 @@ const CORE = {
   'js/journey.js':'2a866af0c1e462fd',
   'js/layout.js':'9bcf6b4f30cb8079',
   'js/lessons.js':'770eae5dc31955f7',
-  'js/local.js':'22a958eb9775004d',
+  'js/local.js':'ef392ad9d684e6be',
   'js/look-boot.js':'43ffc3697a82ce3b',
   'js/look.js':'7309582e8312354d',
-  'js/main.js':'0819d05f1a202d57',
+  'js/main.js':'cd9b32ee35fdddf3',
   'js/maths.js':'169bc842a53b3dc0',
   'js/merge.js':'50b14c5ea748dc0b',
   'js/motion.js':'766be6aaace59c27',
+  'js/moved.js':'cf3626cfec3bc48d',
   'js/notes.js':'96e6238ba7667353',
   'js/ocr.js':'816d83c832823fba',
   'js/offline.js':'c7613a6d340c38ce',
@@ -68,12 +69,12 @@ const CORE = {
   'js/readpdf.js':'8669eac369c19a95',
   'js/router.js':'69a84be36e0879e6',
   'js/setup.js':'2713318e16dbc1d1',
-  'js/share.js':'f1241006a3bf0d8a',
+  'js/share.js':'9e6aac4d07508c41',
   'js/sound.js':'ddb4c2f1c285665d',
   'js/srs.js':'e20e0393345176cc',
-  'js/store.js':'4fbc0957b8a28372',
+  'js/store.js':'ad0cb60c29f218a4',
   'js/sync/cloud.js':'e9cc4a7b9e6fd060',
-  'js/sync/items.js':'204a8bdbfc3c9c7b',
+  'js/sync/items.js':'f27d10baf05b2b50',
   'js/tidyphoto.js':'74b7f734c9f6625c',
   'js/typed.js':'8e1a7790b8402f55',
   'js/util.js':'d4cfc4bdddec3353',
@@ -86,7 +87,7 @@ const CORE = {
   'js/views/dayplan.js':'4714157993a11609',
   'js/views/deckpage.js':'7a7b242829de577e',
   'js/views/exam.js':'026efc2a06e0e224',
-  'js/views/exams.js':'923a34fa977c3c4c',
+  'js/views/exams.js':'2dee0f561b118adb',
   'js/views/features.js':'8a2f7415ef547150',
   'js/views/filldates.js':'97853360534fb41d',
   'js/views/flashcards.js':'1be20d9d888da004',
@@ -165,7 +166,10 @@ self.addEventListener('install', e => e.waitUntil(ready().then(() => self.skipWa
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== LIBS).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-self.addEventListener('message', e => { if (Array.isArray(e.data?.keep)) e.waitUntil(also(e.data.keep).catch(() => {})); });
+self.addEventListener('message', e => {
+  if (Array.isArray(e.data?.keep)) e.waitUntil(also(e.data.keep).catch(() => {}));
+  if (e.data === 'where') e.waitUntil(where().catch(() => '').then(x => e.ports[0]?.postMessage(x)));
+});
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET') return;
@@ -207,6 +211,13 @@ async function own(req, url) {
   if (Object.hasOwn(MORE, file)) try { const res = await get(file, MORE[file]); await cache.put(file, res.clone()).catch(() => {}); return res; } catch (e) {}
   try { return await fetch(req); }
   catch (err) { if (req.mode === 'navigate' && file !== 'index.html' && await cache.match('index.html')) return Response.redirect(ROOT); throw err; }   // no internet, and a page that isn't kept: open the app instead
+}
+/* Where the site is now (js/moved.js): GitHub sends every request on if it has been given an address of its own. The page can't find out
+   itself, because its content policy only lets it talk to the address it's at. The answer has to be Swotbook's own file, over https: a school
+   that blocks the site sends people to a page of its own, and a new address takes a while to be ready */
+async function where() {
+  const r = await fetch('move/here.txt', {cache:'no-store'}), at = new URL('../', r.url);
+  return r.ok && (at.protocol === 'https:' || at.hostname === 'localhost') && (await r.text()).trim() === 'Swotbook is here.' ? at.href : '';
 }
 /* pinned files from other sites: kept between releases */
 async function lib(req) {

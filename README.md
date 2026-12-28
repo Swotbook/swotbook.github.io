@@ -89,6 +89,8 @@ Static HTML, CSS and JavaScript modules, with no build step, hosted on GitHub Pa
 - `js/views/intro.js`: the intro page. A copy of it is written into `index.html`, so a first visit has something to read before the code arrives; `js/look-boot.js` hides it for someone who has been before.
 - `js/inside.js`: links tapped in Snapchat, Instagram, TikTok and so on open in a browser inside that app, and what's saved there can't be seen from Safari or Chrome. It says so before you pick your subjects, with a button to copy the link, and offers an account once there's something to lose.
 - `js/post.js`: reports of mistakes, messages, and the daily count. What can't be sent yet waits on the device. `js/views/report.js` is the form. `js/faults.js`: if something breaks on somebody's device, it says what, where in the code and in which browser, and nothing about who; Supabase counts how many times.
+- `js/moved.js` and `move/`: if the site gets a web address of its own, everyone's progress goes with them. See [Changing the web address](#changing-the-web-address).
+- `supabase/`: the database (`schema.sql`), how to set it up (`SETUP.md`), and a page that does it with a few buttons (`index.html` and `page.js`, at https://swotbook.github.io/supabase/).
 - `privacy.html`, `revise/` and `404.html` are pages of their own, with `js/page.js` for the first. `revise/`, `sitemap.xml` and `robots.txt` are written by `tools/pages.mjs`, from the same decks and questions as the app: never edit them by hand.
 - `fonts/`: Inter, Source Serif 4 and Space Grotesk, with their licences. They're here so that no other company hears about each visit.
 - `js/router.js`: the tabs, and the browser's Back button: tabs, open decks, sessions and pop-ups are each a step, so Back closes the top one. Open a pop-up with `popUp()` and close it with `popDown()`.
@@ -113,12 +115,23 @@ Everything pushed to the branch GitHub Pages uses is on the site within a few mi
 
 1. Make the change, and look at it: `python3 -m http.server 8000` in this folder, then open `http://localhost:8000`.
 2. Run `node tools/release.mjs 49`, with a number one higher than the last (it's near the top of `sw.js`). It needs Node 20 or newer and nothing installed. It writes the list of files and their fingerprints into `sw.js`, the list of code to fetch first and the intro page into `index.html`, and the pages in `revise/`.
-3. Run `node tools/release.mjs --check`. It should say **Up to date**.
-4. Commit and push all of it together.
+3. Run `node tools/check.mjs`. In a few seconds it reads all the code, every card and every exam question, makes and marks 10,000 practice questions, and marks 2,000 answers typed the way students type them. It should say **All good**.
+4. If you have [Playwright](https://playwright.dev), run `node tools/test/walk.mjs` too. It uses the app the way a student would, on a phone, a small phone and a laptop, with and without the internet, and says if any words or buttons are cut off. It takes a minute or two, and never touches the real site.
+5. Commit and push all of it together.
 
 If a file changes and step 2 is missed, people who have been before keep the old version.
 
-**Changing the web address.** It's written in `tools/pages.mjs` (`SITE`), and in `index.html` and `privacy.html`; then run step 2. Add it under **Authentication > URL Configuration** in Supabase too, or sign-in links won't work. Progress is saved by each browser *for one address*, so students without an account would seem to lose theirs: before switching, add a way to carry it over.
+## Changing the web address
+
+A browser keeps what's saved for one web address apart from every other, so without some help everyone would seem to lose their progress. `js/moved.js` is that help. Once the site has moved, a copy kept on someone's device notices, says so, and takes them to the new address with everything they've saved. They sign in again there. It works for anyone who opened Swotbook at the old address after version 49 came out and before the move, so leave it as long as you can between the two.
+
+1. Buy the address, and point it at GitHub Pages with the records [GitHub lists](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site). **Do this first, and wait until it's working:** from step 2, everyone is sent to the new address.
+2. On GitHub, go to **Settings**, then **Pages**, and put it in **Custom domain**. When GitHub says the certificate is ready, tick **Enforce HTTPS**.
+3. In Supabase, go to **Authentication**, then **URL Configuration**. Make the new address the **Site URL**, and add it under **Redirect URLs**, or sign-in links won't work.
+4. Change the old address to the new one in `tools/pages.mjs` (`SITE`), `index.html`, `privacy.html`, `Swotbook/index.html`, `supabase/` and `docs/privacy-check.md`. Leave it in `move/arrive.js`: that's the list of addresses the site has had. Then run step 2 of [Putting a change live](#putting-a-change-live), and push.
+5. Open the old address on a phone that's used it before, and check it offers to take you.
+
+It relies on two things that GitHub Pages does by itself: the old address sends people on to the same page at the new one, and `move/here.txt` can be read from another address (`Access-Control-Allow-Origin: *`). If the site ever moves to another host, set both up there.
 
 ## How many students it can take
 

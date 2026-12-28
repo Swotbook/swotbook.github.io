@@ -15,7 +15,7 @@ const add = (a = ZERO, b = ZERO) => ({n:(a.n || 0) + (b.n || 0), ok:(a.ok || 0) 
 const sub = (a = ZERO, b = ZERO) => ({n:Math.max(0, (a.n || 0) - (b.n || 0)), ok:Math.max(0, (a.ok || 0) - (b.ok || 0)), nw:Math.max(0, (a.nw || 0) - (b.nw || 0))});
 
 /* a fingerprint of an item's JSON: enough to tell that it has changed, without keeping a second copy of everything */
-function print(s) {
+export function print(s) {
   let a = 0xdeadbeef, b = 0x41c6ce57;
   for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
   a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);

@@ -109,6 +109,12 @@ export function restore(o) {
   return () => restore(JSON.parse(was));
 }
 
+/* what was saved somewhere else goes in with what's here. Returns a function that takes it out again */
+export function addIn(o) {
+  const was = JSON.stringify(S), done = () => { saveLocal(); reloaded(); }; merge(S, {}, fromObj(o)); done();
+  return () => { replaceS(JSON.parse(was)); done(); };
+}
+
 /* data saved before you could choose subjects belongs to the original three: keep it working */
 export function adoptLegacy(legacy) {
   if (S.prefs.course) return false;

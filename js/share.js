@@ -23,19 +23,19 @@ export const deckText = id => cardsOf(id).map(c => flat(c.q) + '\t' + flat(c.a))
 const to64 = u => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const from64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 /* reads a stream to the end, unless it turns out to be far bigger than any deck */
-async function all(stream) {
+async function all(stream, most = MAX_BYTES) {
   const r = stream.getReader(), parts = []; let n = 0;
-  for (;;) { const {done, value} = await r.read(); if (done) break; if ((n += value.length) > MAX_BYTES) { r.cancel().catch(() => {}); throw new Error('too big'); } parts.push(value); }
+  for (;;) { const {done, value} = await r.read(); if (done) break; if ((n += value.length) > most) { r.cancel().catch(() => {}); throw new Error('too big'); } parts.push(value); }
   return new Uint8Array(await new Blob(parts).arrayBuffer());
 }
 /* the first letter says whether it's squeezed: older browsers can't */
-async function pack(text) {
+export async function pack(text) {
   const u = new TextEncoder().encode(text);
   return window.CompressionStream ? 'z' + to64(await all(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate')))) : 'p' + to64(u);
 }
-async function unpack(code) {
+export async function unpack(code, most) {
   const u = from64(code.slice(1));
-  return new TextDecoder().decode(code[0] === 'z' ? await all(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))) : u);
+  return new TextDecoder().decode(code[0] === 'z' ? await all(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate')), most) : u);
 }
 
 /* ---------- a deck's link ---------- */

@@ -45,6 +45,7 @@ import { renderFeatBtn, initFeatures } from './views/features.js';
 import { renderBuddy, initBuddy } from './views/buddy.js';
 import { initShared } from './views/shared.js';
 import { initOffline } from './offline.js';
+import { arrive, initMoved } from './moved.js';
 import { initPost } from './post.js';
 import { initReport } from './views/report.js';
 
@@ -53,6 +54,7 @@ if (document.documentElement.hasAttribute('data-framed')) {
   document.body.innerHTML = '<main class="framed"><p>Swotbook opens in a tab of its own.</p><p><a href="./" target="_blank" rel="noopener">Open Swotbook</a></p></main>';
   await new Promise(() => {});
 }
+await arrive();   // from the site's old address, with what was saved there
 onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderDay(); renderToday(); renderTimer(); renderPlan(); renderCal(); renderCards(); renderQs(); renderSubjects(); renderHw(); renderExams(); renderPrep(); renderProgress(); renderPrefs(); renderLook(); applyLook(); renderFeatBtn(); renderBuddy(); topicOpts(); renderCloud(); animateCounts(); });
 
 /* no subjects chosen yet: every tab leads to the welcome screen */
@@ -97,5 +99,5 @@ const moveOn = () => {
 document.addEventListener('visibilitychange', moveOn); addEventListener('focus', moveOn); setInterval(moveOn, 60000);
 /* a sign-in link opened in a tab that was already showing the site: reload so it can be read */
 window.addEventListener('hashchange', () => { if (/access_token=|error_description=/.test(location.hash)) location.reload(); });
-initReport(); initPost(); initOffline();
+initReport(); initPost(); initOffline(); initMoved();
 document.dispatchEvent(new Event('swot-ready'));   // js/look-boot.js

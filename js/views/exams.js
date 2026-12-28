@@ -47,7 +47,7 @@ function editor(L) {
    open, s: a paper's result to open · cls: 'past', 'cp' (how far to have got), 'end' (results day) */
 const step = x => `<li class="${x.cls || ''}${x.id || x.s ? ' go' : ''}" style="--c:${x.k ? `var(--${x.k})` : 'var(--tint)'}">
     <span class="d">${x.d ? `${say(x.d, {day:'numeric'})}<small>${say(x.d, {month:'short'})}</small>` : `<b>Aug</b><small>${examYear()}</small>`}</span><span class="jn-n" aria-hidden="true"></span>
-    <span class="p">${x.id ? `<button type="button" class="ex-m" data-exm="${esc(x.id)}">${esc(x.t)}</button>` : x.s ? `<button type="button" class="ex-m" data-exs1="${esc(x.s)}">${esc(x.t)}</button>` : esc(x.t)}${x.sub?.length ? `<small>${x.sub.filter(Boolean).map(s => esc(nb(s))).join('\u00a0· ')}</small>` : ''}${x.more || ''}</span>
+    <span class="p">${x.id ? `<button type="button" class="ex-m" data-exm="${esc(x.id)}">${esc(x.t)}</button>` : x.s ? `<button type="button" class="ex-m" data-exs1="${esc(x.s)}">${esc(x.t)}</button>` : esc(x.t)}${x.sub?.length ? `<small>${x.sub.filter(Boolean).map(s => esc(s.length > 20 ? s : nb(s))).join('\u00a0· ')}</small>` : ''}${x.more || ''}</span>
     <span class="left">${x.right || ''}</span></li>`;
 const chip = g => `<span class="jn-g">${esc(g)}</span>`, mark = s => `<b>${pct(s)}%</b>${s.g ? chip(s.g) : ''}`;
 const wd = d => say(d, {weekday:'short'}), named = e => `${SUBJ[e.k].name} ${nb(short(e))}`;

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://ciorbxvzturzfpsbicya.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up the database | Swotbook</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<script src="../js/look-boot.js"></script>
+<meta name="color-scheme" content="light">
+<link rel="icon" href="../img/logo.png" type="image/png" sizes="96x96">
+<link rel="stylesheet" href="../css/style.css">
+<script type="module" src="page.js"></script>
+<style>
+.doc-in ol{margin:0 0 26px;padding:0;list-style:none;counter-reset:n}
+.doc-in ol>li{position:relative;margin:0;padding:18px 0 6px 48px;border-top:1px solid var(--line);counter-increment:n}
+.doc-in ol>li::before{content:counter(n);position:absolute;left:0;top:18px;display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;font-weight:600;font-size:15px}
+.doc-in .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.doc-now{padding:14px 18px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);font-weight:600}
+.doc-now[data-is=yes]{background:var(--mint)}.doc-now[data-is=yes]::before{content:'✓';margin-right:10px;color:var(--acc-ink)}
+.doc-in .row .note{margin:0;font-size:16px}
+a.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.doc-more{margin:0 0 20px}.doc-more textarea{width:100%;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto}
+</style>
+</head>
+<body class="doc">
+<header class="lp-top"><div class="lp-in"><a class="lp-brand" href="../"><img src="../img/logo.png" alt="" width="30" height="30"><span>Swotbook</span></a><div class="lp-acts"><a class="btn" href="../">Open the app</a></div></div></header>
+<main class="lp-in doc-in">
+<h1>Set up the database</h1>
+<p class="lp-lede">This page is for whoever runs Swotbook. It’s easiest on a laptop.</p>
+<p>It turns on deleting an account, reporting a mistake, and the daily count. It’s safe to do more than once, and nothing anyone has saved is touched.</p>
+<p class="doc-now" id="dbNow" role="status">Checking what’s there now…</p>
+<ol>
+<li><p><b>Copy the setup.</b></p><p class="row"><button type="button" id="dbCopy" disabled>Copy</button> <span class="note" id="dbSaid" role="status"></span></p></li>
+<li><p><b>Open the SQL editor</b> in Supabase. Sign in if it asks you to. If it says you can’t open this project, you’re signed in to a different Supabase account: sign out there, then sign in to the other one.</p><p class="row"><a class="btn ghost" id="dbOpen" href="https://supabase.com/dashboard" target="_blank" rel="noopener">Open the SQL editor</a></p></li>
+<li><p><b>Click in the big empty box and paste.</b> On a laptop that’s Ctrl and V. On a phone, hold your finger down in the box, then tap Paste.</p></li>
+<li><p><b>Press Run.</b> If it warns you that the query has destructive operations, that’s expected: press <b>Run this query</b>. It only replaces its own old rules. It’s worked when it says <b>Success. No rows returned</b>.</p></li>
+<li><p><b>Come back here and check.</b></p><p class="row"><button type="button" id="dbCheck">Check it worked</button></p></li>
+</ol>
+<details class="doc-more"><summary>See what you’re copying</summary><textarea id="dbText" rows="14" readonly spellcheck="false" aria-label="The database setup"></textarea></details>
+<p>The rest of the setup is in <a href="https://github.com/Swotbook/swotbook.github.io/blob/claude/laughing-curie-b3pgzm/supabase/SETUP.md">SETUP.md</a>.</p>
+<noscript><p>This page needs JavaScript. You can copy everything in <a href="schema.sql">schema.sql</a> instead.</p></noscript>
+</main>
+<footer class="lp-foot"><div class="lp-in"><span class="lp-brand"><img src="../img/logo.png" alt="" width="24" height="24"><span>Swotbook</span></span><p>Free A level revision. Not affiliated with any exam board.</p></div></footer>
+</body>
+</html>

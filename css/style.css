@@ -66,7 +66,7 @@ button[aria-busy=true]{opacity:.6;cursor:progress}   /* tapped before the app wa
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 html,body{margin:0}
 html{hanging-punctuation:first allow-end last}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word;-webkit-text-size-adjust:100%}   /* a pasted link, or a long word, goes on to the next line */
 /* opening quote marks hang outside the text edge; Safari does it natively, .hang does it elsewhere */
 @supports not (hanging-punctuation:first){.hang{margin-left:-.42em}}
 /* code and pasted data: monospace with slashed zeros so 0 and O never get mixed up */
@@ -396,7 +396,8 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--ma)
 .years button{min-height:44px}
 .yh .note{font:500 14px Inter,sans-serif}
 .warn{margin:16px 0 0;padding:10px 14px;background:color-mix(in srgb,var(--amb) 14%,var(--card));border-radius:var(--r-sm);font-size:14px;font-weight:500}
-@media(max-width:480px){.srow{padding:10px 12px}.srow .seg{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.srow .seg button{padding:0 6px}}
+@media(max-width:480px){.srow{padding:10px 12px}.srow .seg{width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr)}.srow .seg button{padding:0 6px}}
+@media(max-width:340px){.srow .seg button{padding:0 3px;font-size:13.5px}}
 /* a subject that isn't listed, and the choice of whose decks to start with */
 .srow-own{display:flex;align-items:center;gap:14px;font-size:14px;color:var(--mut)}
 .srow.look{border-color:var(--tint);box-shadow:0 0 0 3px color-mix(in srgb,var(--tint) 25%,transparent)}
@@ -511,7 +512,7 @@ textarea.lines[readonly]{color:var(--mut)}
 .ms li{border-bottom:1px solid var(--line)}
 .ms label{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:4px 10px;align-items:baseline;padding:10px 0;color:var(--ink);font-size:15px;font-weight:400;cursor:pointer}
 .ms input{position:relative;top:5px;width:22px;height:22px;min-height:0;margin:0;accent-color:var(--grn)}
-.ms .code{min-width:calc(var(--n,2)*8px);font:700 13px/22px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--mut)}
+.ms .code{min-width:min(var(--n,2)*8px,12ch);max-width:12ch;overflow-wrap:anywhere;font:700 13px/22px ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--mut)}
 .ms em{font-style:normal;font-size:13px;font-weight:600;color:var(--pen);white-space:nowrap}
 .total{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:18px 0 8px;font-weight:600}
 .total b{font:700 42px/1 var(--hfont)}
@@ -559,7 +560,8 @@ textarea.lines[readonly]{color:var(--mut)}
 /* an answer on more than one line keeps its lines, on a card or as an option */
 .face .q,.qback,.face .a,.qzopts button{white-space:pre-line}
 /* a card of your own with a long equation and no spaces in it wraps, it never runs off the side */
-.face .q,.face .a,.qback,.yours,.swork p,.qz .q{overflow-wrap:break-word}
+.chip>span,.xchip>span:not(.sw),.dhead h3{min-width:0;overflow-wrap:anywhere}
+.dhead>div{min-width:0}
 .qzopts button{overflow-wrap:anywhere}
 .ln{display:block}.ln+.ln{margin-top:.5em}
 .s-more{--tfont:Inter,system-ui,sans-serif;font:400 17px/1.5 var(--tfont);letter-spacing:0;color:var(--mut)}
@@ -1118,6 +1120,7 @@ label.mk-link,label.mk-pad{gap:6px;font-size:14px}
 label.mk-keep{flex-direction:row;align-items:center;gap:10px;margin:14px 0 0;font-size:15px;color:var(--ink);cursor:pointer}
 .mk-keep input{flex:none;width:20px;height:20px;min-height:0;margin:0}
 .mk-addbar{position:sticky;bottom:0;z-index:2;margin:16px -20px -20px;padding:12px 20px 16px;border-top:1px solid var(--line);border-radius:0 0 var(--r) var(--r);background:var(--card)}
+.mk-addbar button{max-width:100%;padding-block:8px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}   /* it has the deck's name in */
 @media(max-width:899.98px){.mk-addbar{bottom:calc(61px + env(safe-area-inset-bottom))}}
 @media(max-width:700px){.mk-to{grid-template-columns:minmax(0,1fr)}.mk-addbar button{flex:1;min-height:48px}}
 
@@ -1615,7 +1618,7 @@ html[data-look=dark] .pip-stages li.lock .pip{filter:brightness(0) invert(1);opa
 .lp-in{max-width:1140px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
 .lp-top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
 .lp-top .lp-in{display:flex;align-items:center;gap:20px;height:64px}
-.lp-brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:700 19px/1 var(--hfont);letter-spacing:var(--hls)}
+.lp-brand{display:inline-flex;flex:none;align-items:center;gap:10px;color:var(--ink);white-space:nowrap;text-decoration:none;font:700 19px/1 var(--hfont);letter-spacing:var(--hls)}
 .lp-links{display:flex;gap:2px}
 .lp-links a{padding:8px 12px;border-radius:8px;color:var(--mut);text-decoration:none;font-weight:500;font-size:15px}
 .lp-links a:hover{color:var(--ink);background:var(--card2)}
@@ -1763,6 +1766,8 @@ html[data-look=dark] .pip-stages li.lock .pip{filter:brightness(0) invert(1);opa
   .lp-card{grid-template-columns:minmax(0,1fr);padding:22px}
   .lp-foot nav{margin-left:0}
 }
+@media(max-width:380px){.lp-top .lp-in{gap:8px}.lp-top .lp-brand{gap:8px;font-size:18px}.lp-acts{gap:6px}.lp-acts button{padding:0 10px}}
+@media(max-width:340px){.lp-top .lp-brand{font-size:17px}.lp-top .lp-brand img{width:26px;height:26px}.lp-acts button{padding:0 8px;font-size:14px}}
 @media(prefers-reduced-motion:no-preference){
   .lp-shot .lpa-say{animation:pip-in .5s .6s cubic-bezier(.34,1.56,.64,1) both}
 }
@@ -2010,7 +2015,7 @@ button.danger{color:var(--red-t)}
 .face>.note{margin-top:auto!important;padding-top:18px}.face>.note+.rate{margin-top:0}
 .qcard.qz:not(.qzend) .qzfoot{padding-top:16px}
 .face.mid .qback,.face.mid .a,.face.mid .sx,.face.mid #sWork>summary{text-align:center}
-.face.mid .qback{max-width:56ch;margin-left:auto;margin-right:auto;text-wrap:balance}
+.face.mid .qback{max-width:min(56ch,100%);margin-left:auto;margin-right:auto;text-wrap:balance}
 .face.mid #sWork{display:grid;justify-items:center}.face.mid #sWork>p{justify-self:stretch}
 .swork .hi,.swork[open] .sh{display:none}.swork[open] .hi{display:inline}
 #sFront.tap{cursor:pointer}
@@ -2045,6 +2050,7 @@ body:not([data-tab=today]):not([data-tab=prefs]):not(.setup) .foot{display:none}
   body.focusing:not(.pip-open):has(.xdone) .toasts{top:auto;bottom:max(92px,calc(80px + env(safe-area-inset-bottom)))}
 }
 @media(max-width:600px){.sgo button:first-child{flex:1}}
+@media(max-width:340px){.sgo{row-gap:4px;justify-content:center}.sgo button:first-child{flex:1 0 100%}}
 /* ===== Quick practice (js/views/practice.js) ===== */
 #ptBox .qcard:focus{outline:none}
 .pt-dots{display:flex;gap:7px;margin-right:auto}
@@ -2223,7 +2229,7 @@ body>.sr{top:0;margin:0}
 .dp-c input{position:absolute;inset:-6px;width:44px;height:44px;margin:0;opacity:0;cursor:pointer}
 .dp-c.ok i,.dp-c input:checked+i,.dp-i.tick .dp-c i{border-color:var(--tint);background:var(--tint);color:var(--on-tint)}
 .dp-c input:focus-visible+i{outline:3px solid var(--ma);outline-offset:2px}
-.dp-t{flex:1;display:grid;gap:2px;min-width:0;margin:0}
+.dp-t{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;min-width:0;margin:0}
 .dp-t b{font-weight:600}
 .dp-t>span{display:flex;align-items:baseline;font-size:13.5px;color:var(--mut)}
 .dp-row,.dp-row:hover,.dp-row:disabled{flex:1;display:flex;align-items:center;gap:12px;min-height:64px;margin-right:-20px;padding:10px 20px 10px 0;border:0;border-radius:0;background:none;color:var(--ink);font-size:16px;font-weight:400;text-align:left;white-space:normal;opacity:1;filter:none}
@@ -2351,7 +2357,7 @@ body>.sr{top:0;margin:0}
 .day b{position:absolute;left:0;right:0;padding-bottom:4px;font-size:12.5px;font-weight:600;text-align:center;white-space:nowrap}
 .week.one .day i{background:var(--tint)}
 .daylab{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:6px;font-size:12.5px;color:var(--mut);text-align:center}
-.daylab .today{font-weight:600;color:var(--ink)}
+.daylab .today{margin:0 -7px;font-weight:600;color:var(--ink)}   /* wider than its bar on a small phone */
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:14px;color:var(--mut)}
 .legend b{font-weight:600;color:var(--ink)}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:var(--c);vertical-align:0}
@@ -2428,7 +2434,7 @@ textarea.lines:focus-visible{outline:1.5px solid color-mix(in srgb,var(--tint) 4
 .ex-tip>div{flex:1 1 300px}
 .ex-tip p{margin:4px 0 0;font-size:15px;color:var(--mut)}
 .ex-h{margin:0;font-size:20px}
-.ex-m{min-height:0;padding:0;border:0;border-radius:4px;background:none;color:inherit;font:inherit;font-weight:600;text-align:left;white-space:normal}
+.ex-m{overflow-wrap:anywhere;min-height:0;padding:0;border:0;border-radius:4px;background:none;color:inherit;font:inherit;font-weight:600;text-align:left;white-space:normal}
 .ex-m:hover,li.go:hover .ex-m{background:none;text-decoration:underline;text-underline-offset:3px;filter:none}
 .exl li.go{cursor:pointer}
 .ex-hd{min-height:36px;margin:30px 0 10px}
@@ -2530,6 +2536,8 @@ textarea.lines:focus-visible{outline:1.5px solid color-mix(in srgb,var(--tint) 4
 .jw-t{flex:1;min-width:0;line-height:1.3}
 .jw-r{flex:none;display:flex;align-items:center;gap:7px;font-size:14px;color:var(--mut)}
 .jw-r .dot{width:8px;height:8px;border-width:0}
+@media(max-width:340px){.jw,.jw:hover{flex-wrap:wrap;row-gap:0}.jw-t{flex:1 0 calc(100% - 34px)}.jw-r{margin-left:34px}.dkrow,.dkrow:hover{gap:8px;font-size:15px}
+  .dp-row,.dp-row:hover,.dp-row:disabled{gap:8px}.dp-row em{max-width:64px;white-space:normal;text-align:right}}   /* long names on the smallest phones */
 .jn-miss .panel{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
 .jn-miss .panel>div:first-child{flex:1 1 300px}
 .jn-miss p{display:flex;flex-wrap:wrap;gap:4px 18px;margin:6px 0 0;font-size:14.5px;color:var(--mut)}
@@ -2586,7 +2594,7 @@ textarea.lines:focus-visible{outline:1.5px solid color-mix(in srgb,var(--tint) 4
 .mm-steps [aria-current]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--tint);color:var(--ink)}
 @media(pointer:coarse){.mm-steps button,.mm-steps button:hover{min-width:42px;min-height:42px}}
 .pens.ask{margin:16px 0 0;border-color:var(--line);background:var(--card2);color:var(--ink);font-weight:600}
-@media(max-width:480px){.pens .row{flex:1 1 100%;gap:8px}.pens button{flex:1;padding:0 10px;font-size:15px}}
+@media(max-width:480px){.pens .row{flex:1 1 100%;gap:8px}.pens button{flex:1 1 auto;padding:0 10px;font-size:15px}}
 .mm-out{display:flex;justify-content:center;gap:8px;margin:14px 0 0}
 .mm-res h3{margin:28px 0 6px;font-size:17px}
 .mm-q,.mm-weak{list-style:none;margin:0;padding:0}
@@ -2730,7 +2738,7 @@ dialog.sheet.ls{width:min(560px,calc(100vw - 32px))}
 .ls-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-4px 0 6px}
 .ls-h h4{margin:0;font-size:15px;font-weight:600}
 .ls-h h4 span{margin-left:8px;font-size:13.5px;font-weight:400;color:var(--mut)}
-.ls-h .lk{min-height:32px;font-size:14px}
+.ls-h .lk{flex:none;min-height:32px;font-size:14px}
 .cal-agh+.ls-r{margin-top:12px}
 @media(max-width:600px){dialog.sheet.ls{width:100vw}}
 .hw-les{margin-top:26px;font-size:14.5px}
@@ -2852,7 +2860,7 @@ dialog.sheet.fm{width:min(700px,calc(100vw - 32px));height:min(86vh,900px)}
 .fm-c .lk{min-height:44px}
 @media(max-width:600px){dialog.sheet.fm{width:100vw;max-width:100vw;height:88vh}.fm-l li{grid-template-columns:minmax(0,1fr) auto;gap:3px 12px}.fm-l em{grid-area:1/2;align-self:start}.fm-m,.fm-w{grid-column:1/-1}}
 @media(max-width:350px){.fm-m{font-size:18.5px}}
-.xchip .lk{margin-left:auto}
+.xchip .lk{flex:none;margin-left:auto}
 
 /* ---------- pages of words: privacy.html, 404.html and the subject pages in revise/ ---------- */
 a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:var(--r-sm);background:var(--acc);color:var(--on-acc);font-weight:600;text-decoration:none}

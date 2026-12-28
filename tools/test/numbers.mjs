@@ -1,0 +1,29 @@
+/* Numbers in exam answers, typed the way people type: what gets the mark and what doesn't. Run by tools/check.mjs */
+import '../nodom.mjs'; const { spotted } = await import('../../js/questions.js');
+let n = 0, bad = 0; const t = (want, p, a, q = {k:'ph', q:'', topic:'ph-waves'}) => { n++; const got = spotted(p, a, q); if (got !== want) { bad++; console.log(`${want ? 'missed' : 'WRONG, ticked'}: “${a}” for “${p[1]}”`); } };
+const eV = ['1', 'Divides by 1.60 × 10⁻¹⁹: E = 2.76 eV', /2\.76/], J1 = ['1', 'E = 4.42 × 10⁻¹⁹ J', /4\.42/], v = ['1', '(b) v = 1.97 × 10⁸ m s⁻¹', /1\.97\d*(\*10\^|e\+?)8/];
+for (const a of ['2.76 eV', '2.8 eV', '2.8eV', '2.8ev', 'E=2.8eV', 'E = 2.8', 'so E is 2.8 eV', 'E = 2.7625 eV', '2.7625eV', '= 2.8eV.', 'a) 2.8 eV', '(a) 2.8', 'energy = 2.80 eV'.replace('2.80', '2.76'), 'E = hc/lambda = 4.42 x 10^-19 / 1.6 x 10^-19 = 2.8 eV', '2.8 electron volts'.replace('electron volts', 'eV'), 'E ≈ 2.8 eV', 'photon energy (2.8 eV) is bigger', '- 2.8 eV', '0.0028 keV', 'about 2.8']) t(true, eV, a);
+for (const a of ['3 eV', '2.7 eV', '2.9 eV', '2.8 J', '2.8 j', '2.8 V', '2.8 × 10⁻¹⁹ J', '-2.8 eV', '= −2.8 eV', '2.8 + 1.2 = 4.0 eV', '2.8 × 1.6', 'x2.8', '12.8 eV', '2.85 eV', '2.8 MeV', 'I used 2.8 of them'.replace('of', 'or so of'), '28 eV', 'there are 2.8']) t(false, eV, a);
+for (const a of ['4.4 x 10^-19 J', '4.4x10^-19', 'E = 4.4 × 10⁻¹⁹ J', '= 4.4e-19', '4.4E-19 J', '= 4.4 x10-19 J', '=4.4*10^-19J', '4.421 × 10⁻¹⁹ J', '= 4.4 × 10^(-19) J', '=4.4 x 10^ -19 J', '0.44 aJ'.replace('0.44 aJ', '4.4 x 10^-19 joules')]) t(true, J1, a);
+for (const a of ['4.4 x 10^-18 J', '= 4.4', '4.4 J', '4.4 × 10¹⁹ J', '= 4.5 × 10⁻¹⁹ J', '4 × 10⁻¹⁹ J', '4.4 × 10⁻¹⁹ C', '4.4 × 10⁻¹⁹ × 3']) t(false, J1, a);
+for (const a of ['2.0 × 10⁸ m s⁻¹', '2.0x10^8 m/s', '= 2.0 x 10^8', 'v = 2.0e8 ms^-1', '2.0 x 10^8 metres per second', '1.974 × 10⁸ m s^-1', '197000000 m/s', '2.0 × 10⁵ km s⁻¹', 'v=2.0*10^8ms-1']) t(true, v, a);
+for (const a of ['2 × 10⁸ m s⁻¹', '2.0 × 10⁸ m', '2.0 × 10⁸ m s⁻²', '1.9 × 10⁸ m s⁻¹', '2.1 × 10⁸']) t(false, v, a);
+// whole numbers with noughts on the end
+const N = ['1', '(a) F = 616 N', /61[56]/]; for (const a of ['620 N', '620N', 'F = 616.1 N', '= 620', '0.62 kN']) t(true, N, a); for (const a of ['600 N', '610 N', '630 N', '620', '620 J', '620 m']) t(a === '620', N, a);
+const R = ['1', '(a) 7880 kg m⁻³', /7,?880/]; for (const a of ['7878 kg m⁻³', '7900 kg/m^3', '7.9 × 10³ kg m^-3', '7,900 kg m-3', '7 900 kg m⁻³', '7.88 g cm⁻³'.replace('7.88 g cm⁻³', '= 7.9x10^3')]) t(true, R, a); for (const a of ['8000 kg m⁻³', '7800 kg m⁻³', '7890 kg m⁻³']) t(false, R, a);
+// minus signs matter, and so does a unit the scheme insists on
+const H = ['1', 'ΔH = −491 kJ mol⁻¹ (sign needed)', /-491/], C = {k:'ch', q:'', topic:'ch-energetics'}; for (const a of ['-490 kJ mol^-1', '−490 kJ/mol', '= -491.2 kJ mol⁻¹', 'ΔH is -490 kJ/mol', 'enthalpy change = - 490 kJmol-1']) t(true, H, a, C); for (const a of ['490 kJ mol⁻¹', '= 490', '+490 kJ/mol', '100 - 490 kJ/mol', '-480 kJ/mol']) t(false, H, a, C);
+const W = ['1', '(b) Output power = 12 × 5.0 = 60 W', /60 ?w|12\*5/]; t(true, W, '60.0 W'); t(false, W, 'N = 60'); t(true, W, '0.060 kW');
+// what mustn't be rounded: counts, bond angles, pH, masses for a mass difference, or anything when the question says how many figures
+t(false, ['1', '(b) A = 197', /\b197\b/], 'A = 200'); t(false, ['1', '107°', /107/], '110°', C); t(false, ['1', 'The bond angle is 109.5°', /109\.5/], '110°', C); t(false, ['1', 'pH = 2.88', /2\.88/], 'pH = 2.9', C); t(true, ['1', 'pH = 2.88', /2\.88/], 'pH = 2.881', C);
+t(false, ['1', 'Mass before = 236.0526 u', /236\.05/], '236 u'); t(true, ['1', 'Mass before = 236.0526 u', /236\.05/], '236.0526 u');
+t(false, eV, '2.8 eV', {k:'ph', q:'Give your answer to 3 significant figures.'}); t(true, eV, '2.7625 eV', {k:'ph', q:'Give your answer to 3 significant figures.'}); t(false, eV, '= 2.8', {k:'ph', q:'The slit is 2.8 mm wide.'});
+// Maths: 3 figures, or 2 when g = 9.8 is used
+const M = ['A1', 'BC = 8.76 cm', /8\.76/]; t(false, M, 'BC = 8.8 cm', {k:'ma', q:'Find BC.'}); t(true, M, 'BC = 8.763 cm', {k:'ma', q:'Find BC.'}); t(true, ['A1', 'a = 2.08 m s⁻²', /2\.08/], 'a = 2.1 m s^-2', {k:'ma', q:'Take g = 9.8 m s⁻². Find a.'});
+t(true, ['A1', 'x = 1.04', /1\.04/], 'x = 1.036', {k:'ma', q:'Solve it to 3 significant figures.'}); t(false, ['A1', 'x = 1.04', /1\.04/], 'x = 1.03', {k:'ma', q:'Solve it.'});
+// your own questions: a pasted scheme has no patterns
+const own = {k:'ph', q:'Find the speed.', topic:'ph-waves'}; t(true, ['1', 'speed = 12 m/s'], 'speed = 12 m/s', own); t(true, ['1', 'speed = 12 m/s'], '12 ms^-1', own); t(false, ['1', 'speed = 12 m/s'], 'speed = 15 m/s', own); t(true, ['A1', 'x = 3'], 'x = 3', {k:'ma', q:'Solve.'}); t(false, ['A1', 'x = 3'], 'x = 4', {k:'ma', q:'Solve.'}); t(false, ['A1', 'x = 3'], 'n = 3', {k:'ma', q:'Solve.'}); t(true, ['A1', 'x = 3'], '3', {k:'ma', q:'Solve.'}); t(false, ['M1', 'uses F = ma with m = 5'], 'm = 5', {k:'ma', q:'Find a.'});
+t(true, ['1', 'kinetic energy is conserved'], 'kinetic energy is conserved', own); t(true, ['1', 'population rose by 1.2 million people a year'], 'the population rose by about 1.2 million people every year', {k:'ge', q:'', topic:''});
+// "x = 2 and y = 1" on one line, a number at the end of one line and the start of the next, and "root 5"
+t(true, ['B1', 'x = 2 (the asymptote)', /x=2\b/], 'x = 2 and y = 1', {k:'ma', q:'Find it.'}); t(true, ['A1', 'C = −4 here', /c=-4(?!\d)/], 'B = 3, C = -4\n2ln x', {k:'ma', q:'Find it.'}); t(false, ['A1', 'C = −4 here', /c=-4(?!\d)/], 'C = -42', {k:'ma', q:'Find it.'}); t(true, ['A1', '4 − √5 cm', /4-sqrt5/], '4 - root 5', {k:'ma', q:'Find it.'}); t(false, ['B1', 'x = 2 (the asymptote)', /x=2\b/], 'x = 2y and y = 1', {k:'ma', q:'Find it.'});
+console.log(`${n} checks, ${bad ? bad + ' wrong' : 'all right'}`); process.exit(bad ? 1 : 0);
