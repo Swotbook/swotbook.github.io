@@ -9,10 +9,11 @@
    The boxes are described at the end of js/gen.js. */
 import { topicRef, notYet, HOME } from './course.js';
 import { S } from './store.js';
+import { bring } from './util.js';
 import { rng, an, exactly } from './gen.js';
 import { read, value, parts, figure, tidy } from './calc.js';
 
-const FILES = {ma:() => import('./data/practice-maths.js'), ph:() => import('./data/practice-physics.js'), ch:() => import('./data/practice-chemistry.js'), bi:() => import('./data/practice-biology.js')};
+const FILES = {ma:'practice-maths', ph:'practice-physics', ch:'practice-chemistry', bi:'practice-biology'};
 /* topics with no sums in them, on each board */
 const NONE = {
   ch:{aqa:'halogenoalkanes alkenes amines', ocr:'alkenes'},
@@ -24,7 +25,7 @@ export const hasPractice = k => !!FILES[k];
 export const practiceReady = k => !!files[k];
 export function loadPractice(k) {
   if (!FILES[k] || files[k]) return Promise.resolve();
-  return waiting[k] ||= FILES[k]().then(m => { files[k] = m; }).catch(() => { delete waiting[k]; });
+  return waiting[k] ||= bring(FILES[k]).then(m => { files[k] = m; }).catch(() => { delete waiting[k]; });
 }
 const board = k => S.prefs.course?.[k], optionOf = r => HOME[r.k] ? S.prefs.choice?.[r.k + '-' + r.t] || '' : '';
 /* does this topic have practice? Known without loading anything */

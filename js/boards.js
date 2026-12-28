@@ -208,5 +208,10 @@ export const CATALOGUE = {
 
 /* the order subjects are offered in, and their colours (CSS variables of the same name) */
 export const SUBJECT_ORDER = ['ma', 'ph', 'ch', 'bi', 'ge', 'ps'];
+/* what a course is called, the way people search for it: "OCR A" with Maths is OCR A level Maths A. slug: its page in revise/ */
+export const courseName = (k, b) => {
+  const {name, boards} = CATALOGUE[k], [, board, letter = '', extra = ''] = /^(\w+)(?: ([AB]))?( \(.+\))?$/.exec(boards[b].label), [key, part] = b.split('-');
+  return {board, full:`${board} A level ${name}${letter && ' ' + letter}${extra}`, slug:`${key}-a-level-${name.toLowerCase()}${part ? '-' + part : ''}`};
+};
 /* the three subjects and boards this site started with: data saved before subjects could be chosen belongs to these */
 export const LEGACY = {ma:'edexcel', ph:'aqa', ge:'edexcel'};

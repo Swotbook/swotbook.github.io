@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <!-- The only places this page may load anything from. Code from anywhere else, or written into the page, won't run (see "Keeping it safe" in README.md) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/legacy/build/ https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/ https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://ciorbxvzturzfpsbicya.supabase.co https://www.youtube.com/oembed https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/ https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/legacy/build/ https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/ https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://ciorbxvzturzfpsbicya.supabase.co https://www.youtube.com/oembed https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/ https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Swotbook: free A level revision planner with flashcards, exam questions and countdowns</title>
-<meta name="description" content="Free A level revision planner for UK students. Pick your subjects and exam boards (AQA, Edexcel or OCR), then revise with spaced-repetition flashcards, timed exam questions with mark schemes, red/amber/green topic tracking, homework lists and exam countdowns. No sign-up: your progress stays on your device.">
+<meta name="description" content="Free A level revision for AQA, Edexcel and OCR: flashcards that come back just before you’d forget them, exam-style questions with mark schemes, and a plan for each day.">
 <meta name="theme-color" content="#ffffff">
 <script src="js/look-boot.js"></script>
 <meta name="color-scheme" content="light">
@@ -22,7 +22,7 @@
 <meta property="og:site_name" content="Swotbook">
 <meta property="og:locale" content="en_GB">
 <meta property="og:title" content="Swotbook: free A level revision planner">
-<meta property="og:description" content="Free revision planner for AQA, Edexcel and OCR A levels: flashcards, red/amber/green topics, homework and exam countdowns. No sign-up.">
+<meta property="og:description" content="Flashcards, exam-style questions with mark schemes and a plan for each day, for AQA, Edexcel and OCR. No account needed.">
 <meta property="og:url" content="https://swotbook.github.io/">
 <meta property="og:image" content="https://swotbook.github.io/img/preview.jpg">
 <meta property="og:image:width" content="1200">
@@ -30,12 +30,114 @@
 <meta property="og:image:alt" content="Swotbook: revise for your A levels, one topic at a time. The study buddies Biscuit the cat, Pip the sprout and Fig the dragon stand side by side.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Swotbook: free A level revision planner">
-<meta name="twitter:description" content="Free revision planner for AQA, Edexcel and OCR A levels: flashcards, red/amber/green topics, homework and exam countdowns. No sign-up.">
+<meta name="twitter:description" content="Flashcards, exam-style questions with mark schemes and a plan for each day, for AQA, Edexcel and OCR. No account needed.">
 <meta name="twitter:image" content="https://swotbook.github.io/img/preview.jpg">
 <meta name="claude:search" content="Swotbook is a free A level revision planner for UK students taking Maths, Physics, Chemistry, Biology, Geography or Psychology with AQA, Edexcel or OCR. It makes a short plan for each day from flashcards that come back just before you’d forget them, timed exam-style questions and mini mocks marked against a mark scheme, and a revision calendar built around your exam dates. You can turn photos or PDFs of your notes into flashcards, rate your confidence topic by topic, and track homework and progress, with an animated study buddy called Pip.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Space+Grotesk:wght@500;700&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- all the code the page starts with, so the browser asks for it at once instead of finding it a layer at a time (written by tools/release.mjs) -->
+<!-- code -->
+<link rel="modulepreload" href="js/main.js" fetchpriority="low">
+<link rel="modulepreload" href="js/faults.js" fetchpriority="low">
+<link rel="modulepreload" href="js/config.js" fetchpriority="low">
+<link rel="modulepreload" href="js/post.js" fetchpriority="low">
+<link rel="modulepreload" href="js/local.js" fetchpriority="low">
+<link rel="modulepreload" href="js/util.js" fetchpriority="low">
+<link rel="modulepreload" href="js/store.js" fetchpriority="low">
+<link rel="modulepreload" href="js/course.js" fetchpriority="low">
+<link rel="modulepreload" href="js/boards.js" fetchpriority="low">
+<link rel="modulepreload" href="js/merge.js" fetchpriority="low">
+<link rel="modulepreload" href="js/clean.js" fetchpriority="low">
+<link rel="modulepreload" href="js/router.js" fetchpriority="low">
+<link rel="modulepreload" href="js/motion.js" fetchpriority="low">
+<link rel="modulepreload" href="js/sound.js" fetchpriority="low">
+<link rel="modulepreload" href="js/setup.js" fetchpriority="low">
+<link rel="modulepreload" href="js/decks.js" fetchpriority="low">
+<link rel="modulepreload" href="js/parsecards.js" fetchpriority="low">
+<link rel="modulepreload" href="js/questions.js" fetchpriority="low">
+<link rel="modulepreload" href="js/papers.js" fetchpriority="low">
+<link rel="modulepreload" href="js/practice.js" fetchpriority="low">
+<link rel="modulepreload" href="js/gen.js" fetchpriority="low">
+<link rel="modulepreload" href="js/calc.js" fetchpriority="low">
+<link rel="modulepreload" href="js/typed.js" fetchpriority="low">
+<link rel="modulepreload" href="js/maths.js" fetchpriority="low">
+<link rel="modulepreload" href="js/data/lend-questions.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/subjects.js" fetchpriority="low">
+<link rel="modulepreload" href="js/journey.js" fetchpriority="low">
+<link rel="modulepreload" href="js/derive.js" fetchpriority="low">
+<link rel="modulepreload" href="js/prep.js" fetchpriority="low">
+<link rel="modulepreload" href="js/srs.js" fetchpriority="low">
+<link rel="modulepreload" href="js/events.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/focus.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/questionbank.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/exam.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/goals.js" fetchpriority="low">
+<link rel="modulepreload" href="js/xp.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/prep.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/study.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/today.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/calendar.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/timetable.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/add.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/filldates.js" fetchpriority="low">
+<link rel="modulepreload" href="js/examdates.js" fetchpriority="low">
+<link rel="modulepreload" href="js/layout.js" fetchpriority="low">
+<link rel="modulepreload" href="js/ai.js" fetchpriority="low">
+<link rel="modulepreload" href="js/tidyphoto.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/welcome.js" fetchpriority="low">
+<link rel="modulepreload" href="js/sync/cloud.js" fetchpriority="low">
+<link rel="modulepreload" href="js/sync/items.js" fetchpriority="low">
+<link rel="modulepreload" href="js/pip.js" fetchpriority="low">
+<link rel="modulepreload" href="js/pet/gl.js" fetchpriority="low">
+<link rel="modulepreload" href="js/pet/puppet.js" fetchpriority="low">
+<link rel="modulepreload" href="js/pet/shape.js" fetchpriority="low">
+<link rel="modulepreload" href="js/pet/models.js" fetchpriority="low">
+<link rel="modulepreload" href="js/pet/colours.js" fetchpriority="low">
+<link rel="modulepreload" href="js/pet/kit.js" fetchpriority="low">
+<link rel="modulepreload" href="js/pet/walk.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/intro.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/options.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/flashcards.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/quiz.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/beat.js" fetchpriority="low">
+<link rel="modulepreload" href="js/share.js" fetchpriority="low">
+<link rel="modulepreload" href="js/wrong.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/dayplan.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/practice.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/report.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/years.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/formulae.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/mock.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/lookback.js" fetchpriority="low">
+<link rel="modulepreload" href="js/lessons.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/maker.js" fetchpriority="low">
+<link rel="modulepreload" href="js/ocr.js" fetchpriority="low">
+<link rel="modulepreload" href="js/files.js" fetchpriority="low">
+<link rel="modulepreload" href="js/whichdeck.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/importer.js" fetchpriority="low">
+<link rel="modulepreload" href="js/notes.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/video.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/match.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/deckpage.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/shared.js" fetchpriority="low">
+<link rel="modulepreload" href="js/inside.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/lessons.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/papers.js" fetchpriority="low">
+<link rel="modulepreload" href="js/paper.js" fetchpriority="low">
+<link rel="modulepreload" href="js/bar.js" fetchpriority="low">
+<link rel="modulepreload" href="js/offline.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/homework.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/exams.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/progress.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/settings.js" fetchpriority="low">
+<link rel="modulepreload" href="js/backup.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/cloud.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/account.js" fetchpriority="low">
+<link rel="modulepreload" href="js/look.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/features.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/buddy.js" fetchpriority="low">
+<!-- end of code -->
 </head>
 <body>
 <div class="stripe" id="stripe" aria-hidden="true"><i style="--c:var(--ma)"></i><i style="--c:var(--ph)"></i><i style="--c:var(--ge)"></i></div>
@@ -81,10 +183,91 @@
 <!-- a message that stays until it's dealt with (js/bar.js) -->
 <div class="mbar" id="bar" role="status" hidden></div>
 <!-- WELCOME (first visit, and changing subjects from Settings) -->
-<section class="band pane" id="p-welcome" role="tabpanel" hidden><div class="wrap" id="wlc"></div></section>
+<section class="band pane" id="p-welcome" role="tabpanel"><div class="wrap" id="wlc" data-ready>
+<!-- the intro page, so a first visit has something to read before the code has loaded (written by tools/release.mjs from js/views/intro.js) -->
+<!-- intro -->
+<header class="lp-top"><div class="lp-in">
+<a class="lp-brand" href="#" data-jump="top"><img src="img/logo.png" alt="" width="30" height="30"><span>Swotbook</span></a>
+<nav class="lp-links" aria-label="On this page"><a href="#lp-features" data-jump="lp-features">Features</a><a href="#lp-how" data-jump="lp-how">How it works</a><a href="#lp-faq" data-jump="lp-faq">FAQ</a></nav>
+<div class="lp-acts"><button type="button" class="ghost" data-acc="signin">Sign in</button><button type="button" data-start>Get started</button></div>
+</div></header><div class="lp">
+<section class="lp-hero"><div class="lp-in">
+<div class="lp-copy">
+<p class="lp-eye">Free A level revision</p>
+<h1 tabindex="-1">Revise for your A levels, one topic at a time.</h1>
+<p class="lp-lede">Flashcards that come back just before you’d forget them, exam-style questions with mark schemes, and a revision calendar that plans itself. All built around your exam board’s specification.</p>
+<div class="lp-btns"><button type="button" class="big-btn" id="wStart" data-start>Get started, it’s free</button><a class="lp-more" href="#lp-how" data-jump="lp-how">See how it works</a></div>
+<ul class="lp-ticks"><li><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>No adverts</li><li><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>No account needed</li><li><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Works offline</li></ul>
+</div>
+<div class="lp-shot" aria-hidden="true">
+<div class="lpa">
+<div class="lpa-bar"><i></i><i></i><i></i></div>
+<div class="lpa-app">
+<div class="lpa-side"><b class="lpa-brand"><img src="img/logo.png" alt="" width="18" height="18">Swotbook</b>
+<span class="on"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>Today</span><span><svg class="" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7.5" width="13.5" height="13" rx="2"/><path d="M7.5 7.5V5.5a2 2 0 0 1 2-2H19a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-2.5"/></svg>Flashcards</span><span><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Questions</span><span><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5zm0 0A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Subjects</span><span><svg class="" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</span>
+<span class="lpa-streak"><b>6</b> day streak</span></div>
+<div class="lpa-main">
+<p class="lpa-eye">Good evening</p>
+<p class="lpa-h">Today</p>
+<div class="lpa-tiles"><div><b>24</b><span>cards to review</span></div><div><b>42</b><span>days to Chemistry Paper 1</span></div><div class="lpa-goal"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="on" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="70 100"/></svg><span>Daily goal</span></div></div>
+<div class="lpa-q"><span class="lpa-chip"><i style="--c:var(--ma)"></i>Maths · Further differentiation</span>
+<p>What is the derivative of sin 3x?</p>
+<div class="lpa-opts"><span>−cos 3x</span><span class="ok">3 cos 3x <svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span>cos 3x</span></div></div>
+</div>
+</div>
+</div>
+<div class="lpa-pip"><span class="lpa-say">Nice! 3 in a row</span><span class="pip-slot" data-pip="happy" data-fidgets="hop,glance,blink"></span></div>
+</div>
+</div></section>
+<section class="lp-strip" aria-label="What’s included"><div class="lp-in">
+<dl class="lp-nums"><div><dt>Flashcards ready to go</dt><dd>3,000+</dd></div><div><dt>Exam-style questions</dt><dd>650+</dd></div><div><dt>Subjects</dt><dd>6</dd></div><div><dt>Exam boards</dt><dd>3</dd></div></dl>
+<p class="lp-subj"><span><i style="--c:var(--ma)"></i>Maths</span><span><i style="--c:var(--ph)"></i>Physics</span><span><i style="--c:var(--ch)"></i>Chemistry</span><span><i style="--c:var(--bi)"></i>Biology</span><span><i style="--c:var(--ge)"></i>Geography</span><span><i style="--c:var(--ps)"></i>Psychology</span><span class="lp-boards">AQA · Edexcel · OCR specifications</span></p>
+</div></section>
+<section class="lp-sec" id="lp-features"><div class="lp-in">
+<p class="lp-eye">Features</p>
+<h2>Everything you need to revise, in one place</h2>
+<div class="lp-grid"><div class="lp-feat"><span class="lp-fi"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7.5" width="13.5" height="13" rx="2"/><path d="M7.5 7.5V5.5a2 2 0 0 1 2-2H19a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-2.5"/></svg></span><h3>Flashcards that time themselves</h3><p>A deck for every topic, each card coming back just before you’d forget it. Make your own decks, or start from over 3,000 cards already written for your specs.</p></div><div class="lp-feat"><span class="lp-fi"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><h3>Exam-style questions</h3><p>Over 650 timed questions in the style of the papers, with mark schemes. Maths and the sciences have endless quick practice too, with every step worked out.</p></div><div class="lp-feat"><span class="lp-fi"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5zm0 0A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><h3>A route to your grades</h3><p>Say what you’re aiming for. See where you are now, topic by topic, and what to work on each week to get there.</p></div><div class="lp-feat"><span class="lp-fi"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><h3>A plan that fits around school</h3><p>It works around your exams, mocks and busy days. Add your timetable, and each day’s lessons get a quick recap that evening.</p></div><div class="lp-feat"><span class="lp-fi"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6.2L9.6 22l9.4-12.2h-6.4z"/></svg></span><h3>Quick quizzes and streaks</h3><p>Ten-question rounds, XP, levels and a daily goal. Then send a friend the same questions and see if they can beat you.</p></div><div class="lp-feat"><span class="lp-fi"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.5-2h4.8l1.5 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg></span><h3>Your own decks in seconds</h3><p>Type cards, paste them in, photograph your notes, or start from a YouTube video. They work for any subject, even one that isn’t listed.</p></div></div>
+</div></section>
+<section class="lp-sec lp-bud" id="lp-buddy"><div class="lp-in"><div class="lp-pets">
+<div class="lp-pets-t"><p class="lp-eye">Your study buddy</p><h2>Someone in your corner</h2>
+<p>Pick Pip the sprout, Biscuit the cat or Fig the dragon. Your buddy cheers your right answers, grows up as you revise and wins outfits when you level up.</p></div>
+<div class="lp-pets-r"><button type="button" class="lp-pet" data-lpet aria-label="Pip: say hello"><span class="pip-slot" data-pip="smile" data-pet="pip" data-stage="4" data-fidgets="wave,glance,hop"></span><b>Pip</b></button><button type="button" class="lp-pet" data-lpet aria-label="Biscuit: say hello"><span class="pip-slot" data-pip="idle" data-pet="cat" data-stage="3" data-fidgets="tilt,glance,shake,yawn"></span><b>Biscuit</b></button><button type="button" class="lp-pet" data-lpet aria-label="Fig: say hello"><span class="pip-slot" data-pip="smile" data-pet="dragon" data-stage="3" data-wear="phones" data-fidgets="glance,hop,tilt"></span><b>Fig</b></button></div>
+</div></div></section>
+<section class="lp-sec lp-how" id="lp-how"><div class="lp-in">
+<p class="lp-eye">How it works</p>
+<h2>Up and running in a minute</h2>
+<ol class="lp-steps">
+<li><h3>Pick your subjects</h3><p>Choose each subject’s exam board, or add one of your own. Then use the ready-made decks or make yours: you can mix them however you like.</p></li>
+<li><h3>See where you stand</h3><p>Rate your topics, or take a two-minute check quiz that rates them for you.</p></li>
+<li><h3>Revise a little every day</h3><p>Today shows what’s due and suggests what to do next. Ten minutes still counts.</p></li>
+</ol>
+</div></section>
+<section class="lp-sec lp-sync"><div class="lp-in"><div class="lp-card">
+<span class="lp-fi"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg></span>
+<div><h2>Your progress, on every device</h2>
+<p>Create a free account to back up your progress and carry on from your phone, laptop or a school computer. Or don’t: Swotbook works without one.</p></div>
+<div class="lp-btns"><button type="button" data-acc="signup">Create a free account</button><button type="button" class="ghost" data-acc="signin">Sign in</button></div>
+</div></div></section>
+<section class="lp-sec" id="lp-faq"><div class="lp-in lp-faq">
+<div><p class="lp-eye">Questions</p><h2>Things people ask</h2></div>
+<div class="lp-qs"><details><summary>Is Swotbook free?</summary><div class="lp-a"><p>Yes. Every feature is free, with no adverts.</p></div></details><details><summary>Do I need an account?</summary><div class="lp-a"><p>No. Without one, your progress saves in this browser on this device. A free account backs it up and lets you carry on from your phone, laptop or a school computer.</p></div></details><details><summary>Which subjects and exam boards does it cover?</summary><div class="lp-a"><ul><li><b>Maths</b>: <a href="revise/edexcel-a-level-maths/">Edexcel</a>, <a href="revise/aqa-a-level-maths/">AQA</a>, <a href="revise/ocr-a-level-maths/">OCR A</a></li><li><b>Physics</b>: <a href="revise/aqa-a-level-physics/">AQA</a>, <a href="revise/edexcel-a-level-physics/">Edexcel</a>, <a href="revise/ocr-a-level-physics/">OCR A</a></li><li><b>Chemistry</b>: <a href="revise/aqa-a-level-chemistry/">AQA</a>, <a href="revise/edexcel-a-level-chemistry/">Edexcel</a>, <a href="revise/ocr-a-level-chemistry/">OCR A</a></li><li><b>Biology</b>: <a href="revise/aqa-a-level-biology/">AQA</a>, <a href="revise/edexcel-a-level-biology-a/">Edexcel A (SNAB)</a>, <a href="revise/edexcel-a-level-biology-b/">Edexcel B</a>, <a href="revise/ocr-a-level-biology/">OCR A</a></li><li><b>Geography</b>: <a href="revise/edexcel-a-level-geography/">Edexcel</a>, <a href="revise/aqa-a-level-geography/">AQA</a>, <a href="revise/ocr-a-level-geography/">OCR</a></li><li><b>Psychology</b>: <a href="revise/aqa-a-level-psychology/">AQA</a>, <a href="revise/edexcel-a-level-psychology/">Edexcel</a>, <a href="revise/ocr-a-level-psychology/">OCR</a></li></ul><p>Each course follows that board’s specification, topic by topic. Taking something else, such as History or Economics? Add it yourself and make your own decks for it. The quizzes, calendar and progress work just the same.</p></div></details><details><summary>Are the exam questions from real past papers?</summary><div class="lp-a"><p>No. They’re written in the style of the papers, with mark schemes in the same style. Each subject also links to your board’s past papers.</p></div></details><details><summary>Does it work offline?</summary><div class="lp-a"><p>Yes. Once it has loaded, it keeps working without the internet. You can also add it to your phone’s home screen like an app.</p></div></details><details><summary>Is Swotbook made by an exam board?</summary><div class="lp-a"><p>No. Swotbook is independent and isn’t affiliated with or endorsed by AQA, Pearson Edexcel or OCR. Board names are only used to show which specification a course follows.</p></div></details></div>
+</div></section>
+<section class="lp-end"><div class="lp-in">
+<h2>Your next exam is closer than it looks.</h2>
+<p>Pick your subjects and start your first review in under a minute.</p>
+<button type="button" class="big-btn" data-start>Get started, it’s free</button>
+</div></section>
+<footer class="lp-foot"><div class="lp-in">
+<span class="lp-brand"><img src="img/logo.png" alt="" width="24" height="24"><span>Swotbook</span></span>
+<p>Free A level revision. Not affiliated with any exam board.</p>
+<nav aria-label="Footer"><a href="#lp-features" data-jump="lp-features">Features</a><a href="#lp-faq" data-jump="lp-faq">FAQ</a><a href="privacy.html#contact" data-feedback>Send a message</a><a href="revise/">All subjects</a><a href="privacy.html">Privacy</a></nav>
+</div></footer>
+</div>
+<!-- end of intro -->
+</div></section>
 
 <!-- TODAY: the day's plan (js/views/dayplan.js), with the focus timer above it while it runs (js/views/focus.js) -->
-<section class="band pane" id="p-today" role="tabpanel"><div class="wrap">
+<section class="band pane" id="p-today" role="tabpanel" hidden><div class="wrap">
   <div class="secthead dp-head"><div><h2 id="dpHi">Today</h2><p class="note" id="dpSub"></p></div><div class="dp-bar" id="dpBar" role="img" hidden></div></div>
   <div class="panel nextup" id="nextBox" aria-live="polite" hidden></div>
   <div class="panel dp-box" id="dayPlan"></div>
@@ -191,7 +374,7 @@
 </div></section>
 
 <!-- STUDY SESSION (opened from Today or Subjects) -->
-<section class="band pane" id="p-study" role="tabpanel" hidden><div class="wrap">
+<section class="band pane" id="p-study" role="tabpanel" hidden><div class="wrap"><h1 class="sr">Flashcards</h1>
   <div id="lSess" class="study">
     <div class="sbar"><button type="button" class="ghost x sbx" id="sEnd" aria-label="End session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>End</span></button><span class="note sn" id="sLeft"></span><div class="prog"><i id="sProg"></i></div></div>
     <div class="flip" id="sFlip"><b class="swl swl-y" aria-hidden="true">Got it</b><b class="swl swl-n" aria-hidden="true">Forgot</b>
@@ -223,7 +406,7 @@
     <div class="qcard qz" id="sPick" hidden></div>
     <p class="note sswipe" id="sSwipe" hidden>You can swipe too: right if you knew it, left if you forgot.</p>
     <p class="hint" id="sHint">Keyboard: Enter shows the answer, 1 to 4 rates it, U undoes.</p>
-    <p class="sundo"><button type="button" class="lk" id="sUndo" title="Undo the last rating (U)" hidden>Undo last rating</button></p>
+    <p class="sundo"><button type="button" class="lk" id="sUndo" title="Undo the last rating (U)" hidden>Undo last rating</button><span id="sBad"></span></p>
   </div>
   <div id="lDone" class="study" hidden>
     <div class="qcard fin">
@@ -236,20 +419,20 @@
 </div></section>
 
 <!-- EXAM QUESTION (opened from a topic in Subjects) -->
-<section class="band pane" id="p-exam" role="tabpanel" hidden><div class="wrap"><div class="exam" id="xBox"></div></div></section>
+<section class="band pane" id="p-exam" role="tabpanel" hidden><div class="wrap"><h1 class="sr">Exam question</h1><div class="exam" id="xBox"></div></div></section>
 
 <!-- QUIZ (opened from Today or Subjects) -->
-<section class="band pane" id="p-quiz" role="tabpanel" hidden><div class="wrap"><div class="quiz" id="qzBox"></div></div></section>
+<section class="band pane" id="p-quiz" role="tabpanel" hidden><div class="wrap"><h1 class="sr">Quiz</h1><div class="quiz" id="qzBox"></div></div></section>
 
 <!-- QUICK PRACTICE (opened from Questions, Subjects or Today). The keypad is for touch screens -->
-<section class="band pane" id="p-practice" role="tabpanel" hidden><div class="wrap"><div class="quiz" id="ptBox"></div></div></section>
+<section class="band pane" id="p-practice" role="tabpanel" hidden><div class="wrap"><h1 class="sr">Quick practice</h1><div class="quiz" id="ptBox"></div></div></section>
 <div class="pt-pad" id="ptPad" role="group" aria-label="Keypad" hidden></div>
 
 <!-- MATCH (opened from a deck in Flashcards) -->
-<section class="band pane" id="p-match" role="tabpanel" hidden><div class="wrap"><div class="match" id="mtBox"></div></div></section>
+<section class="band pane" id="p-match" role="tabpanel" hidden><div class="wrap"><h1 class="sr">Matching game</h1><div class="match" id="mtBox"></div></div></section>
 
 <!-- MINI MOCK (opened from Questions or Today) -->
-<section class="band pane" id="p-mock" role="tabpanel" hidden><div class="wrap"><div class="exam mm" id="mmBox"></div></div></section>
+<section class="band pane" id="p-mock" role="tabpanel" hidden><div class="wrap"><h1 class="sr">Mini mock</h1><div class="exam mm" id="mmBox"></div></div></section>
 
 <!-- HOMEWORK -->
 <section class="band pane" id="p-homework" role="tabpanel" hidden><div class="wrap narrow">
@@ -372,20 +555,21 @@
     <div class="row" style="margin-top:10px"><button type="button" id="installBtn" hidden>Install Swotbook</button></div>
   </div></div>
   <details class="fold"><summary>Backup</summary>
-    <p class="note" style="margin-top:0">Copy everything you’ve saved, to keep it somewhere safe or move it to another browser. To restore one, paste it into the box: it takes the place of what’s here now.</p>
-    <div class="row" style="margin-top:10px"><button type="button" class="ghost" id="bkCopy">Copy backup</button><button type="button" class="ghost" id="bkLoad">Restore</button></div>
-    <textarea id="bkText" class="code" style="margin-top:10px" aria-label="Your backup" placeholder="Paste a backup here to restore it"></textarea>
+    <p class="note" style="margin-top:0">A copy of everything you’ve saved, to keep somewhere safe or move to another browser. Restoring one takes the place of what’s here now.</p>
+    <div class="row" style="margin-top:10px"><button type="button" class="ghost" id="bkSave">Save as a file</button><button type="button" class="ghost" id="bkCopy">Copy it</button><button type="button" class="ghost" id="bkLoad">Restore</button></div>
+    <input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" aria-label="A backup file" hidden>
+    <textarea id="bkText" class="code" style="margin-top:10px" aria-label="Your backup" placeholder="You can also paste a backup here, then press Restore"></textarea>
     <p class="note" id="bkMsg" role="status"></p>
   </details>
   <details class="fold"><summary>About</summary>
     <p style="margin:0">A free revision planner made by a student. Topic lists follow each exam board’s specification, but always check your own spec and exam timetable.</p>
-    <div class="row" style="margin-top:12px"><button type="button" class="ghost" data-share>Share with a friend</button><a class="pill" data-feedback href="#" target="_blank" rel="noopener">Suggest a feature ↗</a></div>
+    <div class="row" style="margin-top:12px"><button type="button" class="ghost" data-share>Share with a friend</button><a class="pill" data-feedback href="privacy.html#contact">Send a message</a><a class="pill" data-web href="privacy.html">Privacy</a></div>
   </details>
 </div></section>
 </main>
 <footer class="band foot"><div class="wrap">
   <p class="privacy">Your progress is saved on this device only. No account, nothing uploaded.</p>
-  <p class="footlinks"><button type="button" class="ghost x" data-share>Share with a friend</button><a data-feedback href="#" target="_blank" rel="noopener">Suggest a feature</a></p>
+  <p class="footlinks"><button type="button" class="ghost x" data-share>Share with a friend</button><a data-feedback href="privacy.html#contact">Send a message</a><a data-web href="privacy.html">Privacy</a></p>
   <p class="status" id="status" role="status"></p>
 </div></footer>
 </div>

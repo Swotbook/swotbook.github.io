@@ -7,7 +7,7 @@ import { S, put, putPrefs, refresh, topicLabel } from '../store.js';
 import { rate } from '../journey.js';
 import { greened } from './goals.js';
 import { go, setGuard, setNavFor } from '../router.js';
-import { questionsFor, findQuestion, topicOf, placeOf, loadBank, timeFor, dur, clock, marksOf, suggest, scoreOf, levelAt, attemptsOf, ago, WEAK } from '../questions.js';
+import { questionsFor, findQuestion, topicOf, placeOf, loadBank, bankLost, LOST, timeFor, dur, clock, marksOf, suggest, scoreOf, levelAt, attemptsOf, ago, WEAK } from '../questions.js';
 import { marksKept, missedBlock, lookPage, makeCard } from './lookback.js';
 import { baselineIn } from '../paper.js';
 import { confetti, reduced } from '../motion.js';
@@ -16,6 +16,7 @@ import { openTopic } from './subjects.js';
 import { nextButton } from './dayplan.js';
 import { formulaeLink } from './formulae.js';
 import { xpNow, gain, notice } from '../xp.js';
+import { reportLine, questionWords } from './report.js';
 import { markAnswer, aiMsg, imgMax } from '../ai.js';
 import { smaller } from '../tidyphoto.js';
 import { sfx } from '../sound.js';
@@ -129,11 +130,11 @@ export function markSheet(o, p, note) {
   const q = o.q, lv = q.lv, total = q.ms.reduce((a, x) => a + marksOf(x[0]), 0), text = o.text.trim(), pics = o.pics?.length, V = around(q.q, q.k);
   const claude = !o.wait && (o.whole ? text || pics : text && !pics && (!o.paper || o.read));   // the button is beside your photos when there are some
   return `<div class="mgrid">
-        <section><h4>Your answer${note ? `<small>${note}</small>` : ''}</h4>
+        <section><h4 aria-level="2">Your answer${note ? `<small>${note}</small>` : ''}</h4>
           ${o.read ? '<p class="note">This is what Claude read. If it got something wrong, change the ticks.</p>' : o.paper ? `<p class="onp">It’s on paper. Have it next to you while you mark.</p>${text ? '<p class="note">You typed this part:</p>' : ''}` : text ? '' : '<p class="onp">You didn’t type anything for this one.</p>'}
           ${text ? `<div class="yourans">${typed(o.text, q.k, V)}</div>` : ''}
           ${o.whole || (text && !o.read && !o.paper) ? '' : photos(o, p)}</section>
-        <section><h4>Mark scheme</h4>
+        <section><h4 aria-level="2">Mark scheme</h4>
           ${claude ? aiRow(o, p) : ''}
           <p class="note mnote">${lv ? 'Tick what your answer covered, then choose the level that fits it best.' : o.ai ? '' : o.paper ? 'Tick each point you made.' : text ? 'Ticked points are where your answer seems to match. Check every point the way an examiner would: you decide.' : 'Did it on paper? Tick each point you made.'}${!lv && total > q.m ? ` Up to ${plural(q.m, 'mark')} from these.` : ''}</p>
           <ul class="ms" style="--n:${Math.max(...q.ms.map(x => String(x[0]).length))}">${q.ms.map((x, i) => `<li class="${o.sugg[i] ? 'spot' : ''}"><label><input type="checkbox" data-pt="${i}" ${o.ticks[i] ? 'checked' : ''}><span class="code">${esc(x[0])}</span><span>${lines(x[1], q.k, V)}${o.ai?.why[i] ? `<small class="aiwhy">Claude: ${show(o.ai.why[i], q.k)}</small>` : ''}</span>${o.sugg[i] ? '<em>spotted</em>' : ''}</label></li>`).join('')}</ul>
@@ -164,7 +165,7 @@ export function sheetChange(o, t, p, draw) {
 export async function openQuestion(qid, from, on) {
   const topic = topicOf(qid), r = topic && topicRef(topic); if (!r) return;
   await loadBank(r.k);
-  const q = findQuestion(qid); if (!q) return;
+  const q = findQuestion(qid); if (!q) { if (bankLost(r.k)) notice(LOST); return; }
   const back = from || X?.from || 'subjects';
   if (X) { keepAnswer(); dropPhotos(X.pics); }
   stop(); X = {q, state:'intro', text:'', from:back};
@@ -174,7 +175,7 @@ export async function openQuestion(qid, from, on) {
 export async function openAnswer(id, from, list = []) {
   const a = S.exq.find(x => x.id === id), r = a && topicRef(a.topic); if (!r) return;
   await loadBank(r.k);
-  const q = findQuestion(a.q); if (!q) return;
+  const q = findQuestion(a.q); if (!q) { if (bankLost(r.k)) notice(LOST); return; }
   if (X) { keepAnswer(); dropPhotos(X.pics); }
   stopAI(); stop(); X = {q, state:'look', look:a, list, text:'', from:from || X?.from || 'questions'};
   go('exam'); render(); toTop();
@@ -230,11 +231,11 @@ function render() {
     box.innerHTML = `${chip}<article class="paper">${qhead}${qbody}
       ${markSheet(X, 'x', dur(X.spent) + (X.limit ? (over ? `, ${dur(over)} over time` : ', in time') : ', untimed'))}
       <div class="row xfoot"><button type="button" id="xSave" ${canSave(X) ? '' : 'disabled'}>Save mark</button><button type="button" class="ghost" id="xRedo">Try again</button><button type="button" class="ghost" id="xExit">Leave</button></div>
-    </article>`;
+    </article>${reportLine(q.id, questionWords(q))}`;
   } else if (X.state === 'look') {
     const a = X.look, after = X.list?.[X.list.indexOf(a.id) + 1];
     box.innerHTML = chip + lookPage(q, a, {head:qhead + qbody, foot:`${X.saved ? '<button type="button" id="xMarkB">Back to your mark</button>' : after ? `<button type="button" data-next="${esc(after)}">Next answer</button>` : ''}
-      <button type="button" class="${X.saved || after ? 'ghost' : ''}" data-xq="${esc(q.id)}">Try it again</button>${X.saved ? '' : `<button type="button" class="ghost" id="xBack">${backLabel()}</button>`}`});
+      <button type="button" class="${X.saved || after ? 'ghost' : ''}" data-xq="${esc(q.id)}">Try it again</button>${X.saved ? '' : `<button type="button" class="ghost" id="xBack">${backLabel()}</button>`}`}) + reportLine(q.id, questionWords(q));
     $('xLook').focus({preventScroll:true});
   } else {
     const a = X.saved, pct = Math.round(a.s / a.m * 100), tries = attemptsOf(q.id).length;
@@ -243,7 +244,7 @@ function render() {
       <div class="xres"><span class="big" id="xBig">${a.s}/${a.m}</span><span class="pct">${pct}%</span></div>
       <p class="meta">${dur(a.t)}${a.lim ? (a.o ? `, ${dur(a.o)} over time` : ', in time') : ', untimed'} · ${tries > 1 ? `attempt ${tries}` : 'first attempt'}</p>
       ${missedBlock(q, a)}
-      <div class="block"><h4>How confident are you on ${esc(topicLabel(q.topic))} now?</h4>
+      <div class="block"><h4 aria-level="2">How confident are you on ${esc(topicLabel(q.topic))} now?</h4>
         <div class="conf" role="group" aria-label="Confidence">${[[1, 'Red', 'r1'], [2, 'Amber', 'r2'], [3, 'Green', 'r3']].map(([v, l, c]) => `<button type="button" data-xcf="${v}" aria-pressed="${cur === v}"><span class="dot ${c}"></span>${l}</button>`).join('')}</div>${cur === sug ? '' : `<p class="note">This mark suggests ${['', 'red', 'amber', 'green'][sug]}.</p>`}</div>
       ${on}<div class="row">${next ? `<button type="button" class="${home || go1 ? 'ghost' : ''}" data-xq="${esc(next.id)}">${home ? 'Another question' : 'Next question'}</button>` : ''}<button type="button" class="${(next && !home) || go1 ? 'ghost' : ''}" id="xBack">${backLabel()}</button></div>
       <p class="xmore">${a.s / a.m < WEAK ? 'This question comes round again in a few days. ' : ''}<button type="button" class="lk" data-look="${esc(a.id)}">See your answer and the mark scheme</button></p>

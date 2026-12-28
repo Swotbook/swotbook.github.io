@@ -1,5 +1,5 @@
 /* Loads the course you chose (subjects, boards, flashcards) and redraws everything. */
-import { setCourse, topicRef, yearNow } from './course.js';
+import { setCourse, topicRef, yearNow, MISSING, SUBJ } from './course.js';
 import { LEGACY } from './boards.js';
 import { S, putMany, putConf, putPrefs, adoptLegacy, refresh } from './store.js';
 import { newDeck } from './decks.js';
@@ -7,6 +7,8 @@ import { topicOf } from './questions.js';
 import { resetSubjects } from './views/subjects.js';
 import { openReady } from './views/flashcards.js';
 import { notice } from './xp.js';
+import { bar, unbar } from './bar.js';
+import { keepSubjects } from './offline.js';
 
 export async function applyCourse() {
   adoptLegacy(LEGACY);
@@ -14,7 +16,11 @@ export async function applyCourse() {
   if (S.prefs.course?.ma && S.prefs.split !== 'ma') splitMaths();
   resetSubjects();
   refresh();
+  /* a subject's cards didn't arrive: everything else is here, and they come when the internet does */
+  if (MISSING.length) bar('files', `Your ${MISSING.map(k => SUBJ[k].name).join(' and ')} flashcards didn’t load. Check your internet, then try again.`, [['Try again', applyCourse]]);
+  else { unbar('files'); keepSubjects(); }
 }
+globalThis.addEventListener?.('online', () => { if (MISSING.length) applyCourse(); });
 
 /* Maths used to have 21 big topics, and now it has 48, split into two years. The ones it started with kept their ids, so
    the first time (S.prefs.split) what you'd saved about each is copied to the topics that came out of it: how you'd rated

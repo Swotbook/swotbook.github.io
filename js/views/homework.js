@@ -16,7 +16,7 @@ function row(h, when, cls) {
     <input type="checkbox" aria-label="Mark ${esc(h.title)} done" ${h.done ? 'checked' : ''}>
     <button type="button" class="hw-t"><span class="t">${esc(h.title)}<small><span class="sw" style="--c:var(--${esc(h.subj)})"></span>${esc(SUBJ[h.subj]?.name || '')}</small></span><span class="due ${cls}">${when}</span></button></li>`;
 }
-const group = (title, items, cls = '') => items.length ? `<h4 class="grp ${cls}">${title} <span>${items.length}</span></h4><ul class="hwl">${items.join('')}</ul>` : '';
+const group = (title, items, cls = '') => items.length ? `<h3 class="grp ${cls}">${title} <span>${items.length}</span></h3><ul class="hwl">${items.join('')}</ul>` : '';
 
 /* ", P3": the lesson it's for, once you've put your lessons in */
 const when = h => { const p = periodsOf(h.due, h.subj); return p ? ', ' + p.split(' and ')[0] : ''; };

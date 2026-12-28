@@ -6,7 +6,7 @@ import { SUBJ, KEYS, topicRef, topicGroups, ownDecks } from '../course.js';
 import { S, put, putMany, refresh, topicLabel } from '../store.js';
 import { go, onEnter, setOver } from '../router.js';
 import { optionTopics } from '../srs.js';
-import { hasBank, bankReady, loadBank, questionsFor, findQuestion, attemptsOf, bestOf, bests, tally, pickQuestion, nextIn, yours, placeOf, brief, timeFor, parseScheme, ago, WEAK } from '../questions.js';
+import { hasBank, bankReady, bankLost, LOST, loadBank, questionsFor, findQuestion, attemptsOf, bestOf, bests, tally, pickQuestion, nextIn, yours, placeOf, brief, timeFor, parseScheme, ago, WEAK } from '../questions.js';
 import { canPractise, hasPractice, practiceReady, loadPractice } from '../practice.js';
 import { lostOn, paperName } from '../papers.js';
 import { openQuestion, started, lastStarted } from './exam.js';
@@ -64,7 +64,7 @@ const groupsOf = k => topicGroups(k).map(g => ({...g, ids:g.ids.filter(id => que
 const lines = T => T.tried ? `${T.tried} of ${T.n} · <b>${T.pct}%</b>` : plural(T.n, 'question');
 const topicRow = (id, T) => `<li><button type="button" class="dkrow" data-qt="${esc(id)}"><span class="dk-ring" style="--p:${Math.round(T.tried / T.n * 100)}" aria-hidden="true"></span><span class="dk-t">${esc(topicLabel(id))}</span><span class="dk-m">${lines(T)}</span>${CHEV}</button></li>`;
 const moreRow = (list, t, n) => `<li><button type="button" class="dkrow" data-qlist="${list}"><span class="dk-t">${t}</span><span class="dk-m">${n || ''}</span>${CHEV}</button></li>`;
-const none = k => `<div class="panel qb-none"><p>${SUBJ[k].own && !ownDecks(k).length ? `Make a deck for each ${esc(SUBJ[k].name)} topic you study, then add exam questions to it.` : `There are no ready-made questions for ${esc(SUBJ[k].name)} yet. Add real ones from past papers, with their mark schemes. They’re timed and marked the same way.`}</p>
+const none = k => bankLost(k) ? `<div class="panel qb-none"><p>${LOST}</p><button type="button" data-qretry>Try again</button></div>` : `<div class="panel qb-none"><p>${SUBJ[k].own && !ownDecks(k).length ? `Make a deck for each ${esc(SUBJ[k].name)} topic you study, then add exam questions to it.` : `There are no ready-made questions for ${esc(SUBJ[k].name)} yet. Add real ones from past papers, with their mark schemes. They’re timed and marked the same way.`}</p>
     ${SUBJ[k].own && !ownDecks(k).length ? '<button type="button" id="qbDeck">New deck</button>' : '<button type="button" data-qadd>Add a question</button>'}</div>`;
 function practice(k) {
   if (hasBank(k) && !bankReady(k) && !failed.has(k)) return '<p class="note">Loading questions…</p>';
@@ -233,6 +233,7 @@ export function initQs() {
   P.addEventListener('click', e => {
     const b = e.target.closest('button'), D = b?.dataset, p = top(); if (!b) return;
     if (D.side) { side = D.side; renderQs(); }
+    else if (D.qretry != null) { failed.delete(sub); renderQs(); }
     else if (D.qk) { sub = D.qk; renderQs(); $('qbSubj').querySelector('[aria-pressed=true]')?.focus({preventScroll:true}); }
     else if (D.xq) ask(D.xq);
     else if (D.on) D.on === 'mock' ? resumeMock('questions') : openQuestion(D.on, 'questions', true);

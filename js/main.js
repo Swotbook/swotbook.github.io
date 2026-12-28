@@ -1,9 +1,10 @@
 /* Starts the page: wires up each tab, draws everything, then connects saved data. */
+import './faults.js';   // first, so that it hears about anything that goes wrong in the rest
 import { S, onRefresh, migrateKnown, connect, setAfterReplace, refresh, watchTabs, trouble, onTrouble } from './store.js';
 import { KEYS } from './course.js';
-import { go, initRouter, setGate, moved } from './router.js';
+import { go, initRouter, setGate, moved, readdress } from './router.js';
 import { applyCourse } from './setup.js';
-import { renderWelcome, initWelcome, changing } from './views/welcome.js';
+import { renderWelcome, initWelcome, changing, take } from './views/welcome.js';
 import { animateCounts } from './motion.js';
 import { initPaper } from './paper.js';
 import { renderHeader, renderToday, topicOpts, initToday } from './views/today.js';
@@ -43,6 +44,9 @@ import { renderPrep, initPrep } from './views/prep.js';
 import { renderFeatBtn, initFeatures } from './views/features.js';
 import { renderBuddy, initBuddy } from './views/buddy.js';
 import { initShared } from './views/shared.js';
+import { initOffline } from './offline.js';
+import { initPost } from './post.js';
+import { initReport } from './views/report.js';
 
 /* inside another site's page (js/look-boot.js): go no further */
 if (document.documentElement.hasAttribute('data-framed')) {
@@ -61,8 +65,10 @@ migrateKnown();
 const h0 = location.hash.slice(1);
 await applyCourse();
 initXP(); watchTabs();
+const taken = !moved() && take(h0);
 renderWelcome();
-go(moved() ? document.body.dataset.tab : h0, false);
+go(moved() ? document.body.dataset.tab : taken || h0, false);
+if (taken && S.prefs.course) readdress('#' + (taken === 'welcome' ? 'today' : taken));
 initBuddy(); initShared(); initBeat();
 /* the page was closed, or a phone dropped the tab, part way through an answer: offer the way back to it */
 const at = [mockOn(), lastStarted()].filter(x => x?.open && Date.now() - x.at < 72e5).sort((a, b) => b.at - a.at)[0];
@@ -91,20 +97,5 @@ const moveOn = () => {
 document.addEventListener('visibilitychange', moveOn); addEventListener('focus', moveOn); setInterval(moveOn, 60000);
 /* a sign-in link opened in a tab that was already showing the site: reload so it can be read */
 window.addEventListener('hashchange', () => { if (/access_token=|error_description=/.test(location.hash)) location.reload(); });
-
-/* keep the site's files on the device so it opens at once, and with no internet (sw.js). When a new version has
-   finished downloading: if you've only just opened the site it reloads straight into it, otherwise it offers to */
-if ('serviceWorker' in navigator && !window.claude && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  const sw = navigator.serviceWorker, had = !!sw.controller;
-  let touched = false, done = false, checked = Date.now();
-  for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(ev, () => { touched = true; }, {once:true, passive:true, capture:true});
-  sw.register('sw.js').then(reg => {
-    /* an app left open on a phone for days still hears about new versions */
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - checked > 36e5) { checked = Date.now(); reg.update().catch(() => {}); } });
-  }).catch(() => {});
-  sw.addEventListener('controllerchange', () => {
-    if (!had || done) return;   // the very first visit: nothing to update
-    done = true;
-    if (!touched) location.reload(); else notice('There’s a new version of Swotbook.', () => location.reload(), 'Update');
-  });
-}
+initReport(); initPost(); initOffline();
+document.dispatchEvent(new Event('swot-ready'));   // js/look-boot.js

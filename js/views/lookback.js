@@ -39,7 +39,7 @@ const cardButton = (q, a) => madeOne(q, a) ? '<p class="note mk-in">It’s in yo
 export function missedBlock(q, a) {
   const L = missed(q, a), n = L.length; if (!n) return '';
   const spare = q.lv || L.reduce((t, x) => t + marksOf(x[0]), 0) > a.m - a.s;   // there were more points than you needed
-  return `<div class="block miss"><h4>${spare ? 'What you could have said' : 'What you missed'}</h4>${points(L.slice(0, 5), q)}${n > 5 ? `<p class="note">And ${n - 5} more in the mark scheme.</p>` : ''}${cardButton(q, a)}</div>`;
+  return `<div class="block miss"><h4 aria-level="2">${spare ? 'What you could have said' : 'What you missed'}</h4>${points(L.slice(0, 5), q)}${n > 5 ? `<p class="note">And ${n - 5} more in the mark scheme.</p>` : ''}${cardButton(q, a)}</div>`;
 }
 
 /* ---------- the whole answer ----------
@@ -49,10 +49,10 @@ export function lookPage(q, a, {head, foot}) {
   return `<article class="paper xlook" id="xLook" tabindex="-1">${goes.length > 1 ? `<div class="xgoes" role="group" aria-label="Your attempts">${goes.map(x => `<button type="button" class="ghost x" data-look="${esc(x.id)}" aria-pressed="${x === a}">${fmtDay(x.d)} <b>${x.s}/${x.m}</b></button>`).join('')}</div>` : ''}
     ${head}
     <div class="mgrid">
-      <section><h4>Your answer<small>${fmtDay(a.d)}${a.t >= 5 ? `, ${dur(a.t)}` : ''}</small></h4>
+      <section><h4 aria-level="2">Your answer<small>${fmtDay(a.d)}${a.t >= 5 ? `, ${dur(a.t)}` : ''}</small></h4>
         ${text ? `<div class="yourans">${typed(a.a, q.k, V)}</div>` : `<p class="onp">${a.w ? 'You did this one on paper.' : 'You didn’t type anything for this one.'}</p>`}
         ${a.f ? `<p class="aifb"><b>Claude’s feedback.</b> ${lines(a.f, q.k)}</p>` : ''}</section>
-      <section><h4>Mark scheme</h4>
+      <section><h4 aria-level="2">Mark scheme</h4>
         ${T ? '' : '<p class="note">Your ticks weren’t kept for this one.</p>'}
         ${points(q.ms, q, T)}
         ${L ? `<p class="lk-lv"><b>${esc(L[0])}: ${L[1]}–${L[2]} marks</b><span>${show(L[3])}</span></p>` : ''}

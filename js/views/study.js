@@ -13,6 +13,7 @@ import { nextButton } from './dayplan.js';
 import { greenAsk } from './goals.js';
 import { known } from '../prep.js';
 import { withWrong, optionsFor, choices } from './quiz.js';
+import { reportButton, cardWords } from './report.js';
 import { xpNow, gain } from '../xp.js';
 import { explain, aiMsg } from '../ai.js';
 import { sfx } from '../sound.js';
@@ -104,6 +105,7 @@ function renderCard(fresh) {
   $('sLeft').textContent = ss.q.length + ' left';
   const chip = `<span class="sw" style="--c:var(--${c.k})"></span><span>${esc(SUBJ[c.k].name)} · ${esc(topicLabel(c.topic))}${isNew(c) ? ' · <b>new</b>' : ''}</span>`;
   const pk = st === 'pick'; flip.hidden = pk; $('sPick').hidden = !pk; $('sHint').hidden = st !== 'ask'; $('sUndo').hidden = !ss.undo;
+  $('sBad').innerHTML = pk ? ss.pick?.got != null ? reportButton(c.id, cardWords(c, ss.pick.opts)) : '' : back ? reportButton(c.id, cardWords(c)) : '';
   if (pk) { $('sSwipe').hidden = true; return renderPick(c, chip, fresh); }
   $('sPick').innerHTML = '';
   $('sChip').innerHTML = $('sChip2').innerHTML = chip;

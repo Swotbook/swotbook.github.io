@@ -29,6 +29,7 @@ import { openTopic } from './subjects.js';
 import { nextButton } from './dayplan.js';
 import { logTime } from './today.js';
 import { loadWrong, wrongFor } from '../wrong.js';
+import { reportLine, cardWords } from './report.js';
 import { show, lines } from '../maths.js';
 import { sfx } from '../sound.js';
 
@@ -226,7 +227,7 @@ function render() {
       ${done && c.s ? `<div class="qzwork"><b>Working</b><p>${show(c.a, c.k)}</p></div>` : ''}
       <div class="qzfoot"><p class="qzfb" role="status">${!done ? '' : Q.check ? checkFB(c, right) : right ? `<b>Right.</b> ${Q.beat && Q.ok + Q.free === them + 1 ? `That’s you past their ${them}.` : Q.guest ? '' : Q.run >= 3 ? `${Q.run} in a row, 3 XP each.` : Q.run === 2 ? 'One more in a row for 3 XP each.' : ''}` : `<b>Not this one.</b> The right answer is ticked.${Q.guest || it.far ? '' : ' It’s now in today’s flashcards.'}`}</p>
         ${done ? `<button type="button" id="qzNext">${Q.i + 1 < n ? 'Next' : 'See results'}</button>` : `<span class="note keys">${Q.check ? 'Keys 1 to 4 answer, N if you haven’t learned it yet.' : 'Keys 1 to 4 also answer.'}</span>`}</div>
-    </div>`;
+    </div>${done ? reportLine(c.id, cardWords(c, it.opts)) : ''}`;
   if (done) $('qzNext').focus({preventScroll:true});
   else box.querySelector('[data-o="0"]')?.focus({preventScroll:true});
 }

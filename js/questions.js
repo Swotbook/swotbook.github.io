@@ -10,7 +10,7 @@
    Banks are written for one board; js/data/lend-questions.js lists them under the other boards' topics.
    Built-in ids are 'q:<topic>:<position>', so only ever ADD questions to the end of a bank.
    Your own questions are 'u:<id>'. */
-import { dayDiff } from './util.js';
+import { dayDiff, bring } from './util.js';
 import { topicRef, HOME, EXAMS } from './course.js';
 import { S, topicLabel } from './store.js';
 import { minsOf } from './papers.js';
@@ -18,14 +18,16 @@ import { factor, alike, unitLike } from './practice.js';
 import { keyed, proper } from './typed.js';
 import { LENT } from './data/lend-questions.js';
 
-const BANKS = {ma:() => import('./data/questions-maths.js'), ph:() => import('./data/questions-physics.js'), ge:() => import('./data/questions-geography.js'),
-  ch:() => import('./data/questions-chemistry.js'), bi:() => import('./data/questions-biology.js'), ps:() => import('./data/questions-psychology.js')};
-const banks = {}, waiting = {};
+const BANKS = {ma:'questions-maths', ph:'questions-physics', ge:'questions-geography', ch:'questions-chemistry', bi:'questions-biology', ps:'questions-psychology'};
+const banks = {}, waiting = {}, lost = new Set();
 export const hasBank = k => !!BANKS[k];
 export const bankReady = k => !BANKS[k] || !!banks[k];
+/* its last try at loading failed (no internet, say) */
+export const bankLost = k => lost.has(k) && !banks[k];
+export const LOST = 'The questions didn’t load. Check your internet and try again.';
 export function loadBank(k) {
   if (!BANKS[k] || banks[k]) return Promise.resolve();
-  return waiting[k] ||= BANKS[k]().then(m => { banks[k] = m.default; }).catch(() => { delete waiting[k]; });
+  return waiting[k] ||= bring(BANKS[k]).then(m => { banks[k] = m.default; lost.delete(k); }).catch(() => { lost.add(k); delete waiting[k]; });
 }
 
 /* Minutes for each mark, from the length and marks of your own board's papers: the paper a topic is on, or the average of them

@@ -1,7 +1,7 @@
 /* The formula sheet: a subject's formulae in a pop-up over whatever you're doing, with this topic's at the top and the rest folded
    away underneath. It marks the ones your exam booklet gives you, so you know which to learn, and makes flashcards of those.
    In a mini mock it's only the ones you'd be given. js/data/formulae.js has the formulae; this file knows which a topic uses. */
-import { $, esc, plain } from '../util.js';
+import { $, esc, plain, bring } from '../util.js';
 import { SUBJ, KEYS, HOME, topicRef, topicGroups, notYet } from '../course.js';
 import { S, refresh } from '../store.js';
 import { newDeck, addCards } from '../decks.js';
@@ -41,7 +41,7 @@ export const formulaeLink = (id, only) => (only ? has(id) && id !== 'bi' && (id 
 
 let F = null, loading = null;
 export const formulaeReady = () => !!F;
-export const loadFormulae = () => loading ||= import('../data/formulae.js').then(m => { F = m.default; }).catch(() => { loading = null; });
+export const loadFormulae = () => loading ||= bring('formulae').then(m => { F = m.default; }).catch(() => { loading = null; });
 
 /* a subject's groups on your board, in order: [{id, t: its name, p: the part of the course it's in (Maths), w, r: its rows}] */
 function groups(k) {

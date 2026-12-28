@@ -2,7 +2,7 @@
 import { $, esc } from '../util.js';
 import { S, putPrefs, refresh, restore, setStatus } from '../store.js';
 import { SUBJ, KEYS } from '../course.js';
-import { FEEDBACK_URL } from '../config.js';
+import { saveFile } from '../backup.js';
 import { openPicker } from './welcome.js';
 import { optionTopics, newADay, dayCards, cardMins } from '../srs.js';
 import { optionMenu } from './options.js';
@@ -72,13 +72,16 @@ export function initSettings() {
   $('subChange').addEventListener('click', openPicker);
   $('installBtn').addEventListener('click', async () => { const e = installEv; if (!e) return; installEv = null; e.prompt(); try { await e.userChoice; } catch (_) {} renderInstall(); });
   renderInstall();
-  document.querySelectorAll('[data-feedback]').forEach(a => { a.href = FEEDBACK_URL; });
   document.addEventListener('click', e => { const b = e.target.closest('[data-share]'); if (b) share(b); });
-  $('bkLoad').addEventListener('click', () => {
+  $('bkSave').hidden = !!window.claude; $('bkSave').addEventListener('click', () => { saveFile(); $('bkMsg').textContent = 'Saved with your downloads.'; });
+  $('bkFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; $('bkText').value = f.size < 3e7 ? await f.text() : '?'; e.target.value = ''; load(); });
+  const load = () => {
+    if (!$('bkText').value.trim()) return $('bkFile').click();   // nothing pasted: choose a file
     let o = null; try { o = JSON.parse($('bkText').value); } catch (e) {}
-    if (!Array.isArray(o?.hw) || !Array.isArray(o?.sess)) { $('bkMsg').textContent = $('bkText').value.trim() ? 'That isn’t a Swotbook backup, or part of it is missing. Copy all of it and try again.' : 'Paste a backup into the box first.'; return; }
+    if (!Array.isArray(o?.hw) || !Array.isArray(o?.sess)) { $('bkMsg').textContent = 'That isn’t a Swotbook backup, or part of it is missing.'; return; }
     const undo = restore(o); $('bkText').value = ''; $('bkMsg').textContent = ''; notice('Backup restored.', undo);
-  });
+  };
+  $('bkLoad').addEventListener('click', load);
 }
 
 /* Get the app: Chrome, Edge and Android offer an Install button; on iPhone and iPad it's Safari's Share menu.
@@ -97,7 +100,7 @@ addEventListener('beforeinstallprompt', e => { installEv = e; renderInstall(); }
 addEventListener('appinstalled', () => { installEv = null; renderInstall(); setStatus('Swotbook is installed. Open it from your home screen.'); });
 
 /* Share with a friend: the phone's share sheet where there is one, otherwise copy the link */
-const SHARE = {title:'Swotbook', text:'Swotbook, a free A level revision planner: flashcards, red/amber/green topic tracking and exam countdowns for AQA, Edexcel and OCR. No sign-up.'};
+const SHARE = {title:'Swotbook', text:'Swotbook: free A level flashcards, exam-style questions and a daily plan, for AQA, Edexcel and OCR. No account needed.'};
 async function share(btn) {
   const url = location.origin + location.pathname;
   if (navigator.share) { try { await navigator.share({...SHARE, url}); sfx('sent'); return; } catch (e) { if (e && e.name === 'AbortError') return; } }

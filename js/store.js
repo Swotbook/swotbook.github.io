@@ -40,12 +40,15 @@ export function catchUp() {
 }
 /* the same, and draws the page again if anything came in */
 export function takeIn() { const came = catchUp(); if (came) setTimeout(fresh); return came; }
+let due = false;   // there's something new to save
 export function saveLocal() {
-  takeIn(); if (gone) return;
+  due = false; takeIn(); if (gone) return;
   const now = JSON.stringify(S);
   if (write(LS, now)) { base = now; setTrouble(''); } else setTrouble(trouble === 'blocked' ? 'blocked' : 'full');
   saveHooks.forEach(f => f());
 }
+/* the same, once whatever is happening has finished: rating a flashcard changes several things, and they can all go in one save */
+const saveSoon = () => { if (due) return; due = true; queueMicrotask(() => { if (due) saveLocal(); }); };
 /* the screen, after another tab's changes have come in */
 let seen = '';
 const look = () => JSON.stringify([S.prefs.course, S.prefs.y2, S.prefs.year]);
@@ -81,13 +84,16 @@ const LIST = {h:'hw', s:'sess', c:'my', d:'decks', x:'exq', q:'myq', z:'qz', e:'
 export function putMany(pairs) {
   /* something you're part way through (a quiz round, say) goes back in its list if another device's changes have swapped it out */
   for (const [docId, body] of pairs) { const L = docId[1] === '-' && body?.id && S[LIST[docId[0]]]; if (L && !L.includes(body)) { const i = L.findIndex(x => x?.id === body.id); if (i < 0) L.push(body); else L[i] = body; } }
-  saveLocal();
+  saveLocal(); online(pairs);
+}
+/* the Claude copy keeps everything in your Claude account as well */
+function online(pairs) {
   if (!col || !loaded) return;
   for (const [docId, body] of pairs) chains[docId] = (chains[docId] || Promise.resolve())
     .then(() => body === null ? col.doc(docId).delete() : col.doc(docId).set(body))
     .catch(e => setStatus(e && e.code === 'quota_exceeded' ? 'Storage is full: delete old sessions to keep saving online.' : 'Couldn’t save online just now; kept in this browser.'));
 }
-const later = (docId, fn, ms = 800) => { saveLocal(); clearTimeout(timers[docId]); timers[docId] = setTimeout(() => put(docId, fn()), ms); };
+const later = (docId, fn, ms = 800) => { saveSoon(); clearTimeout(timers[docId]); timers[docId] = setTimeout(() => online([[docId, fn()]]), ms); };
 export const putConf = () => later('conf', () => ({map:S.conf}));
 export const putSrs = () => later('srs', () => ({map:S.srs}), 1000);
 export const putStats = () => later('stats', () => ({days:S.stats.days}), 1000);

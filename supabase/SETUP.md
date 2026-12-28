@@ -27,15 +27,24 @@ label may be slightly different from what's written here.
 4. Click **Run** (bottom right, or Ctrl/Cmd + Enter).
 5. You should see **Success. No rows returned**.
 
-This creates one table called `items` and turns on **Row Level Security**, so each account can only see
-and change its own rows. To check: click **Table Editor** in the sidebar, then `items`. There should be no
-"RLS disabled" warning.
+If it warns that the query has **destructive operations**, that's expected: it replaces its own rules with the
+newer ones. Click **Run this query**. Nothing saved is touched.
 
-It also gives each account a limit (60,000 saved items or 40 MB, far more than years of revision needs), so
-nobody can sign up and fill your database.
+This creates four tables and turns on **Row Level Security** for them all:
 
-**Set this up before 23 December 2026?** Do these steps again with the new `schema.sql`. It adds the limits
-and tightens who can do what. Everything saved stays as it is, and it's safe to run more than once.
+- `items`: people's progress. Each account can only see and change its own rows, and has a limit (60,000 saved
+  items or 40 MB, far more than years of revision needs), so nobody can sign up and fill your database.
+- `reports`: mistakes and messages people send from the site. Anyone can send one, and only you can read them, here.
+- `visits`: how many devices opened the site each day. One number a day, and nothing about who.
+- `faults`: what has broken on people's devices, and how many times. It says which part of the site and what kind of
+  browser, and nothing about who.
+
+It also lets people delete their own account. To check: click **Table Editor** in the sidebar and look at each
+table. There should be no "RLS disabled" warning.
+
+**Set this up before 29 December 2026?** Do these steps again with the new `schema.sql`. Until you do, deleting
+an account, reporting a mistake and the count don't work. Everything saved stays as it is, and it's safe to run
+more than once.
 
 ## 3. Let the site sign people in
 
@@ -91,16 +100,32 @@ lets a signed-in account read and change its own rows.
 Change your password any time from the account screen (tap **Account** in the sidebar). On a shared computer,
 sign out when you've finished: it offers to clear your revision off that computer too.
 
-## 6. Keep the keys to it safe
+## 6. Get ready for a whole class
+
+Supabase allows about 30 new accounts every 5 minutes from one internet address, and a whole school usually shares
+one. Go to **Authentication**, then **Rate Limits**, and raise **sign-ups and sign-ins** (300 covers a big assembly). The
+site copes if the limit is reached: it says to try again in a few minutes, and nothing is lost.
+
+## 7. Look in now and then
+
+- **Table Editor > reports**, every week or so: mistakes to fix, and messages. The privacy page promises anyone who
+  asks about their data an answer within a month. Tick `done` when you've dealt with one.
+- **Table Editor > faults**: if something keeps breaking, it's in here. Send it to Claude, or whoever looks after the code.
+- **Table Editor > visits**: how many devices opened the site each day.
+- **Usage**, on your organisation's page: how much of the free plan is used. Supabase emails you if a limit is passed.
+  [The README](../README.md#how-many-students-it-can-take) says roughly how many students that is.
+
+## 8. Keep the keys to it safe
 
 The site can only be as safe as the two accounts that run it.
 
-- Turn on **two-step sign-in** for GitHub (**Settings**, then **Password and authentication**). Whoever has your GitHub account
-  can change the site.
-- Do the same for Supabase (click your picture, then **Account preferences**, then **Security**) if you sign in there with an email and password. If you
-  sign in with GitHub, the first one covers it.
-- Never send anyone the **database password**, a **Secret** key (`sb_secret_...`) or the **service_role** key, whoever they
-  say they are. Nothing on the site needs them. If one ever gets out, make a new one straight away under **Project Settings**.
+- Turn on **two-step sign-in** for GitHub (**Settings**, then **Password and authentication**). Whoever has your GitHub
+  account can change the site.
+- Do the same for Supabase (click your picture, then **Account preferences**, then **Security**) if you sign in there
+  with an email and password. If you sign in with GitHub, the first one covers it.
+- Never send anyone the **database password**, a **Secret** key (`sb_secret_...`) or the **service_role** key, whoever
+  they say they are. Nothing on the site needs them. If one ever gets out, make a new one straight away under
+  **Project Settings**.
 
 ## If something goes wrong
 

@@ -65,6 +65,7 @@ export const moved = () => !first;   // you've already picked a tab, before the 
 export function go(t, push) {
   t = OLD[t] || t;
   t = gate(guards.reduce((x, g) => g(x), TABS.includes(t) ? t : 'today'));
+  const still = first && t === 'welcome' && $('p-welcome').offsetHeight > 0;   // the intro page was already there, and you may have started reading
   document.body.classList.toggle('setup', t === 'welcome');
   document.body.classList.toggle('focusing', FOCUS.includes(t));   // phones: just the work, no header or tab bar
   document.body.dataset.tab = t;
@@ -78,14 +79,14 @@ export function go(t, push) {
   document.querySelectorAll('.hicon[data-go]').forEach(b => b.toggleAttribute('aria-current', b.dataset.go === lit));
   document.querySelector('.nav-more')?.classList.toggle('on', !['today', 'cards', 'questions', 'subjects'].includes(lit));   // phones: the open section is under More
   moveTabIndicator(first);
-  if (first || was !== t) enterPane($('p-' + t));
+  if ((first || was !== t) && !still) enterPane($('p-' + t));
   if (focus && was !== t) document.querySelectorAll('.toast.notice').forEach(x => x.remove());   // a message about the last thing would sit over this one
   if (push !== false && !focus && t !== 'welcome' && at() !== t) {
     const st = {over:over.length, base:over.length}, url = '#' + t;
     if (backs === had && (first || left || window.claude)) swap(st, url); else add(st, url);   // in place of the screen you were working in, unless its step has just gone
   }
   first = false;
-  window.scrollTo({top:0, behavior:'instant'});
+  if (!still) window.scrollTo({top:0, behavior:'instant'});
 }
 export function initRouter() {
   document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });

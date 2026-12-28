@@ -4,7 +4,7 @@
    A subject that isn't in the catalogue (History, say) is one of your own. Its key starts with x, and the course keeps
    {n: its name, c: its colour, ex: how many exam papers} in place of an exam board. It has no specification here, so
    the decks you make for it (js/decks.js) are its topics. */
-import { slug, today } from './util.js';
+import { slug, today, bring } from './util.js';
 import { CATALOGUE, SUBJECT_ORDER, papersIn } from './boards.js';
 import { S } from './store.js';
 
@@ -12,9 +12,10 @@ export let SUBJ = {}, KEYS = [], ALL_TOPICS = [], EXAMS = [], LEARN = {}, SPECS 
 export const CONF = [['Not started',''],['Red','r1'],['Amber','r2'],['Green','r3']];
 
 /* where each subject's built-in flashcards live */
-const DECKS = {ma:() => import('./data/cards-maths.js'), ph:() => import('./data/cards-physics.js'), ge:() => import('./data/cards-geography.js'),
-  ch:() => import('./data/cards-chemistry.js'), bi:() => import('./data/cards-biology.js'), ps:() => import('./data/cards-psychology.js')};
+const DECKS = {ma:'cards-maths', ph:'cards-physics', ge:'cards-geography', ch:'cards-chemistry', bi:'cards-biology', ps:'cards-psychology'};
 const loaded = {};
+/* your subjects whose cards didn't arrive (no internet, say). Everything else about them still works */
+export let MISSING = [];
 
 /* Maths keeps its cards in lists, and each topic says which ones are its: 'list 0 2 5, another-list' */
 const drawn = (k, cards, from, not) => from.split(',').flatMap(x => {
@@ -35,7 +36,7 @@ function lend(D, list) {
 /* one of the built-in cards by its id, whatever subjects you take: for a friend's challenge (js/share.js) */
 export async function cardById(id) {
   const m = /^([bp]):([a-z]{2})-([\w-]+)(?::([\w-]+))?:(\d+)$/.exec(id), k = m?.[2]; if (!k || !Object.hasOwn(DECKS, k)) return null;
-  const F = loaded[k] ||= await DECKS[k](), get = (o, x) => o && Object.hasOwn(o, x) ? o[x] : null, i = +m[5];
+  const F = loaded[k] ||= await bring(DECKS[k]), get = (o, x) => o && Object.hasOwn(o, x) ? o[x] : null, i = +m[5];
   if (m[1] === 'p') { const c = get(F.cards, m[3])?.[i]; return c ? {id, k, q:c[0], a:c[1], s:c[2], w:c[3]} : null; }
   const D = get(F.default, `${k}-${m[3]}`), c = (m[4] ? Object.entries(D?.v || {}).find(([n]) => slug(n) === m[4])?.[1].c : D?.c)?.[i];
   return c ? {id, k, q:c[0], a:c[1]} : null;
@@ -49,7 +50,8 @@ const mineOf = sel => Object.entries(sel).filter(([k, v]) => /^x[a-z0-9-]+$/.tes
 /* sel = {ma:'edexcel', ch:'ocr', xhistory:{n:'History', c:1, ex:2}, ...}. Unknown subjects or boards are ignored. */
 export async function setCourse(sel = {}) {
   const keys = SUBJECT_ORDER.filter(k => sel[k] && CATALOGUE[k]?.boards[sel[k]]), own = mineOf(sel);
-  await Promise.all(keys.filter(k => DECKS[k] && !loaded[k]).map(async k => { loaded[k] = await DECKS[k](); }));
+  await Promise.all(keys.filter(k => DECKS[k] && !loaded[k]).map(async k => { try { loaded[k] = await bring(DECKS[k]); } catch (e) {} }));
+  MISSING = keys.filter(k => DECKS[k] && !loaded[k]);
   /* 'own' stands in for the subject of a deck whose own subject you've dropped */
   const subj = {own:{name:'Other', board:'', papers:[], own:true}}, specs = {}, pmt = {}, past = {}, home = {}, base = {}, exams = [];
   for (const k of keys) {

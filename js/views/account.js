@@ -4,7 +4,8 @@
    - Passwords go straight to Supabase over HTTPS. This site never stores or sees them afterwards.
    - Any [data-acc] button opens it: data-acc="signin", "signup" or "magic" ("account" when signed in).
    - When an account that already has subjects signs in on the intro page, those subjects load and Today opens.
-   - Signing out can also clear this device, for a computer other people use. */
+   - Signing out can also clear this device, for a computer other people use.
+   - Deleting your account is at the bottom of the sheet, and asks for your password. */
 import { $, esc, T0, dayDiff } from '../util.js';
 import { S, replaceS, saveLocal, reloaded } from '../store.js';
 import { go, popUp, popDown } from '../router.js';
@@ -13,12 +14,14 @@ import { merge } from '../merge.js';
 import { read, write } from '../local.js';
 import { notice } from '../xp.js';
 import { bar, unbar } from '../bar.js';
+import { inside, usual } from '../inside.js';
 import { other, dropOther, unclaimed } from '../sync/items.js';
-import { cloud, onCloud, configured, signIn, signInPassword, signUp, setPassword, signOut, sync, flush, pendingCount } from '../sync/cloud.js';
+import { cloud, onCloud, configured, signIn, signInPassword, signUp, setPassword, signOut, deleteAccount, syncNow, flush, pendingCount } from '../sync/cloud.js';
 import { sfx } from '../sound.js';
+import { saveFile } from '../backup.js';
 
 let dlg = null, mode = 'signin', email = '', msg = '', bad = false, sentTo = '', busy = false;
-let had = 'null';
+let had = 'null', wiping = false;   // wiping: clear this device too, when deleting your account
 const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const USER = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
 const MIN = 8, NEW = `At least ${MIN} characters. Three random words are easy to remember and hard to guess.`;
@@ -41,21 +44,29 @@ function why(e, f) {
   /* Supabase's own email service only writes to the site owner's address, until the site has its own (supabase/SETUP.md) */
   if (/not authori[sz]ed|error sending|unable to send/i.test(m)) return f === 'signup'
     ? 'This site can’t send the email that confirms a new account to that address yet. (If you run this site: turn off Confirm email in Supabase, as supabase/SETUP.md explains.)'
-    : 'This site can’t send emails to that address yet. Sign in with your email and password instead.';
+    : 'This site can’t send emails to that address yet. If you’re still signed in on another phone or computer, open Account there and set a new password.';
+  if (f === 'delete') {
+    if (/invalid login credentials/i.test(m)) return 'That isn’t your password. Check it, then try again.';
+    if (e?.status === 404 || e?.code === 'PGRST202') return 'Deleting accounts isn’t switched on yet. Please try again in a few days.';
+  }
   if (/invalid login credentials/i.test(m)) return 'That email and password don’t match. Check them, or get a sign-in link by email instead.';
   if (/email not confirmed/i.test(m)) return 'Confirm your email first: open the link we sent when you created your account.';
   if (/already registered|already been registered|already exists/i.test(m)) return 'There’s already an account with that email. Sign in instead.';
-  if (/rate limit|too many|security purposes/i.test(m)) return 'Too many tries for now. Wait a minute, then try again.';
+  /* Supabase counts tries by internet address, and everyone on a school's wifi shares one */
+  if (/email rate limit/i.test(m) || e?.code === 'over_email_send_rate_limit') return 'Too many emails have been asked for in the last hour. Try again later, or sign in with your password.';
+  if (e?.status === 429 || /rate limit|too many|security purposes/i.test(m)) return f === 'signup' ? 'A lot of people on this wifi are making accounts right now. Try again in about 5 minutes, or use your phone’s own data. What you do meanwhile is saved on this device.' : 'Too many tries from this wifi for now. Wait a few minutes, then try again.';
   if (/password easy|password.*(weak|guess|pwned)/i.test(m)) return 'That password would be easy to guess. Try three random words, like a colour, an animal and a food.';
   if (/password/i.test(m) && /least|short|characters/i.test(m)) return `Choose a longer password: at least ${MIN} characters.`;
   if (/same.*password|different from the old/i.test(m)) return 'That’s your current password. Choose a new one.';
-  if (/internet|network|fetch|load failed|offline/i.test(m) || !navigator.onLine) return 'You’re offline. This needs an internet connection.';
+  if (!navigator.onLine) return 'You’re offline. This needs an internet connection.';
+  if (e?.status >= 500 || /internet|network|fetch|load failed|offline|timed? ?out/i.test(m)) return 'Couldn’t reach your account just now. Check your internet, then try again in a minute.';
   return m;
 }
 const time = d => d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'});
 export function syncStatus() {
-  return {loading:'Connecting…', syncing:'Syncing…', synced:(cloud.lastSync ? `Synced at ${time(cloud.lastSync)}` : 'Synced') + (cloud.big ? `, except for ${things(cloud.big)} too big to upload` : ''),
-    offline:'Offline. Changes are saved here and upload when you’re back online.', error:'Couldn’t sync: ' + esc(cloud.error)}[cloud.state] || '';
+  const wait = pendingCount() - cloud.big;
+  return {loading:'Connecting…', syncing:'Syncing…', synced:(cloud.lastSync ? `Synced at ${time(cloud.lastSync)}` : 'Synced') + (cloud.big ? `, except for ${things(cloud.big)} too big to upload` : wait > 0 ? `. ${things(wait)} since then will upload within a minute` : ''),
+    offline:'Offline. Changes are saved here and upload when you’re back online.', busy:'Your account is busy just now. Changes are saved here and will upload by themselves.', error:'Couldn’t sync: ' + esc(cloud.error)}[cloud.state] || '';
 }
 
 const head = t => `<div class="sh-top"><div class="sh-head"><h2 id="acctTitle" tabindex="-1">${t}</h2><button type="button" class="hicon" data-x aria-label="Close">${X}</button></div></div>`;
@@ -72,7 +83,7 @@ function body() {
     <p class="acct-lede">Your progress backs up as you go, and you can carry on from your phone, laptop or a school computer.</p>
     <form class="acct-form" data-f="signup">${mail()}${pass('aPass', 'Password', 'new-password')}<p class="acct-hint">${NEW}</p>
       <button type="submit" class="acct-go">Create account</button></form>${note()}
-    <p class="acct-fine">Your email and your revision progress are stored with Supabase, the database this site uses, so they can sync.${begun() && unclaimed() ? ' Progress already on this device is added to your account.' : ''}</p>
+    <p class="acct-fine">Your email and your revision progress are stored with Supabase, the database this site uses, so they can sync: <a href="privacy.html" target="_blank">what’s kept, and how to delete it</a>. You need to be 13 or over.${begun() && unclaimed() ? ' Progress already on this device is added to your account.' : ''}</p>
     <p class="acct-alt">Already have an account? ${link('signin', 'Sign in')}</p>`;
   if (mode === 'magic') return `${head('Get a sign-in link')}
     <p class="acct-lede">We’ll email you a link that signs you in, with no password needed. Open it in this browser. Once you’re in, you can set a new password.</p>
@@ -86,7 +97,20 @@ function body() {
     <div class="acct-who"><span class="acct-av">${USER}</span><div><b>${esc(cloud.email || '…')}</b><span class="acct-status" role="status">${syncStatus()}</span></div></div>${note()}
     <div class="row acct-row"><button type="button" class="ghost" data-do="sync">Sync now</button><button type="button" class="ghost" data-m="out">Sign out</button></div>
     <h3>Change password</h3>
-    <form class="acct-form" data-f="pass"><input type="text" class="sr" autocomplete="username" tabindex="-1" aria-hidden="true" readonly value="${esc(cloud.email)}">${pass('aNew', 'New password', 'new-password')}<p class="acct-hint">${NEW}</p><button type="submit" class="ghost">Save password</button></form>`;
+    <form class="acct-form" data-f="pass"><input type="text" class="sr" autocomplete="username" tabindex="-1" aria-hidden="true" readonly value="${esc(cloud.email)}">${pass('aNew', 'New password', 'new-password')}<p class="acct-hint">${NEW}</p><button type="submit" class="ghost">Save password</button></form>
+    <p class="acct-alt acct-del">${link('delete', 'Delete your account')}</p>`;
+  if (mode === 'delete') return `${head('Delete your account')}
+    <p class="acct-lede">This deletes your account and everything saved in it, straight away. It can’t be undone.</p>
+    <form class="acct-form" data-f="delete"><input type="text" class="sr" autocomplete="username" tabindex="-1" aria-hidden="true" readonly value="${esc(cloud.email)}">${pass('aPass', 'Your password', 'current-password')}
+      <label class="lchk"><input type="checkbox" id="aWipe"${wiping ? ' checked' : ''}> Clear this device as well</label>
+      <button type="submit" class="ghost danger">Delete my account</button></form>${note()}
+    <p class="acct-fine">Unless you clear it, what’s on this device stays here. It just won’t be backed up any more.</p>
+    <p class="acct-alt">Want to keep a copy? <button type="button" class="acct-link" data-do="save">Save it as a file</button></p>
+    <p class="acct-alt">Never had a password? ${link('account', 'Set one first')}</p>
+    <p class="acct-alt">${link('account', 'Back')}</p>`;
+  if (mode === 'gone') return `${head('Your account is deleted')}
+    <p class="acct-lede">Everything saved in it has gone. What’s on this device is still here, and it’s only here now.</p>
+    <div class="row acct-row"><button type="button" data-x>Done</button></div>`;
   if (mode === 'out') return `${head('Sign out')}${note()}
     <div class="acct-opts">${option('here', 'Sign out', 'Your progress stays on this device too, ready for when you sign back in.')}
       ${option('clear', 'Sign out and clear this device', 'For a computer other people use. Your progress stays safe in your account.')}</div>
@@ -106,7 +130,7 @@ function body() {
 function render() { if (dlg) dlg.innerHTML = body(); }
 /* the first empty box; once signed in (or waiting for an email), the heading, so a phone doesn't open its keyboard on Change password */
 function focusFirst() {
-  if (!['signin', 'signup', 'magic'].includes(mode)) return dlg.querySelector('#acctTitle')?.focus({preventScroll:true});
+  if (!['signin', 'signup', 'magic', 'delete'].includes(mode)) return dlg.querySelector('#acctTitle')?.focus({preventScroll:true});
   (dlg.querySelector('form input:not([value]), form input[value=""]') || dlg.querySelector('form input') || dlg.querySelector('.acct-go, .acct-row button'))?.focus();
 }
 
@@ -133,7 +157,7 @@ async function submit(e) {
   const f = e.target.dataset.f, btn = e.target.querySelector('[type=submit]');
   const em = $('aEmail')?.value.trim() || '', pw = $('aPass')?.value || '', more = begun() && unclaimed();
   if (em) email = em;
-  busy = true; btn.disabled = true; btn.textContent = {signin:'Signing in…', signup:'Creating your account…', magic:'Sending…', pass:'Saving…'}[f];
+  busy = true; btn.disabled = true; btn.textContent = {signin:'Signing in…', signup:'Creating your account…', magic:'Sending…', pass:'Saving…', delete:'Deleting…'}[f];
   msg = ''; bad = false;
   try {
     if (f === 'signin') { await signInPassword(em, pw); await settle(); mode = 'account'; msg = more ? 'You’re signed in. Your progress on this device is being added to your account.' : 'You’re signed in.'; sfx('goal'); }
@@ -143,6 +167,7 @@ async function submit(e) {
       if (r.confirm) { sentTo = em; mode = 'sent'; } else { await settle(); mode = 'account'; msg = more ? 'Account created. Your progress is backing up now.' : 'Account created. Your progress backs up as you go.'; sfx('goal'); }
     } else if (f === 'magic') { await signIn(em); sentTo = em; mode = 'sent'; }
     else if (f === 'pass') { const np = $('aNew').value; check(np, cloud.email); await setPassword(np); msg = 'Password changed. Any other device you’re signed in on will ask you to sign in again.'; }
+    else if (f === 'delete') { wiping = $('aWipe').checked; await deleteAccount(pw, wiping); mode = 'gone'; sfx('pause'); }
   } catch (err) { msg = esc(why(err, f)); bad = true; }
   busy = false; render(); focusFirst();
 }
@@ -184,12 +209,14 @@ function apart() {
   }]], dropOther);
 }
 /* Safari deletes what a website has saved if you go a week without opening it. Someone without an account would lose everything, so
-   once there's something to lose they're told, and again a month later */
+   once there's something to lose they're told, and again a month later. The browser inside another app (js/inside.js) is worse: what's
+   saved there can't be seen from anywhere else */
 const SK = 'swotbook-safari';
 function safari() {
-  const ua = navigator.userAgent, is = /^((?!Chrom|CriOS|FxiOS|EdgiOS|Android).)*Safari/.test(ua) && !navigator.standalone, seen = read(SK);
-  if (!is || cloud.state !== 'signed-out' || !S.prefs.course || begun() < 15 || (seen && dayDiff(seen) > -30)) return unbar('keep');
-  bar('keep', 'Safari clears a website’s data if you don’t open it for a week, and your progress is only saved here. A free account keeps it safe.', [['Create a free account', () => { write(SK, T0()); openAccount('signup'); }], ['Not now', () => write(SK, T0())]], () => write(SK, T0()));
+  const ua = navigator.userAgent, is = inside || (/^((?!Chrom|CriOS|FxiOS|EdgiOS|Android).)*Safari/.test(ua) && !navigator.standalone), seen = read(SK);
+  if (!is || cloud.state !== 'signed-out' || !S.prefs.course || begun() < (inside ? 5 : 15) || (seen && dayDiff(seen) > -30)) return unbar('keep');
+  bar('keep', inside ? `You’re using Swotbook inside ${inside}, so your progress won’t be there if you open it in ${usual}. A free account brings it with you.` :
+    'Safari clears a website’s data if you don’t open it for a week, and your progress is only saved here. A free account keeps it safe.', [['Create a free account', () => { write(SK, T0()); openAccount('signup'); }], ['Not now', () => write(SK, T0())]], () => write(SK, T0()));
 }
 function messages() {
   if (cloud.email) apart();
@@ -219,8 +246,9 @@ export function initAccount() {
     else if (b.hasAttribute('data-eye')) {
       const i = b.previousElementSibling, show = i.type === 'password';
       i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', show);
-    } else if (b.dataset.m) { const em = $('aEmail')?.value.trim(); if (em) email = em; mode = b.dataset.m; msg = ''; bad = false; render(); focusFirst(); }
-    else if (b.dataset.do === 'sync') sync();
+    } else if (b.dataset.m) { wiping = false; const em = $('aEmail')?.value.trim(); if (em) email = em; mode = b.dataset.m; msg = ''; bad = false; render(); focusFirst(); }
+    else if (b.dataset.do === 'sync') syncNow();
+    else if (b.dataset.do === 'save') saveFile();
     else if (b.dataset.out) leave(b.dataset.out, b);
   });
   /* any [data-acc] button on the page opens it */
@@ -228,9 +256,10 @@ export function initAccount() {
   onCloud(() => {
     renderBtn(); courseArrived(); messages();
     if (!dlg.open || busy) return;
-    if (cloud.email && !['account', 'sent', 'out', 'lose'].includes(mode)) { mode = 'account'; render(); }
-    else if (!cloud.email && ['account', 'out', 'lose'].includes(mode)) { mode = 'signin'; render(); }
+    if (cloud.email && !['account', 'sent', 'out', 'lose', 'delete'].includes(mode)) { mode = 'account'; render(); }
+    else if (!cloud.email && ['account', 'out', 'lose', 'delete'].includes(mode)) { mode = 'signin'; render(); }
     else { const s = dlg.querySelector('.acct-status'); if (s) s.innerHTML = syncStatus(); }
   });
+  document.addEventListener('swot', e => { if (/-(done|end|marked)$/.test(e.detail.kind)) safari(); });   // it's at the top of the page you come back to
   renderBtn();
 }

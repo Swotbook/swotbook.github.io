@@ -11,7 +11,7 @@ import { isTest, been } from '../prep.js';
 import { S, putMany, putPrefs, refresh, topicLabel } from '../store.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { deck } from '../srs.js';
-import { hasBank, loadBank, questionsFor, yours, findQuestion, bestOf, levelAt, timeFor, dur, clock } from '../questions.js';
+import { hasBank, loadBank, bankLost, LOST, questionsFor, yours, findQuestion, bestOf, levelAt, timeFor, dur, clock } from '../questions.js';
 import { marksKept } from './lookback.js';
 import { openQuestion, openAnswer, plural, since, timerSeg, paperSeg, onPaper, setPaper, answerArea, swapLink, symbolKey, holdFocus, awake, toTop, questionHead, questionBody, ruled, grow, startSheet, markSheet, sheetClick, sheetChange, scoreNow, canSave, stopAI, claudeMarks, markMsg, thumbs, photoButton, addPhotos, dropPhotos } from './exam.js';
 import { deckSteps } from './study.js';
@@ -100,6 +100,7 @@ export async function openMock(k, back = 'questions', scope) {
 async function renderSet() {
   const b = box(), k = O.k; b.style.setProperty('--c', `var(--${k})`);
   await loadBank(k); if (view !== 'set' || O.k !== k) return;
+  if (bankLost(k)) { b.innerHTML = `<h2 tabindex="-1">Mini mock</h2><p>${LOST}</p><div class="row"><button type="button" id="mkRetry">Try again</button></div>`; $('mkRetry').onclick = renderSet; return; }
   const L = scopes(k), sc = L.find(x => x.id === O.scope) || L[0], on = mockOn(), subj = KEYS.filter(hasBank);
   const sizes = SIZES.filter(n => marks(usable(sc.list, n)) >= n); if (!sizes.length || (sizes.length < SIZES.length && sc.m > sizes.at(-1) + 5)) sizes.push(sc.m);   // a small set of topics: everything there is
   if (!sizes.includes(O.size)) O.size = sizes.filter(n => n <= O.size).at(-1) || sizes[0];
@@ -131,7 +132,8 @@ function start() {
 export async function resumeMock(back) {
   if (!M) return openMock('', back);
   if (back) from = back;
-  await loadBank(M.k); qs = M.ids.map(findQuestion);
+  await loadBank(M.k); if (bankLost(M.k)) return notice(LOST);   // your answers are still saved
+  qs = M.ids.map(findQuestion);
   if (qs.some(q => !q)) {
     const on = M.ids.map((_, i) => i).filter(i => qs[i]); for (const f of ['ids', 't', 'a', 'seen', 'sh']) if (M[f]) M[f] = on.map(i => M[f][i]);
     qs = on.map(i => qs[i]); M.m = marks(qs); M.i = Math.min(M.i, Math.max(0, qs.length - 1));

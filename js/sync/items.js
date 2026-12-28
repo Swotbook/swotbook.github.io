@@ -131,6 +131,10 @@ export function switchUser(id) {
   for (const k of Object.keys(st.snap || {})) st.dirty[k] = 1;
   saveSync(); return true;
 }
+/* the account has been deleted, so what's here is nobody's again */
+export function disown() {
+  fresh(); Object.assign(st, {user:null, lastPull:null, others:{}}); for (const k of Object.keys(st.snap || {})) st.dirty[k] = 1; saveSync();
+}
 /* nobody has signed in on this browser yet, so the first one to gets what's here */
 export const unclaimed = () => !st.user;
 /* everything up to this server time has been downloaded */
@@ -165,25 +169,28 @@ function checked(p, id, v) {
     case 'exam': return oneExam(v);
   }
 }
-/* put one item into S (value undefined = remove it) */
-function setItem(p, id, v) {
-  const map = obj => { const o = {...obj}; if (v === undefined) delete o[id]; else o[id] = v; return o; };
+/* put one item into S (value undefined = remove it). lists: the lists being changed, by id, so that signing in on a new device,
+   with years of revision to bring down, doesn't go through a whole list for every thing in it */
+function setItem(p, id, v, lists) {
+  const map = o => { if (v === undefined) delete o[id]; else o[id] = v; };
   if (LIST[p]) {
-    const name = LIST[p], at = S[name].findIndex(x => x.id === id), L = S[name].filter(x => x.id !== id);
-    if (v !== undefined) L.splice(at < 0 ? L.length : at, 0, v); S[name] = L; return;
+    const L = lists[LIST[p]] ||= new Map(S[LIST[p]].map(x => [x.id, x]));
+    if (v === undefined) L.delete(id); else L.set(id, v); return;
   }
   switch (p) {
-    case 'conf': S.conf = map(S.conf); break;
-    case 'srs': S.srs = map(S.srs); break;
+    case 'conf': map(S.conf); break;
+    case 'srs': map(S.srs); break;
     case 'pref': if (v !== undefined) S.prefs[id] = v; else if (id === 'timer') S.prefs.timer = 'on'; else if (OFF.includes(id)) delete S.prefs[id]; break;   // 'on' is never stored
-    case 'choice': S.prefs.choice = map(S.prefs.choice); break;
-    case 'exam': S.prefs.exams = map(S.prefs.exams); break;
+    case 'choice': map(S.prefs.choice); break;
+    case 'exam': map(S.prefs.exams); break;
   }
 }
 
 /* merge downloaded rows into S. Returns true if anything on screen changed. */
 export function applyRemote(rows) {
-  fresh(); let changed = false;
+  fresh(); if (!rows.length) return false;
+  let changed = false; const lists = {};
+  S.srs = {...S.srs}; S.conf = {...S.conf}; S.stats = {days:{...S.stats.days}}; S.prefs.choice = {...S.prefs.choice}; S.prefs.exams = {...S.prefs.exams};
   for (const r of rows) {
     const k = String(r.key), t = Date.parse(r.updated_at), lt = st.stamps[k]; if (!(t >= 0)) continue;
     if (k.startsWith('stat:')) {                     // another device's flashcard counts for a day
@@ -191,7 +198,7 @@ export function applyRemote(rows) {
       if (dev === st.device || (lt !== undefined && lt >= t)) continue;
       const old = st.others[d]?.[dev] || ZERO, nv = r.deleted ? ZERO : oneCount(r.value);
       st.others[d] = {...(st.others[d] || {}), [dev]:nv};
-      S.stats = {days:{...S.stats.days, [d]:add(sub(S.stats.days[d], old), nv)}};
+      S.stats.days[d] = add(sub(S.stats.days[d], old), nv);
       st.stamps[k] = t; changed = true; continue;
     }
     if (lt !== undefined && lt !== 0 && lt >= t) continue;       // ours is the same or newer
@@ -202,10 +209,11 @@ export function applyRemote(rows) {
     const i = k.indexOf(':'), p = k.slice(0, i), id = k.slice(i + 1), v = r.deleted ? undefined : checked(p, id, r.value);
     if (!r.deleted && v === undefined) continue;
     if (!r.deleted || k in st.snap) changed = true;
-    setItem(p, id, v);
+    setItem(p, id, v, lists);
     if (r.deleted) delete st.snap[k]; else st.snap[k] = mark(v);
     st.stamps[k] = t; delete st.dirty[k];
   }
+  for (const [name, L] of Object.entries(lists)) S[name] = [...L.values()];
   saveSync();
   return changed;
 }

@@ -12,7 +12,7 @@ import { startSession, deckSteps } from './study.js';
 import { startQuiz, quizCards, startCheck, checkTopics } from './quiz.js';
 import { startFocus, focusOn, focusMins } from './focus.js';
 import { openQuestion } from './exam.js';
-import { bankReady, loadBank, questionsFor, tally, nextIn } from '../questions.js';
+import { bankReady, bankLost, LOST, loadBank, questionsFor, tally, nextIn } from '../questions.js';
 import { openQuestions, openPapers } from './questionbank.js';
 import { startPractice, skillsOf } from './practice.js';
 import { canPractise, practiceReady, loadPractice } from '../practice.js';
@@ -76,6 +76,7 @@ function blurtPanel(cs) {
    tab (js/views/questionbank.js) */
 function examBlock() {
   const k = lSubj;
+  if (bankLost(k)) return `<div class="block"><h4>Exam questions</h4><p style="margin:0 0 12px">${LOST}</p><button type="button" class="ghost" id="tRetry">Try again</button></div>`;
   if (!bankReady(k)) { const t = lTopic; loadBank(k).then(() => { if (lTopic === t) renderDetail(); }); return '<div class="block"><h4>Exam questions</h4><p class="note">Loading questions…</p></div>'; }
   const T = tally(questionsFor(lTopic));
   return `<div class="block"><h4>Exam questions</h4>${T.n ? `<p style="margin:0 0 12px">${T.tried ? `${T.tried} of ${T.n} tried · ${T.pct}% average` : `${T.n} question${T.n === 1 ? '' : 's'}, timed, then marked against a mark scheme`}</p>
@@ -139,6 +140,7 @@ export function initSubjects() {
       S.srs = m; putSrs(); blurt = {...blurt, stage:'done', got, of:cs.length}; redraw();
     }
     else if (id === 'tDrill') startPractice({ids:[lTopic], from:'subjects'});
+    else if (id === 'tRetry') loadBank(lSubj).then(renderDetail);
     else if (id === 'tAsk') openQuestion(nextIn(lTopic).id, 'subjects');
     else if (id === 'tAsks') openQuestions({topic:lTopic});
     else if (id === 'tAddQ') openQuestions({add:lTopic});

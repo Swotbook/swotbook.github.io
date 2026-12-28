@@ -3,11 +3,11 @@
    js/data/wrong-<subject>.js, in the same order as the cards, and load the first time a round needs them.
    Practice questions carry theirs with them (w). For your own cards, or if a file can't load, the quiz
    uses other cards' answers instead. */
-const FILES = {ph:() => import('./data/wrong-physics.js'), ge:() => import('./data/wrong-geography.js'), ch:() => import('./data/wrong-chemistry.js'),
-  bi:() => import('./data/wrong-biology.js'), ps:() => import('./data/wrong-psychology.js')};
+import { bring } from './util.js';
+const FILES = {ph:'wrong-physics', ge:'wrong-geography', ch:'wrong-chemistry', bi:'wrong-biology', ps:'wrong-psychology'};
 const W = {}, waiting = {};
 /* gets the files for these subjects, however long that takes */
-export const allWrong = ks => Promise.all(ks.filter(k => FILES[k] && !W[k]).map(k => waiting[k] ||= FILES[k]().then(m => { W[k] = m.default; }).catch(() => { delete waiting[k]; })));
+export const allWrong = ks => Promise.all(ks.filter(k => FILES[k] && !W[k]).map(k => waiting[k] ||= bring(FILES[k]).then(m => { W[k] = m.default; }).catch(() => { delete waiting[k]; })));
 /* the same, but it never waits longer than a second and a half: a round can start without them */
 export const loadWrong = ks => ks.some(k => FILES[k] && !W[k]) ? Promise.race([allWrong(ks), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
 /* a card's three wrong answers, or null. Its id says where they are: 'b:<topic>:<n>', or 'b:<topic>:<option>:<n>' */

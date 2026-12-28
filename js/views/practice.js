@@ -11,6 +11,7 @@ import { go, setGuard, setNavFor } from '../router.js';
 import { confetti } from '../motion.js';
 import { xpNow, gain, drillXP, icon, fmt, notice } from '../xp.js';
 import { questionsFor, nextIn, loadBank, bankReady } from '../questions.js';
+import { reportLine } from './report.js';
 import { canPractise, hasPractice, practiceReady, loadPractice, kindsFor, kindBy, make, mark, reading, answerOf, past, stateOf, pickKind, pickTopic, taught } from '../practice.js';
 import { show, lines } from '../maths.js';
 import { nextButton } from './dayplan.js';
@@ -147,7 +148,7 @@ function render() {
       ${!done ? `<p class="pt-hint" id="ptHint" ${A.hint ? '' : 'hidden'}><b>Hint</b> ${show(q.s[0], k)}</p>` : A.v ? `<details class="pt-work"><summary>See the working</summary>${steps()}</details>` : `<div class="pt-work on"><h3>How to do it</h3>${steps()}</div>`}
       <div class="qzfoot">${done ? `<span class="row">${A.v < 2 ? `<button type="button" class="${A.v ? 'ghost' : ''}" id="ptLike">Try one like it</button>` : ''}<button type="button" class="${A.v ? '' : 'ghost'}" id="ptNext" aria-describedby="ptSay">${last ? 'See results' : 'Next'}</button></span>`
         : `${one ? '' : '<button type="button" id="ptCheck">Check</button>'}<span class="pt-help"><button type="button" class="lk" id="ptHintB" ${A.hint ? 'hidden' : ''}>Hint</button><button type="button" class="lk" id="ptShow">Show me how</button>${formulaeLink(A.topic)}</span>`}</div>
-    </div>`;
+    </div>${done ? reportLine(`k:${k}:${q.kind}:${q.seed}`, [q.q, 'Answer: ' + q.a.map(b => (b.l ? b.l + ' ' : '') + answerOf(b)).join(', '), 'Working: ' + q.s.join(' / ')].join('\n')) : ''}`;
   /* labels down the side line up */
   const T = [...box.querySelectorAll('.pt-ans.tall .pt-row > .pt-b:first-child > .pt-l')]; if (T.length > 1) { const w = Math.min(innerWidth < 340 ? 124 : 190, Math.max(...T.map(x => x.offsetWidth))); T.forEach(x => { x.style.minWidth = w + 'px'; }); }
   if (done) { land($(A.v ? 'ptNext' : 'ptLike') || $('ptNext')); pad(); keepIn($('ptSay'), box.querySelector('.qzfoot')); return; }

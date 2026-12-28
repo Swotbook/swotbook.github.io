@@ -1,10 +1,10 @@
 /* Settings > Account and sync, and the small sync status label in the sidebar. Signing in happens in the
    account sheet (account.js). */
 import { $, esc } from '../util.js';
-import { cloud, onCloud, configured, sync, pendingCount, keptIn } from '../sync/cloud.js';
+import { cloud, onCloud, configured, syncNow, pendingCount, keptIn } from '../sync/cloud.js';
 import { syncStatus } from './account.js';
 
-const LABEL = {loading:'Connecting…', syncing:'Syncing…', synced:'Synced', offline:'Offline', error:'Sync error'};
+const LABEL = {loading:'Connecting…', syncing:'Syncing…', synced:'Synced', offline:'Offline', busy:'Waiting', error:'Sync error'};
 
 function renderPill() {
   const p = $('syncPill'), show = configured && LABEL[cloud.state] && !(cloud.state === 'loading');
@@ -14,8 +14,8 @@ function renderPill() {
   if (p.hidden) return;
   p.dataset.state = cloud.state;
   const waiting = pendingCount();
-  p.querySelector('span').textContent = LABEL[cloud.state] + (cloud.state === 'offline' && waiting ? ` · ${waiting} to upload` : '');
-  p.title = cloud.state === 'offline' ? 'Changes are saved on this device and will upload when you’re back online.' : cloud.state === 'error' ? cloud.error : 'Open sync settings';
+  p.querySelector('span').textContent = LABEL[cloud.state] + (['offline', 'busy'].includes(cloud.state) && waiting ? ` · ${waiting} to upload` : '');
+  p.title = {offline:'Changes are saved on this device and will upload when you’re back online.', busy:'Your account is busy just now. Changes are saved on this device and will upload by themselves.', error:cloud.error}[cloud.state] || 'Open sync settings';
 }
 
 function renderBox() {
@@ -23,6 +23,7 @@ function renderBox() {
   /* shown when accounts are set up in js/config.js, or in the Claude copy */
   $('syncSec').hidden = !(configured || window.claude);
   if (window.claude) document.querySelectorAll('.privacy').forEach(p => { p.textContent = 'This copy saves your progress to your Claude account.'; });
+  if (window.claude) document.querySelectorAll('[data-web]').forEach(x => x.remove());   // about the website
   if (window.claude) { B.innerHTML = '<p class="note" style="margin:0">This copy saves to your Claude account automatically.</p>'; return; }
   const foot = document.querySelector('.foot .privacy');
   if (foot && configured) foot.textContent = cloud.email ? 'Your progress is saved on this device and backed up to your account.' : 'Your progress is saved on this device. Sign in to back it up and use it on your other devices.';
@@ -43,6 +44,6 @@ export function renderCloud() { renderPill(); renderBox(); }
 
 export function initCloud() {
   onCloud(renderCloud);
-  $('cloudBox').addEventListener('click', e => { if (e.target.id === 'cSync') sync(); });
+  $('cloudBox').addEventListener('click', e => { if (e.target.id === 'cSync') syncNow(); });
   renderCloud();
 }
