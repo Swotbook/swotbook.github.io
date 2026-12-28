@@ -23,6 +23,9 @@ an online service for yourself.
 Nothing else is kept. There are no adverts, no tracking, no cookies, no location, no photos (they're read on your device and
 thrown away), no public profiles, and no way for one student to find or message another. Nothing is sold or passed on.
 
+The law wants an agreement with whoever holds the data for you. Supabase's is part of its terms, so there's nothing to sign:
+its **Legal Documents** page, under the organisation, says so and has a copy.
+
 GitHub, which hosts the site, and Supabase see the internet address of whoever connects, as every host does. The tools for
 reading photos and PDFs come from jsDelivr, only when you use them. A YouTube video loads only if you add one yourself.
 
@@ -80,8 +83,6 @@ The ICO's 15 standards, and where Swotbook stands.
 
 - How long to keep accounts that nobody uses. The law says not to keep things for longer than they're needed. Nothing will be
   two years old until December 2028, so there's time.
-- Whether the agreement data protection law wants with Supabase is already part of its terms: in Supabase, open the organisation's
-  **Legal Documents** page.
 - Whether the data protection fee has to be paid: [the ICO's own questions](https://ico.org.uk/fee-self-assessment) say.
 - Whether sharing a deck by link makes this a "user-to-user service" under the Online Safety Act:
   [Ofcom's checker](https://www.ofcom.org.uk/os-toolkit/regulation-checker/regulation-checker) says.

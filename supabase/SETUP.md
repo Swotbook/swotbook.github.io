@@ -29,11 +29,12 @@ By hand:
 1. In the left sidebar, click **SQL Editor** (the icon looks like `>_`).
 2. Click **New query** (or the **+** button).
 3. Open [`schema.sql`](schema.sql) in this folder, copy **all** of it, and paste it into the editor.
-4. Click **Run** (bottom right, or Ctrl/Cmd + Enter).
+4. Click **Run** (on the right under the editor, or Ctrl/Cmd + Enter).
 5. You should see **Success. No rows returned**.
 
-If it warns that the query has **destructive operations**, that's expected: it replaces its own rules with the
-newer ones. Click **Run this query**. Nothing saved is touched.
+If it stops and says **Potential issue detected**, with something about destructive operations, that's expected: it
+replaces its own rules with the newer ones. Click **Run query**. Nothing saved is touched. There's no need to save the
+query itself.
 
 This creates four tables and turns on **Row Level Security** for them all:
 
@@ -108,8 +109,14 @@ sign out when you've finished: it offers to clear your revision off that compute
 ## 6. Get ready for a whole class
 
 Supabase allows about 30 new accounts every 5 minutes from one internet address, and a whole school usually shares
-one. Go to **Authentication**, then **Rate Limits**, and raise **sign-ups and sign-ins** (300 covers a big assembly). The
-site copes if the limit is reached: it says to try again in a few minutes, and nothing is lost.
+one. Go to **Authentication**, then **Rate Limits** (https://swotbook.github.io/supabase/ has a button for it), and change
+two of the numbers to **300**, which covers a big assembly:
+
+- the one that starts **Rate limit for sign-ups (email/phone)** (30 to begin with);
+- the one that starts **Rate limit for sign-ins (PKCE flow, passwords** (150 to begin with). Every device that's signed in
+  counts towards this one about once an hour.
+
+Then click **Save changes**. The site copes if a limit is reached: it says to try again in a few minutes, and nothing is lost.
 
 ## 7. Look in now and then
 
@@ -126,8 +133,8 @@ The site can only be as safe as the two accounts that run it.
 
 - Turn on **two-step sign-in** for GitHub (**Settings**, then **Password and authentication**). Whoever has your GitHub
   account can change the site.
-- Do the same for Supabase (click your picture, then **Account preferences**, then **Security**) if you sign in there
-  with an email and password. If you sign in with GitHub, the first one covers it.
+- Do the same for Supabase (https://supabase.com/dashboard/account/security, **Set up multi-factor authentication**) if you
+  sign in there with an email and password. If you sign in with GitHub, the first one covers it.
 - Never send anyone the **database password**, a **Secret** key (`sb_secret_...`) or the **service_role** key, whoever
   they say they are. Nothing on the site needs them. If one ever gets out, make a new one straight away under
   **Project Settings**.

@@ -1,10 +1,11 @@
-/* The database setup page: copies schema.sql, opens the SQL editor of the project in js/config.js, and says whether it worked. */
+/* The database setup page: copies schema.sql, opens the right pages of the project in js/config.js, and says whether it worked. */
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../js/config.js';
 const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
 /* the last table schema.sql makes: once that's there, so is everything else */
 const LAST = 'faults';
 
-$('dbOpen').href = `https://supabase.com/dashboard/project/${new URL(SUPABASE_URL).hostname.split('.')[0]}/sql/new`;
+const at = `https://supabase.com/dashboard/project/${new URL(SUPABASE_URL).hostname.split('.')[0]}/`;
+$('dbOpen').href = at + 'sql/new'; $('dbLimits').href = at + 'auth/rate-limits';
 
 fetch('schema.sql', {cache:'no-cache'}).then(r => { if (!r.ok) throw r; return r.text(); }).then(t => { $('dbText').value = t; $('dbCopy').disabled = false; })
   .catch(() => { $('dbSaid').textContent = 'The setup didn’t load. Check your internet, then open this page again.'; });
