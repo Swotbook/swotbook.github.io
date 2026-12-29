@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB" data-v="50">
 <head>
 <meta charset="utf-8">
 <!-- The only places this page may load anything from. Code from anywhere else, or written into the page, won't run (see "Keeping it safe" in README.md) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/pdfjs-dist@5.4.624/legacy/build/ https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/ https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://ciorbxvzturzfpsbicya.supabase.co https://www.youtube.com/oembed https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/ https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; script-src-attr 'none'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com; connect-src 'self' https://ciorbxvzturzfpsbicya.supabase.co https://www.youtube.com/oembed; frame-src https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Swotbook: free A level revision planner with flashcards, exam questions and countdowns</title>
 <meta name="description" content="Free A level revision for AQA, Edexcel and OCR: flashcards that come back just before you’d forget them, exam-style questions with mark schemes, and a plan for each day.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f5f5f6">
 <script src="js/look-boot.js"></script>
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="https://swotbook.github.io/">
@@ -127,6 +127,7 @@
 <link rel="modulepreload" href="js/paper.js" fetchpriority="low">
 <link rel="modulepreload" href="js/bar.js" fetchpriority="low">
 <link rel="modulepreload" href="js/offline.js" fetchpriority="low">
+<link rel="modulepreload" href="js/same.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/homework.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/exams.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/progress.js" fetchpriority="low">
@@ -299,7 +300,7 @@
     <div id="fcBrowse">
       <section id="fcMine" class="fc-sec" aria-label="Your decks"></section>
       <section id="fcReady" class="fc-sec" aria-label="Ready-made decks"><div class="secthead"><h3>Ready-made decks</h3><button type="button" class="ghost x" id="fcShelf" aria-controls="fcDecks" hidden>Show</button></div>
-        <div class="seg fc-subj" role="group" aria-label="Subject" id="fcSubj"></div>
+        <div class="fc-pick"><div class="seg fc-subj" role="group" aria-label="Subject" id="fcSubj"></div><div id="fcYr"></div></div>
         <div id="fcDecks"></div></section>
       <ul class="dk-list fc-more" id="fcMore" aria-label="More"></ul>
       <div class="dk-pickbar" id="fcPick" role="region" aria-label="Decks you picked" aria-live="polite" hidden></div>
@@ -317,7 +318,7 @@
   <div id="qbHome">
     <div class="secthead qb-top"><h2>Exam questions</h2><div class="seg" role="group" aria-label="Show" id="qbSide"><button type="button" data-side="q" aria-pressed="true">Practice</button><button type="button" data-side="p" aria-pressed="false">Past papers</button></div></div>
     <div id="qbOn"></div>
-    <div class="seg fc-subj" role="group" aria-label="Subject" id="qbSubj"></div>
+    <div class="fc-pick"><div class="seg fc-subj" role="group" aria-label="Subject" id="qbSubj"></div><div id="qbYr"></div></div>
     <div id="qbBody"></div>
     <details class="fold" id="cwBox"><summary>What the command words mean</summary><dl class="cw" id="cwList"></dl></details>
   </div>
@@ -378,7 +379,7 @@
 <section class="band pane" id="p-study" role="tabpanel" hidden><div class="wrap"><h1 class="sr">Flashcards</h1>
   <div id="lSess" class="study">
     <div class="sbar"><button type="button" class="ghost x sbx" id="sEnd" aria-label="End session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>End</span></button><span class="note sn" id="sLeft"></span><div class="prog"><i id="sProg"></i></div></div>
-    <div class="flip" id="sFlip"><b class="swl swl-y" aria-hidden="true">Got it</b><b class="swl swl-n" aria-hidden="true">Forgot</b>
+    <div class="pile" id="sPile"><div class="flip" id="sFlip"><b class="swl swl-y" aria-hidden="true">Got it</b><b class="swl swl-n" aria-hidden="true">Forgot</b>
       <div class="fcard" id="sCard">
         <div class="qcard face front" id="sFront">
           <div class="chip" id="sChip"></div><button type="button" class="ghost x sayit" id="sSay" aria-label="Read the question aloud" title="Read aloud" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
@@ -404,7 +405,7 @@
         </div>
       </div>
     </div>
-    <div class="qcard qz" id="sPick" hidden></div>
+    <div class="qcard qz" id="sPick" hidden></div></div>
     <p class="note sswipe" id="sSwipe" hidden>You can swipe too: right if you knew it, left if you forgot.</p>
     <p class="hint" id="sHint">Keyboard: Enter shows the answer, 1 to 4 rates it, U undoes.</p>
     <p class="sundo"><button type="button" class="lk" id="sUndo" title="Undo the last rating (U)" hidden>Undo last rating</button><span id="sBad"></span></p>
@@ -597,6 +598,7 @@
 </dialog>
 <button type="button" class="fpill" id="focusPill" hidden><i aria-hidden="true"></i><b></b><span></span></button>
 
+<script type="module" src="js/same.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

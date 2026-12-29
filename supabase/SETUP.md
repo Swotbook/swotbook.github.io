@@ -36,21 +36,24 @@ If it stops and says **Potential issue detected**, with something about destruct
 replaces its own rules with the newer ones. Click **Run query**. Nothing saved is touched. There's no need to save the
 query itself.
 
-This creates four tables and turns on **Row Level Security** for them all:
+This creates four tables, and nobody can touch any of them from outside. The site can only call a few functions, and each
+one checks who's asking and what it's been given first:
 
-- `items`: people's progress. Each account can only see and change its own rows, and has a limit (60,000 saved
-  items or 40 MB, far more than years of revision needs), so nobody can sign up and fill your database.
+- `items`: people's progress. `save` and `load` only ever work on your own. There are limits on how much one account can
+  keep, save in a day and download in a day, far more than years of revision needs, so nobody can sign up and fill your
+  database. If it gets nearly full, new accounts have to wait and everyone else carries on.
 - `reports`: mistakes and messages people send from the site. Anyone can send one, and only you can read them, here.
 - `visits`: how many devices opened the site each day. One number a day, and nothing about who.
 - `faults`: what has broken on people's devices, and how many times. It says which part of the site and what kind of
   browser, and nothing about who.
 
 It also lets people delete their own account. To check: click **Table Editor** in the sidebar and look at each
-table. There should be no "RLS disabled" warning.
+table. There should be no "RLS disabled" warning. Supabase's **Security Advisor** may list the functions, saying anyone can
+call them. That's on purpose: they're how the site works.
 
-**Set this up before 29 December 2026?** It needs doing once more, with the newer `schema.sql`:
+**Set this up before 30 December 2026?** It needs doing once more, with the newer `schema.sql`:
 https://swotbook.github.io/supabase/ has the buttons. Until then, deleting an account, reporting a mistake and the
-count don't work. Everything saved stays as it is, and it's safe to run more than once.
+count don't work, and the newer limits aren't there. Everything saved stays as it is, and it's safe to run more than once.
 
 ## 3. Let the site sign people in
 
@@ -68,7 +71,9 @@ password straight away, with no email needed.
 The **Forgot your password? Get a sign-in link** option still sends an email, so for now it only works for
 your Supabase team email, a few times an hour. To send to anyone, add an email service (Resend, Brevo and
 others have free plans) under **Authentication**, then **Emails**, then **SMTP Settings**. Then you can
-turn **Confirm email** back on if you like.
+turn **Confirm email** back on if you like. Turn on **Require current password when updating** as well (**Sign In /
+Providers**, then **Email**), so that somebody who finds a laptop signed in can't change its owner's password. Not before:
+without emails, being signed in is the only way back in for someone who has forgotten theirs.
 
 ## 4. Copy two values into the site
 
@@ -90,8 +95,8 @@ turn **Confirm email** back on if you like.
    address the page is allowed to talk to. Change the `supabase.co` address in it to your Project URL.
 6. Commit the change, or send both values to Claude and ask it to do it.
 
-The publishable key is designed to be public. On its own it can't read anything: Row Level Security only
-lets a signed-in account read and change its own rows.
+The publishable key is designed to be public. On its own it can't read anything: the database only answers somebody
+who's signed in, and only with their own progress.
 
 ## 5. Sign in on each device
 
@@ -110,13 +115,14 @@ sign out when you've finished: it offers to clear your revision off that compute
 
 Supabase allows about 30 new accounts every 5 minutes from one internet address, and a whole school usually shares
 one. Go to **Authentication**, then **Rate Limits** (https://swotbook.github.io/supabase/ has a button for it), and change
-two of the numbers to **300**, which covers a big assembly:
+two of the numbers:
 
-- the one that starts **Rate limit for sign-ups (email/phone)** (30 to begin with);
-- the one that starts **Rate limit for sign-ins (PKCE flow, passwords** (150 to begin with). Every device that's signed in
+- the one that starts **Rate limit for sign-ups (email/phone)**, from 30 to **100**. That's 30 people at the same moment, then
+  20 a minute. Don't make it much bigger: it's also what stops somebody making thousands of fake accounts.
+- the one that starts **Rate limit for sign-ins (PKCE flow, passwords**, from 150 to **300**. Every device that's signed in
   counts towards this one about once an hour.
 
-Then click **Save changes**. The site copes if a limit is reached: it says to try again in a few minutes, and nothing is lost.
+Then click **Save changes**. The site copes if a limit is reached, and nothing is lost.
 
 ## 7. Look in now and then
 
@@ -135,9 +141,30 @@ The site can only be as safe as the two accounts that run it.
   account can change the site.
 - Do the same for Supabase (https://supabase.com/dashboard/account/security, **Set up multi-factor authentication**) if you
   sign in there with an email and password. If you sign in with GitHub, the first one covers it.
+- Shut the way in that's meant for programmers. Under **Database**, then **Settings**, find **Network restrictions**, press
+  **Restrict all access** and then **Confirm**. After that nobody can connect straight to the database, even with its password.
+  The site and the SQL editor don't use that way in, so they carry on.
+- If you ever move to Pro, leave the **Spend Cap** on, so that nobody can run up a bill for you.
 - Never send anyone the **database password**, a **Secret** key (`sb_secret_...`) or the **service_role** key, whoever
   they say they are. Nothing on the site needs them. If one ever gets out, make a new one straight away under
   **Project Settings**.
+
+## If somebody messes about
+
+The limits stop anyone filling the database or slowing it down for long, and nobody can reach another person's progress. If
+you still see hundreds of accounts you don't believe in:
+
+1. Go to **Authentication**, then **Sign In / Providers**, and turn off **Allow new users to sign up**. Everyone who already
+   has an account carries on as normal, and the site still works without one.
+2. In the SQL Editor, this lists the accounts made in the last day and how much each has saved:
+
+   ```sql
+   select u.email, u.created_at, coalesce(a.held, 0) / 1000 as kb
+     from auth.users u left join private.accounts a on a.id = u.id
+    where u.created_at > now() - interval '1 day' order by u.created_at;
+   ```
+
+3. Delete the fake ones under **Authentication**, then **Users**. What they'd saved goes with them. Then turn sign-ups back on.
 
 ## If something goes wrong
 

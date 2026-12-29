@@ -39,12 +39,12 @@ export function draw(id, html, force) {
 export const fit = t => { if (t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; } };
 /* a row of buttons that slides sideways on phones: brings the one that's on into the middle */
 export function centre(row) { const b = row.querySelector('[aria-pressed=true]'); if (!b || row.scrollWidth <= row.clientWidth) return; const r = row.getBoundingClientRect(), x = b.getBoundingClientRect(); row.scrollLeft += x.left + x.width / 2 - r.left - r.width / 2; }
-/* A file of cards or questions, fetched when it's first needed. A dropped connection gets two more goes, each under a new name,
-   because some browsers just repeat their last answer when they're asked for the same thing again */
+/* A file of cards or questions, or a library, fetched when it's first needed. A dropped connection gets two more goes, each under a new
+   name, because some browsers just repeat their last answer when they're asked for the same thing again */
 const goes = {};
-export async function bring(file) {
+export async function bring(file, dir = 'data') {
   for (let i = 0; ; i++) {
-    try { return await import(`./data/${file}.js${goes[file] ? '?' + goes[file] : ''}`); }
+    try { return await import(`./${dir}/${file}.js${goes[file] ? '?' + goes[file] : ''}`); }
     catch (e) { goes[file] = (goes[file] || 0) + 1; if (i === 2 || !navigator.onLine) throw e; await new Promise(ok => setTimeout(ok, 500 * 3 ** i)); }
   }
 }

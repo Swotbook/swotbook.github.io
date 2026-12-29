@@ -86,7 +86,7 @@ const notesBody = () => `<div class="mk-scan">
       <label class="filebtn">${M.pics.length ? 'Add another photo' : 'Scan photos or choose a PDF'}<input type="file" id="mkPic" accept="image/*,application/pdf,.pdf" multiple ${M.busy ? 'disabled' : ''}></label>
       ${M.pics.length ? `<ul class="mk-pics">${M.pics.map((p, i) => `<li><img src="${p.url}" alt="Photo ${i + 1}"><button type="button" class="mk-rm" data-mkrm="${i}" aria-label="Remove photo ${i + 1}" ${M.busy ? 'disabled' : ''}>×</button></li>`).join('')}</ul>` : ''}
     </div>
-    <textarea id="mkText" rows="7" aria-label="Your notes" placeholder="Or paste or type your notes here. A set from Quizlet or Anki, or the link to a friend’s deck, works too.&#10;Osmosis is the movement of water across a partially permeable membrane.&#10;Catalyst – speeds up a reaction without being used up" ${M.busy ? 'readonly' : ''}>${esc(M.text)}</textarea>
+    <textarea id="mkText" rows="7" aria-label="Your notes" placeholder="Or paste your notes, a Quizlet or Anki set, or a friend’s deck link.&#10;Osmosis is water moving across a partially permeable membrane.&#10;Catalyst – speeds up a reaction" ${M.busy ? 'readonly' : ''}>${esc(M.text)}</textarea>
     ${go(M.pics.length && !(claude() && imgMax > 0) ? 'Read photos and make cards' : 'Make cards')}`;
 /* with Claude: it looks the video up, or follows the transcript. Without: a box to write notes in while you watch */
 const videoBody = () => !M.v ? '' : claude() ? `

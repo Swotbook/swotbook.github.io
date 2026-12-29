@@ -26,7 +26,7 @@ function setYears(both) { S.prefs.y2 = both ? 'on' : 'off-' + schoolYear(); putP
 export function initYears() {
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-yr]'), box = b?.closest('.pane');
-    if (b) { yr = +b.dataset.yr; refresh(); if (!b.isConnected) box?.querySelector(`[data-yr="${yr}"]`)?.focus({preventScroll:true}); }
+    if (b) { yr = +b.dataset.yr; refresh(); if (!b.isConnected) [...box?.querySelectorAll(`[data-yr="${yr}"]`) || []].find(x => x.offsetParent)?.focus({preventScroll:true}); }
     else if (e.target.closest('[data-yradd]')) { yr = 2; setYears(true); notice('Year 2 topics are in your reviews and plan now.', () => setYears(false)); }
   });
   document.addEventListener('change', e => { if (e.target.matches('[data-yrset]')) { yr = 0; setYears(e.target.value === '2'); document.querySelector('#p-prefs [data-yrset]')?.focus({preventScroll:true}); } });

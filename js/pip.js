@@ -8,8 +8,9 @@
    allowed to, it nods off when nobody has touched the page for a while, then wakes with a start.
    makePip() returns a rig (its methods are below); js/views/buddy.js decides what the pet feels, does and says.
    mountPips() fills the [data-pip] slots on the intro page, and paintPortraits() the still pictures in the menus.
-   One animation frame drives every pet on the page: about 24 frames a second while nothing much is moving, and none while
-   no pet is on screen. With reduced motion, a pet still changes expression but holds still.
+   One animation frame drives every pet on the page, and only as often as it needs to, because each one drawn uses a little of
+   the battery: 60 a second when a pet is really moving, 30 while something's settling, 20 or fewer when it's only breathing, and
+   none while no pet is on screen. With reduced motion, a pet still changes expression but holds still.
    Each grows up through STAGES (baby to wise). Dropped from high up, it can open a parachute (chute()); put down away from
    home, it walks back on its own feet (walk(); js/pet/walk.js plans every step).
    Places are in "pip units": the pet's box is 120 square, x from the left, y down from the top, feet at the bottom edge. */
@@ -131,6 +132,7 @@ function kick() {
 }
 function frame(now) {
   raf = 0;
+  if (chain && now - last < 11) { raf = requestAnimationFrame(frame); return; }   // a 120 Hz screen: every other one will do
   if (chain) pace(now - last);
   const dt = clamp((now - last) / 1000, .001, .05); last = now; chain = false;
   if (reduced()) { let wait = false; for (const r of rigs) if (!r.still) { r.settle(); wait = wait || !r.still; } if (wait) idle = setTimeout(() => { idle = 0; kick(); }, 60); return; }
@@ -139,11 +141,11 @@ function frame(now) {
   for (const r of rigs) if (r.vis && r.el.isConnected) on.push(r);
   if (!on.length) return;
   for (const r of on) r.read(now);       // every layout read first, then every write: one layout a frame
-  let calm = true;
-  for (const r of on) { r.step(now, dt); r.paint(now); calm = calm && r.calm; }
+  let stir = 0;
+  for (const r of on) { r.step(now, dt); r.paint(now); stir = max(stir, r.stir); }
   /* drawn by the processor (no graphics card), it's given fewer frames so the page stays quick */
   const G3 = gl();
-  if (calm) idle = setTimeout(() => { idle = 0; kick(); }, G3?.slow ? 110 : now - act > 30000 ? 70 : 38);
+  if (stir < 2) idle = setTimeout(() => { idle = 0; kick(); }, stir ? (G3?.slow ? clamp(slowT * 2, 24, 90) : on.some(r => r.stir && !r.asleep) ? 22 : 50) : G3?.slow ? 110 : now - act > 30000 ? 90 : 38);
   else if (G3?.slow) idle = setTimeout(() => { idle = 0; kick(); }, on.some(r => r.lift || r.trip) ? clamp(slowT * 3, 34, 100) : clamp(slowT * 1.5, 12, 60));
   else { chain = true; raf = requestAnimationFrame(frame); }
 }
@@ -198,7 +200,7 @@ class Rig {
     this.talkTo = 0; this.syl = 0; this.sylR = 0; this.sylAt = 0; this.waveTo = 0; this.dizzyTo = 0; this.press = false;
     this.see_ = null; this.lookTo = 0; this.lp = null; this.rect = null; this.eyes = null;
     this.asleep = false; this.slept = 0; this.zAt = 0;
-    this.jobs = []; this.parts = []; this.vis = true; this.calm = false; this.still = false;
+    this.jobs = []; this.parts = []; this.vis = true; this.calm = false; this.stir = 2; this.still = false;
     this.chuteOn = false; this.trip = this.W = null; this.facing = 0; this.twitch = null; this.twAt = now + rnd(2500, 7000); this.prop = null;
     this.outfit = null; this.species(o.species); this.grow(o.stage ?? 3, true); if (o.wear) this.wear(o.wear);
     rigs.add(this); watch(this); this.touch();
@@ -481,6 +483,8 @@ class Rig {
     }
     this.bk = b;
     this.calm = e < .5 && !this.held && !this.chuteOn && !this.trip && !this.gest && !(this.twitch && now - this.twitch.t0 < 300) && now > this.flapTo && !this.blinks.length && !this.air && !this.pend && !this.parts.length && now > this.talkTo && now > this.waveTo && now > this.dizzyTo && !(this.glance && now < this.glance.to) && this.mood !== 'cheer';
+    /* 0: only breathing, 1: something small, like a blink or a tail settling, 2: really moving */
+    this.stir = this.calm ? 0 : e > 40 || this.held || this.chuteOn || this.trip || this.air || this.pend || this.parts.length && !this.asleep || now <= max(this.flapTo, this.talkTo, this.waveTo, this.dizzyTo) || this.mood === 'cheer' ? 2 : 1;
     this.still = false;
   }
 

@@ -160,6 +160,7 @@ const PREFS = ['target', 'newPerDay', 'course', 'year', 'timer', 'focusMins', 'g
 /* what this version makes of an item from the account: undefined when it doesn't know it (a newer version's, or something broken),
    and then it's left alone rather than taken for deleted */
 function checked(p, id, v) {
+  if (id in {}) return undefined;   // 'constructor' and the like
   if (LIST[p]) { const x = LISTS[LIST[p]](v); return x?.id === id ? x : undefined; }
   switch (p) {
     case 'conf': return oneRating(v);

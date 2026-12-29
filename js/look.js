@@ -20,7 +20,7 @@ export function applyLook() {
   r.dataset.look = dark ? 'dark' : 'light';
   r.dataset.accent = o.accent; r.dataset.font = o.font; r.dataset.motion = o.motion;
   r.style.zoom = ZOOM[o.size] && ZOOM[o.size] !== 1 ? ZOOM[o.size] : '';
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0c0c0d' : '#ffffff');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0c0c0d' : '#f5f5f6');
 }
 
 export function renderLook() {
@@ -31,7 +31,17 @@ export function renderLook() {
 
 function set(k, v) { S.prefs.look = {...cur(), [k]:v, v:V}; putPrefs(); applyLook(); renderLook(); }
 
+/* The ring round a button is for people using a keyboard. Safari draws it after a tap as well, whenever the app moves you on to the next
+   button by itself, so it's kept off until a key has been used. Typing in a box on a phone doesn't count */
+function rings() {
+  const r = document.documentElement; let touch = matchMedia('(hover: none)').matches; r.toggleAttribute('data-tap', touch);
+  addEventListener('touchstart', () => {}, {passive:true});   // without one, Safari never says a button is being pressed
+  addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; if (!r.hasAttribute('data-tap')) r.setAttribute('data-tap', ''); }, {capture:true, passive:true});
+  addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || touch && e.key !== 'Tab' && e.target.matches?.('input,textarea,select')) return; r.removeAttribute('data-tap'); }, true);
+}
+
 export function initLook() {
+  rings();
   $('lAccent').innerHTML = ACCENTS.map(([v, name, c]) => `<button type="button" data-v="${v}" style="--sw:${c}" aria-label="${name}" title="${name}"></button>`).join('');
   for (const [id, k] of GROUPS) $(id).addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) set(k, b.dataset.v); });
   $('lMotion').addEventListener('change', e => set('motion', e.target.checked ? 'on' : 'off'));

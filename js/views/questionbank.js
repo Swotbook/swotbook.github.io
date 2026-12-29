@@ -58,7 +58,7 @@ const nextCard = q => `<section class="panel nq" aria-labelledby="nqT"><h3 id="n
 
 /* ---------- the front ---------- */
 /* short questions with new numbers each time, on the topics you've started (js/views/practice.js) */
-const quick = k => hasPractice(k) && practiceTopics(k).length ? '<div class="panel carry quick"><p><b>Quick practice</b><span>Five short questions, with new numbers every time. Marked straight away.</span></p><button type="button" class="ghost" data-drill>Start</button></div>' : '';
+const quick = k => hasPractice(k) && practiceTopics(k).length ? '<div class="panel carry quick"><div><h3>Quick practice</h3><p>Five short questions, with new numbers every time. Marked straight away.</p></div><button type="button" class="ghost" data-drill>Start</button></div>' : '';
 /* a subject's topics that have questions, in groups */
 const groupsOf = k => topicGroups(k).map(g => ({...g, ids:g.ids.filter(id => questionsFor(id).length)})).filter(g => g.ids.length);
 const lines = T => T.tried ? `${T.tried} of ${T.n} · <b>${T.pct}%</b>` : plural(T.n, 'question');
@@ -73,7 +73,7 @@ function practice(k) {
   const T = tally(qs, B), nx = nextFor(k, ids), weak = qs.filter(q => B[q.id] && B[q.id].s / B[q.id].m < WEAK).length, mine = qs.filter(q => q.mine).length;
   /* the paper you did a question on last is open to begin with, or the first */
   const lastT = S.exq.filter(a => ids.includes(a.topic)).reduce((a, b) => !a || b.at > a.at ? b : a, null)?.topic, first = G.find(g => g.ids.includes(lastT)) || G[0];
-  return `${yearSwitch(k)}${yearWaits(k)}${nx ? nextCard(nx) : ''}${quick(k)}
+  return `${yearWaits(k)}${nx ? nextCard(nx) : ''}${quick(k)}
     <div class="dk-sum"><p class="note">${T.tried ? `${n0(T.tried)} of ${n0(T.n)} tried · ${T.pct}% average` : 'Timed, then marked against a mark scheme.'}</p><div class="row">${hasBank(k) ? '<button type="button" class="ghost x" id="qbMock">Mini mock</button>' : ''}<button type="button" class="ghost x" data-qlist="">See all ${n0(T.n)}</button></div></div>
     ${G.map(g => {
       const key = k + '|' + g.p, on = folds.has(key) ? folds.get(key) : g === first, t = tally(g.ids.flatMap(questionsFor), B);
@@ -175,6 +175,7 @@ export function renderQs() {
   draw('qbOn', partWay());
   for (const b of $('qbSide').children) b.setAttribute('aria-pressed', b.dataset.side === side);
   draw('qbSubj', KEYS.length > 1 ? KEYS.map(x => `<button type="button" data-qk="${esc(x)}" aria-pressed="${x === k}">${esc(SUBJ[x].name)}</button>`).join('') : ''); centre($('qbSubj'));
+  draw('qbYr', side === 'q' && bankReady(k) ? yearSwitch(k) : '');
   $('cwBox').hidden = side !== 'q';
   draw('qbBody', side === 'p' ? papersFront(k) : practice(k));
 }
@@ -229,13 +230,13 @@ export function initQs() {
   onEnter('questions', () => { renderQs(); if (back && top()) requestAnimationFrame(backToRow); });
   initPapers({open, close, redraw:() => { if (top()) top().force = true; renderQs(); }, top, sub:() => sub});
   $('cwList').innerHTML = WORDS.map(([w, d]) => `<div><dt>${esc(w)}</dt><dd>${esc(d)}</dd></div>`).join('');
-  const P = $('p-questions'), ask = id => { back = id; openQuestion(id, 'questions'); };
+  const P = $('p-questions'), ask = (id, on = 'go') => { back = id; openQuestion(id, 'questions', on); };
   P.addEventListener('click', e => {
     const b = e.target.closest('button'), D = b?.dataset, p = top(); if (!b) return;
     if (D.side) { side = D.side; renderQs(); }
     else if (D.qretry != null) { failed.delete(sub); renderQs(); }
     else if (D.qk) { sub = D.qk; renderQs(); $('qbSubj').querySelector('[aria-pressed=true]')?.focus({preventScroll:true}); }
-    else if (D.xq) ask(D.xq);
+    else if (D.xq) ask(D.xq, b.closest('.qrow') ? '' : 'go');   // from a list, one you've tried says how you did first
     else if (D.on) D.on === 'mock' ? resumeMock('questions') : openQuestion(D.on, 'questions', true);
     else if (D.qt) open({t:'topic', id:D.qt});
     else if (D.qlist != null) open(list(D.qlist));

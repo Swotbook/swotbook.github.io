@@ -1,17 +1,15 @@
 /* Reading the words in photos of notes, on this device. Nothing is uploaded: the photo stays in the browser.
-   The reader is Tesseract (open source). It loads from a CDN, pinned to one version, the first time you scan
-   (about 7 MB, which the browser then keeps), and reads printed or typed text best. */
+   The reader is Tesseract.js 7.0.0 (open source), which is kept with the site's own files. It's fetched the first time you scan
+   (about 6 MB, which the browser then keeps), works in the background, and reads printed or typed text best. */
 import { tidyPhoto } from './tidyphoto.js';
 import { prose } from './layout.js';
-const V = '7.0.0', CDN = 'https://cdn.jsdelivr.net/npm/';
-const LIB = CDN + `tesseract.js@${V}/dist/tesseract.min.js`, LIB_SRI = 'sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM';
-const PATHS = {workerPath:CDN + `tesseract.js@${V}/dist/worker.min.js`, corePath:CDN + `tesseract.js-core@${V}`, langPath:CDN + '@tesseract.js-data/eng@1.0.0/4.0.0_best_int'};
+const LIB = new URL('./lib/photo', import.meta.url).href, PATHS = {workerPath:LIB + '/worker.js', corePath:LIB, langPath:LIB};
 let lib = null;
 function load() {
   return lib ||= new Promise((ok, no) => {
     if (window.Tesseract) return ok(window.Tesseract);
     const s = document.createElement('script');
-    s.src = LIB; s.integrity = LIB_SRI; s.crossOrigin = 'anonymous';
+    s.src = LIB + '/tesseract.js';
     s.onload = () => window.Tesseract ? ok(window.Tesseract) : no(new Error('reader'));
     s.onerror = () => { lib = null; s.remove(); no(new Error('reader')); };
     document.head.append(s);

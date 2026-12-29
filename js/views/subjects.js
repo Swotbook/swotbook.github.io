@@ -141,7 +141,7 @@ export function initSubjects() {
     }
     else if (id === 'tDrill') startPractice({ids:[lTopic], from:'subjects'});
     else if (id === 'tRetry') loadBank(lSubj).then(renderDetail);
-    else if (id === 'tAsk') openQuestion(nextIn(lTopic).id, 'subjects');
+    else if (id === 'tAsk') openQuestion(nextIn(lTopic).id, 'subjects', 'go');
     else if (id === 'tAsks') openQuestions({topic:lTopic});
     else if (id === 'tAddQ') openQuestions({add:lTopic});
   });

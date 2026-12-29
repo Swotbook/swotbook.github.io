@@ -28,7 +28,7 @@ export function report(r) {
 let going = null;
 export const sendReports = () => going ||= (async () => {
   for (let L = waiting(); L.length; L = waiting()) {
-    const s = await post('reports', L[0]);
+    const s = await post('rpc/report', L[0]);
     if (!s || s === 404 || s === 401 || s === 403 || s === 429 || s >= 500) return false;
     keep(RK, waiting().slice(1));
   }

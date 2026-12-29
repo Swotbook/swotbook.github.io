@@ -1,7 +1,7 @@
 /* Cloud sync, part 2: Supabase sign-in, upload and download.
    This browser's storage stays the main copy, so the page works offline; changes queue here and
-   upload when there's a connection. Only the public anon key is used: Row Level Security on the
-   'items' table means each account can only read and write its own rows.
+   upload when there's a connection. Only the public anon key is used, and it opens nothing by itself:
+   the database only lets you call save() and load(), which only ever work on your own progress.
 
    How often it asks. Every request costs the server something, and a whole school can be revising at once, so:
    - the first few changes go up almost straight away. While you carry on, everything since then goes up together once a minute,
@@ -157,11 +157,11 @@ function back() {
 function leave() {
   if (noticing) notice();
   const rows = user && navigator.onLine ? pending().filter(r => !stuck(r.key)) : []; if (!rows.length) return;
-  const s = kept(), body = JSON.stringify(rows.map(({_t, ...r}) => ({...r, user_id:user.id})));
+  const s = kept(), L = rows.map(({_t, ...r}) => r), body = JSON.stringify(straight ? L.map(r => ({...r, user_id:user.id})) : {things:L});
   if (body === left[0] && since(left[1]) < 5000) return;   // closing a tab says so twice
   if (rows.length > 200 || new Blob([body]).size > 60000 || !(s.expires_at * 1000 > Date.now() + 5000)) return void sync(true);
   left = [body, Date.now()];
-  fetch(SUPABASE_URL + '/rest/v1/items?on_conflict=user_id%2Ckey', {method:'POST', keepalive:true, body, headers:{apikey:SUPABASE_ANON_KEY, Authorization:'Bearer ' + s.access_token, 'Content-Type':'application/json', Prefer:'resolution=merge-duplicates,return=minimal'}})
+  fetch(SUPABASE_URL + '/rest/v1/' + (straight ? 'items?on_conflict=user_id%2Ckey' : 'rpc/save'), {method:'POST', keepalive:true, body, headers:{apikey:SUPABASE_ANON_KEY, Authorization:'Bearer ' + s.access_token, 'Content-Type':'application/json', ...(straight && {Prefer:'resolution=merge-duplicates,return=minimal'})}})
     .then(r => { if (r.ok) { markPushed(rows); sentOne(); } }).catch(() => {});
 }
 
@@ -176,16 +176,38 @@ async function push(rows, sent) {
   if (L.length) await some(L, sent);
 }
 const refused = (error, status) => Object.assign(new Error(error.message || 'network'), {code:error.code, status});
+/* Progress goes in and out through two functions in the database, save() and load(), which look at what they're given before they do
+   anything (supabase/schema.sql). A database that hasn't been set up with them yet lets you straight at your rows in its table. If one
+   way is shut this tries the other, and remembers */
+let straight = false;
+async function ways(door, table) {
+  let r; for (let i = 0; i < 2; i++) { r = await (straight ? table() : door()); if (r.error?.code !== (straight ? '42501' : 'PGRST202')) break; straight = !straight; }
+  if (r.error) throw refused(r.error, r.status);
+  return r.data;
+}
+/* saves some of it → when, by the server's clock */
+async function store(rows) {
+  const L = rows.map(({_t, ...r}) => r), d = await ways(() => sb.rpc('save', {things:L}), () => sb.from('items').upsert(L.map(x => ({...x, user_id:user.id})), {onConflict:'user_id,key'}).select('server_at'));
+  return Array.isArray(d) ? d.map(x => x.server_at) : [d].filter(Boolean);
+}
+/* what the server has received since a moment, oldest first → {rows, more, now: its own time} */
+const fetchSince = async (since, after) => {
+  const d = await ways(() => sb.rpc('load', {since, after}), () => sb.from('items').select('key,value,deleted,updated_at,server_at').gte('server_at', since).order('server_at').order('key').limit(1000));
+  return Array.isArray(d) ? {rows:d, more:d.length === 1000} : d;
+};
 async function some(rows, sent) {
-  const {data, error, status} = await sb.from('items').upsert(rows.map(({_t, ...r}) => ({...r, user_id:user.id})), {onConflict:'user_id,key'}).select('server_at');
-  if (!error) return sent(rows, data || []);
-  if (!/^(23|22|54|P0)/.test(error.code || '') || error.code === GONE) throw refused(error, status);   // no connection, or not signed in: nothing would go
+  let error, data; try { data = await store(rows); } catch (e) { error = e; }
+  if (!error) return sent(rows, data);
+  if (!/^(23|22|54|P0)/.test(error.code || '') || error.code === GONE) throw error;   // no connection, or not signed in: nothing would go
   if (rows.length === 1) { refusals.set(rows[0].key, rows[0]._t); return; }
   const half = rows.length >> 1; await some(rows.slice(0, half), sent); await some(rows.slice(half), sent);
 }
 
 /* the database's word for "there's no such account": it's been deleted, on this device or another */
 const GONE = '23503';
+/* and for one of the limits in save() and load() (supabase/schema.sql). Nobody should ever meet them by revising */
+const LIMIT = '53400', FULL = [[/sent/, 'it’s been downloaded as many times as it can be today. Everything’s saved on this device, and it will sync tomorrow.'], [/today/, 'it’s had as much as it can take today. Everything’s saved on this device, and the rest will upload tomorrow.'], [/room/, 'there’s no room for any more just now. Everything’s saved on this device, and it will upload when there is.'],
+  [/./, 'your account is full, so new changes are only saved on this device.']];
 /* Uploads what's waiting. Unless it's quick, what changed on your other devices comes down and is merged in first. Going without that
    for a few minutes is safe: the database never lets an older change replace a newer one (supabase/schema.sql) */
 export async function sync(quick = false) {
@@ -205,13 +227,11 @@ export async function sync(quick = false) {
     const first = !st.lastPull;
     /* a minute of overlap so a change saved at the same moment isn't missed. Each page starts where the last one ended, by time
        rather than by counting, or something another device changes in between would push one out of sight */
-    let newest = st.lastPull, from = first ? '1970-01-01T00:00:00Z' : new Date(Date.parse(st.lastPull) - 60000).toISOString(); const got = new Map();
+    let newest = st.lastPull, from = first ? '1970-01-01T00:00:00Z' : new Date(Date.parse(st.lastPull) - 60000).toISOString(), after = '', asked; const got = new Map();
     while (!quick) {
-      const {data, error, status} = await sb.from('items').select('key,value,deleted,updated_at,server_at').gte('server_at', from).order('server_at').order('key').limit(1000);
-      if (error) throw refused(error, status);
-      const had = got.size; data.forEach(r => got.set(r.key, r));
-      if (data.length < 1000 || got.size === had) break;
-      from = data[data.length - 1].server_at;
+      const {rows:page, more, now} = await fetchSince(from, after), had = got.size, last = page[page.length - 1]; asked ||= now;
+      page.forEach(r => got.set(r.key, r)); if (!more || got.size === had) break;
+      from = last.server_at; after = last.key;
     }
     const rows = [...got.values()];
     if (user?.id !== me) return;   // signed out while that was on its way
@@ -220,20 +240,23 @@ export async function sync(quick = false) {
     /* what came down is saved straight away, before anything else can go wrong: this browser has just noted that it has it */
     const theirs = catchUp(), ours = !quick && applyRemote(rows); if (first) stampLegacy();
     if (theirs || ours) { saveLocal(); setTimeout(refresh); }
-    const mineNow = pending().filter(r => !stuck(r.key)); await push(mineNow, (sent, data) => { markPushed(sent); data.forEach(r => { newest = newer(newest, r.server_at); }); });
+    const mineNow = pending().filter(r => !stuck(r.key)); await push(mineNow, (sent, data) => { markPushed(sent); data.forEach(t => { newest = newer(newest, t); }); });
     if (user?.id !== me) return;
-    if (!quick) { pulled(newest || '1970-01-01T00:00:00Z'); lookedAt = Date.now(); }   // after a quick one, there may be something from another device that this one hasn't seen
+    if (!quick) { pulled(newer(newest, asked) || '1970-01-01T00:00:00Z'); lookedAt = Date.now(); }   // after a quick one, there may be something from another device that this one hasn't seen
     if (mineNow.length) sentOne();
     const more = toSend(); cloud.big = pendingCount() - more;
     fails = 0; cloud.lastSync = new Date(); renewed = false; set('synced');
     if (more) syncSoon();   // changed while that was going up
   } catch (e) {
-    /* the sign-in has run out but this device didn't think so, because its clock is wrong: renew it and try again, once */
-    if (/jwt/i.test(e.message || '') && !renewed) { renewed = true; again = !(await sb.auth.refreshSession().catch(error => ({error}))).error; if (again) return; }
+    /* the sign-in has run out but this device didn't think so, because its clock is wrong: renew it and try again, once. Or it's been
+       ended from another device, by signing out everywhere or with a new password: then it can't be renewed either */
+    const ended = /signed out/i.test(e.message || ''); let no = null;
+    if ((ended || /jwt/i.test(e.message || '')) && !renewed) { renewed = true; no = (await sb.auth.refreshSession().catch(error => ({error}))).error; again = !no; if (again) return; }
     if (user?.id !== me) return;
-    if (e.code === GONE) return forget();
+    if (e.code === GONE || (ended && no?.status >= 400 && no.status < 429)) { renewed = false; return forget(); }
     pause = rest(++fails); later(pause);
-    set(isNetwork(e) ? 'offline' : isBusy(e) ? 'busy' : 'error', e.code === '53400' ? 'your account is full, so new changes are only saved on this device.' : e.message || String(e));   // the limit in supabase/schema.sql
+    if (e.code === LIMIT) set('error', FULL.find(([r]) => r.test(e.message))[1]);
+    else set(isNetwork(e) ? 'offline' : isBusy(e) ? 'busy' : 'error', e.message || String(e));
   } finally {
     busy = false;
     if (again) { again = false; sync(); }
@@ -264,9 +287,13 @@ export async function signUp(email, password) {
   if (error) throw error;
   return {confirm:!data.session};
 }
-export async function setPassword(password) {
+/* did you come in with a link from an email, rather than a password? The sign-in itself says */
+export const byLink = () => { try { const p = kept().access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return !JSON.parse(atob(p)).amr.some(a => a.method === 'password'); } catch (e) { return false; } };
+/* If `now`, the password you have now, is given, it has to be right. Otherwise anybody who found this left open could change it and lock you out */
+export async function setPassword(password, now) {
   if (!sb || !user) throw new Error('network');
-  const {error} = await sb.auth.updateUser({password});
+  if (now !== undefined) { const {error:wrong} = await sb.auth.signInWithPassword({email:user.email, password:now}); if (wrong) throw wrong; }
+  const {error} = await sb.auth.updateUser(now === undefined ? {password} : {password, current_password:now});
   if (error) throw error;
   sb.auth.signOut({scope:'others'}).catch(() => {});   // anyone who had the old one is signed out
 }

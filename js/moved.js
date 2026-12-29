@@ -16,7 +16,7 @@ import { notice } from './xp.js';
 
 const LS = 'alevel-revision-v1', LOOKED = 'swotbook-moving', CAME = 'swotbook-came', BOX = 'swotbook-box';
 /* about this address or this moment, or secret */
-const STAY = ['alevel-auth', LOOKED, CAME, 'swotbook-cleared', 'swotbook-count', 'swotbook-faults', 'swotbook-reports'];
+const STAY = ['alevel-auth', LOOKED, CAME, 'swotbook-cleared', 'swotbook-count', 'swotbook-faults', 'swotbook-reports', 'swotbook-same'];
 const goes = k => /^(alevel|swotbook)-[\w-]+$/.test(k) && !STAY.includes(k);
 const LONGEST = 9e5, BIGGEST = 2e7;   // letters in a link (some browsers stop at a million), and what it can unfold to
 

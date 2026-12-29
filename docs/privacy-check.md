@@ -1,6 +1,6 @@
 # Privacy check
 
-*A short data protection impact assessment of the website, swotbook.github.io, last looked at on 28 December 2026. Look at it
+*A short data protection impact assessment of the website, swotbook.github.io, last looked at on 29 December 2026. Look at it
 again whenever Swotbook starts keeping something new. It's in plain words, and it isn't legal advice.*
 
 ## Who uses it
@@ -26,15 +26,17 @@ thrown away), no public profiles, and no way for one student to find or message 
 The law wants an agreement with whoever holds the data for you. Supabase's is part of its terms, so there's nothing to sign:
 its **Legal Documents** page, under the organisation, says so and has a copy.
 
-GitHub, which hosts the site, and Supabase see the internet address of whoever connects, as every host does. The tools for
-reading photos and PDFs come from jsDelivr, only when you use them. A YouTube video loads only if you add one yourself.
+GitHub, which hosts the site, and Supabase see the internet address of whoever connects, as every host does. Nobody else
+does, except YouTube, and a YouTube video loads only if you add one yourself.
 
 ## What could go wrong, and what's been done about it
 
 | Risk | What's been done | What's left |
 |---|---|---|
-| Someone sees another student's revision | The database itself checks who is asking on every request. Tested by attacking a copy: 860 tries, none got in | Low |
-| Someone breaks into the accounts that run the site | There are no secret keys in the code, and the database's own rules can't be changed from the site | It needs two-step sign-in on GitHub and Supabase. Whoever runs the site has to turn that on |
+| Someone sees another student's revision | Nobody can reach the tables. The site can only ask the database to save or load the progress of whoever is signed in. Tested by attacking a full copy in nearly 300 ways: none got in | Low |
+| Someone guesses a student's password | Easy ones and ones from known leaks are turned away, too many tries are refused, and a new password signs every other device out | Low. Nobody can stop a person using the same password everywhere |
+| Someone breaks into the accounts that run the site | There are no secret keys in the code, and the database's own rules can't be changed from the site | It needs two-step sign-in on GitHub and Supabase, and the database shut to direct connections. Whoever runs the site has to turn those on |
+| Someone tries to break it, by filling it up or wearing it out | Limits on what one account can save and download. Tested on a copy: an attack that used to add 1,700 MB in half a minute now adds about 4 | Somebody determined could use up the free plan's allowance. Progress is on each device too, so revising carries on |
 | Someone uses a shared or school computer after you | Signing out offers to clear it, and someone else signing in never gets your revision | Low, if people sign out |
 | A student types something personal into a note or a message | Notes are private to them. The form asks for no names, and only takes what's typed | Low |
 | Someone sends a friend a deck with something unkind in it | A deck goes in a link sent through their own messages. Nothing is public, nothing is added until you say so, and Swotbook never holds it | Low. The same as any message between friends |

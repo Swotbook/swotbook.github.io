@@ -36,7 +36,7 @@ export const LISTS = {
   ev:obj({id, t:code, title:text(300), d:day, e:day, k:code, at:clock, s:clock, rep:code, tp:list(id), ask:v => v === 'no' ? v : day(v)}, ['id', 't', 'd']),
   sess:marked(obj({id, date:day, at:num, subj:code, topic:code, mins:num, sec:num, kind:text(80), src:code, via:code, score:num, outOf:num, g:text(12), lost:list(id), pp:paper, ev:id}, ['id', 'date'])),
   my:obj(card, ['id', 'q', 'a']),
-  decks:obj({id:v => /^my-/.test(v) ? id(v) : undefined, n:text(200), k:code, at:num, notes:text(100000), v:obj({id:code, n:text(400), by:text(200)}, ['id']), f:yes}, ['id', 'n']),
+  decks:obj({id:v => typeof v === 'string' && /^my-/.test(v) ? id(v) : undefined, n:text(200), k:code, at:num, notes:text(100000), v:obj({id:code, n:text(400), by:text(200)}, ['id']), f:yes}, ['id', 'n']),
   exq:obj({id, q:id, topic:code, k:code, d:day, at:num, s:num, m:num, t:num, lim:num, o:num, a:text(8000), p:v => typeof v === 'string' && /^[01]{0,60}$/.test(v) ? v : undefined, l:num, f:text(4000), w:num}, ['id', 'q', 'd', 's', 'm']),
   myq:obj({id, topic:code, m:num, q:text(6000), d:text(6000), ms:list(v => Array.isArray(v) ? [text(40)(v[0]) ?? '1', text(2000)(v[1]) ?? '', ''] : undefined), model:text(8000), tip:text(4000), src:text(200)}, ['id', 'q', 'm', 'ms']),
   qz:v => {
@@ -45,7 +45,7 @@ export const LISTS = {
     return o && (o.g !== 'mock' || (o.s >= 0 && o.m > 0 && o.q?.length)) ? o : undefined;
   },
 };
-const nought = v => num(v) ?? 0, srs = obj({i:nought, e:v => Math.min(9, Math.max(1.3, num(v) ?? 2.5)), r:nought, l:nought, d:now}, ['i', 'e', 'r', 'l', 'd']), rating = v => [1, 2, 3].includes(+v) ? +v : undefined;
+const nought = v => num(v) ?? 0, srs = obj({i:nought, e:v => Math.min(9, Math.max(1.3, num(v) ?? 2.5)), r:nought, l:nought, d:now}, ['i', 'e', 'r', 'l', 'd']), rating = v => [1, 2, 3].includes(num(v)) ? +v : undefined;
 export const MAPS = {conf:map(rating), known:map(num), srs:map(srs)};
 const count = obj({n:nought, ok:nought, nw:nought}, ['n', 'ok', 'nw']);
 const session = obj({k:code, t:code, how:text(200), at:clock, m:num}, ['t', 'm']);

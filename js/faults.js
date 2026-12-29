@@ -35,8 +35,9 @@ export function plainly(m) {
 const OURS = new RegExp(location.origin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/(?:[\\w-]+/)*?(js/[\\w/.-]+\\.js)[^\\s:]*:(\\d+)');
 const where = stack => /-extension:\/\//.test(stack) ? '' : (m => m ? `${m[1]}:${m[2]}` : '')(OURS.exec(stack));
 
+const mixed = () => (v => !!v && v !== VERSION)(document.documentElement.dataset.v);   // about to be put right (js/same.js)
 function fault(e) {
-  const at = where(String(e?.stack || '')), m = String(e?.message || ''); if (!at || NOT.test(m) || e.name === 'AbortError' || !canPost() || !counting() || !navigator.onLine) return;
+  const at = where(String(e?.stack || '')), m = String(e?.message || ''); if (!at || NOT.test(m) || e.name === 'AbortError' || !canPost() || !counting() || !navigator.onLine || mixed()) return;
   const what = `${e.name || 'Error'}: ${plainly(m)} · ${at} · ${document.body?.dataset.tab || 'starting'} · ${kind()}`, was = load(FK), told = was?.d === T0() && Array.isArray(was.w) ? was.w : [];
   if (said.has(what) || said.size >= MOST || told.includes(what) || told.length >= MOST) return;
   said.add(what); keep(FK, {d:T0(), w:[...told, what]}); post('rpc/count_fault', {fault:what, site:VERSION});

@@ -154,5 +154,6 @@ export function schedule(c, g) {
 }
 /* about how long a session takes: 10 seconds for a card you've met, 25 for a new one (read it, then recall it) */
 export const cardMins = (due, nw) => due + nw ? Math.max(1, Math.round((due * 10 + nw * 25) / 60)) : 0;
-export const ivl = i => i === 0 ? 'again now' : i === 1 ? '1 day' : i < 30 ? i + ' days' : Math.round(i / 30) + ' mo';
+const span = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+export const ivl = i => i === 0 ? 'again now' : i < 30 ? span(i, 'day') : i < 84 ? span(Math.round(i / 7), 'week') : i < 700 ? span(Math.round(i / 30.4), 'month') : span(Math.round(i / 365), 'year');
 export function week7() { let n = 0, ok = 0; for (let i = 0; i < 7; i++) { const s = dayStat(iso(addDays(today(), -i))); n += s.n; ok += s.ok; } return {n, ok}; }

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Set up the database | Swotbook</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f5f5f6">
 <script src="../js/look-boot.js"></script>
 <meta name="color-scheme" content="light">
 <link rel="icon" href="../img/logo.png" type="image/png" sizes="96x96">
@@ -29,7 +29,7 @@ a.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)
 <main class="lp-in doc-in">
 <h1>Set up the database</h1>
 <p class="lp-lede">This page is for whoever runs Swotbook. It’s easiest on a laptop.</p>
-<p>It turns on deleting an account, reporting a mistake, and the daily count. It’s safe to do more than once, and nothing anyone has saved is touched.</p>
+<p>It puts a proper lock on everyone’s progress, and turns on deleting an account, reporting a mistake, and the daily count. It’s safe to do more than once, and nothing anyone has saved is touched.</p>
 <p class="doc-now" id="dbNow" role="status">Checking what’s there now…</p>
 <ol>
 <li><p><b>Copy the setup.</b></p><p class="row"><button type="button" id="dbCopy" disabled>Copy</button> <span class="note" id="dbSaid" role="status"></span></p></li>
@@ -39,11 +39,20 @@ a.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)
 <li><p><b>Come back here and check.</b> There’s no need to save anything in Supabase.</p><p class="row"><button type="button" id="dbCheck">Check it worked</button></p></li>
 </ol>
 <details class="doc-more"><summary>See what you’re copying</summary><textarea id="dbText" rows="14" readonly spellcheck="false" aria-label="The database setup"></textarea></details>
+<h2>Shut the back door</h2>
+<p>A database also has a way in for programmers, with the password you made up at the very start. Swotbook doesn’t use it, so shut it, and it won’t matter if anyone ever guesses that password.</p>
+<ol>
+<li><p><b>Open the database’s settings</b> in Supabase.</p><p class="row"><a class="btn ghost" id="dbDoor" href="https://supabase.com/dashboard" target="_blank" rel="noopener">Open database settings</a></p></li>
+<li><p><b>Find “Network restrictions”</b> further down the page. Press <b>Restrict all access</b>, then <b>Confirm</b>. The site and the SQL editor carry on as before.</p></li>
+</ol>
+<h2>Two-step sign-in</h2>
+<p>Whoever gets into your GitHub or Supabase account can change everything. With two-step sign-in they’d need your phone as well as your password. If you sign in to Supabase with GitHub, you only need the first one.</p>
+<p class="row"><a class="btn ghost" href="https://github.com/settings/security" target="_blank" rel="noopener">Turn it on for GitHub</a> <a class="btn ghost" href="https://supabase.com/dashboard/account/security" target="_blank" rel="noopener">Turn it on for Supabase</a></p>
 <h2>Before a whole class signs up</h2>
 <p>To Supabase, everyone on a school’s wifi usually looks like one person, and one person can only make about 30 accounts every 5 minutes. This lets more in at once.</p>
 <ol>
 <li><p><b>Open Rate Limits</b> in Supabase.</p><p class="row"><a class="btn ghost" id="dbLimits" href="https://supabase.com/dashboard" target="_blank" rel="noopener">Open Rate Limits</a></p></li>
-<li><p><b>Change two of the numbers to 300.</b> One starts “Rate limit for sign-ups (email/phone)”. The other starts “Rate limit for sign-ins (PKCE flow, passwords”. Leave the rest.</p></li>
+<li><p><b>Change two of the numbers.</b> Make the one that starts “Rate limit for sign-ups (email/phone)” <b>100</b>, and the one that starts “Rate limit for sign-ins (PKCE flow, passwords” <b>300</b>. Leave the rest.</p></li>
 <li><p><b>Press Save changes.</b></p></li>
 </ol>
 <p>The rest of the setup is in <a href="https://github.com/Swotbook/swotbook.github.io/blob/claude/laughing-curie-b3pgzm/supabase/SETUP.md">SETUP.md</a>.</p>

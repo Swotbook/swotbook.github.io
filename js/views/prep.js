@@ -60,7 +60,7 @@ function steps(p, ids, c, n) {
   if (!n || !bank) return L;
   /* a mini mock on the test's own topics, if there are enough questions on them */
   const q = p.c !== 'mock' && ids.reduce((a, id) => a || pickQuestion(id), null), own = p.v && p.set && hasBank(k) && ids.flatMap(questionsFor).filter(yours).reduce((a, x) => a + x.m, 0) >= LEAST, mm = own ? 't' + p.id : p.c === 'mock' && hasBank(k) && mockFor(k)?.scope;
-  if (q) L.push(['Exam question', () => openQuestion(q.id, 'prep')]);
+  if (q) L.push(['Exam question', () => openQuestion(q.id, 'prep', 'go')]);
   if (mm) L.push(['Mini mock', () => openMock(k, 'prep', mm)]);
   if (p.c !== 'test' && papersOf(k).length && !SUBJ[k].own) L.push(['Past papers', () => openPapers({k})]);
   return L;

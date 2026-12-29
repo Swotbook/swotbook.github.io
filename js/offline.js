@@ -2,6 +2,7 @@
    sw.js does the work: this starts it, and tells it which subjects you take so that it keeps their cards and questions too. */
 import { KEYS } from './course.js';
 import { notice } from './xp.js';
+import { afresh } from './same.js';
 
 const NAMES = {ma:'maths', ph:'physics', ge:'geography', ch:'chemistry', bi:'biology', ps:'psychology'};
 const can = () => 'serviceWorker' in navigator && !window.claude && (location.protocol === 'https:' || location.hostname === 'localhost');
@@ -26,7 +27,7 @@ export function initOffline() {
   }).catch(() => {});
   sw.addEventListener('controllerchange', () => {
     if (!had || done) return;   // the very first visit: nothing to update
-    done = true;
-    if (!touched) location.reload(); else notice('There’s a new version of Swotbook.', () => location.reload(), 'Update');
+    done = true; const offer = () => notice('There’s a new version of Swotbook.', () => afresh(), 'Update');
+    if (!touched) afresh(offer); else offer();
   });
 }

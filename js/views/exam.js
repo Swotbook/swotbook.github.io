@@ -43,7 +43,7 @@ const forget = id => { const {[id]:gone, ...d} = drafts(); if (gone) saveD(d); }
 function keepAnswer(open) {
   if (!X || (X.state !== 'write' && X.state !== 'mark')) return false;
   if (X.state === 'write') count();
-  if (!X.text.trim() && !(X.paper ? X.used >= 20 || X.state === 'mark' : X.state === 'mark' && (X.ticks.some(Boolean) || X.level != null))) { forget(X.q.id); return false; }   // nothing written, nothing marked
+  if (!X.text.trim() && !(X.paper ? X.used >= 45 || X.state === 'mark' : X.state === 'mark' && (X.ticks.some(Boolean) || X.level != null))) { forget(X.q.id); return false; }   // nothing written, nothing marked
   const {q, text, used, limit, up, over, state, ticks, level, lmark, ai, paper, read, part} = X;
   saveD({...drafts(), [q.id]:{topic:q.topic, text, used, limit, up, over, state, ticks, level, lmark, ai, paper, read, part, at:Date.now(), open, from:X.from}}); kept = Date.now(); return true;
 }
@@ -67,7 +67,9 @@ export const questionHead = (n, m) => `<div class="qhead"><b class="qn">${n}</b>
 /* Geography's resources are like a page of the exam's booklet: most lines start with a heading ("Water: rivers fed by glaciers…") */
 const resource = q => q.k === 'ge' ? q.d.split('\n').map(t => `<p>${lines(t, 'ge').replace(/^(<span[^>]*>)?([A-Z][\w ]{0,30}:)(?= )/, '$1<b>$2</b>')}</p>`).join('') : lines(q.d, q.k);
 export const questionBody = q => (q.d ? `<div class="qdata">${resource(q)}</div>` : '') + `<p class="qtext">${lines(q.q, q.k)}</p>`;
-export const answerLines = (id, m) => `<label class="sr" for="${id}">Your answer</label><textarea id="${id}" class="lines" rows="${Math.min(24, Math.max(6, m * 2 + 2))}" placeholder="Write your answer here"></textarea>`;
+const hint = q => q.k === 'ma' ? 'Show your working: most of the marks are for method.' : !q.lv ? 'Use the key terms, and make a separate point for each mark.'
+  : `It’s marked by level, so link your points together instead of listing them${q.k === 'ge' && q.m > 8 ? ', and finish with a clear judgement' : ''}.`;
+export const answerLines = (id, q) => `<label class="sr" for="${id}">Your answer</label><textarea id="${id}" class="lines" rows="${Math.min(24, Math.max(6, q.m * 2 + 2))}" placeholder="${hint(q)}"></textarea>`;
 /* the writing sits on the ruled lines, and the page grows with it (it never shrinks as you type: that makes a phone jump) */
 export function ruled(ta) { const sit = () => ta.style.setProperty('--b', baselineIn(ta).toFixed(1) + 'px'); sit(); document.fonts?.ready.then(sit); grow(ta); }
 export function grow(ta) { const h = ta.scrollHeight; if (h > ta.offsetHeight) ta.style.height = h + 'px'; }
@@ -80,7 +82,7 @@ export const setPaper = (k, on) => { S.prefs.paper = {...S.prefs.paper, [k]:!!on
 export const paperSeg = k => `<div class="seg" role="group" aria-label="Where you’ll answer">${[[1, 'On paper'], ['', 'Type it']].map(([v, l]) => `<button type="button" data-pap="${v}" aria-pressed="${onPaper(k) === !!v}">${l}</button>`).join('')}</div>`;
 const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 1-4.6L16.1 4.3a1.8 1.8 0 0 1 2.6 0l1 1a1.8 1.8 0 0 1 0 2.6L8.6 19z"/><path d="m14 6.4 3.6 3.6"/></svg>';
 /* where the answer goes, and the way to change your mind part way through */
-export const answerArea = (id, q, paper) => paper ? `<div class="onpaper">${PEN}<p><b>Write your answer on paper</b><span>${q.k === 'ma' || q.k === 'ph' ? 'Show every step. ' : ''}The question and the clock stay here.</span></p></div>` : symbols(q.k) + answerLines(id, q.m);
+export const answerArea = (id, q, paper) => paper ? `<div class="onpaper">${PEN}<p><b>Write your answer on paper</b><span>${hint(q)}</span></p></div>` : symbols(q.k) + answerLines(id, q);
 export const swapLink = paper => `<button type="button" class="lk" data-swap>${paper ? 'Type it instead' : 'Do it on paper instead'}</button>`;
 let lit = null, want = false;
 async function light() {
@@ -161,15 +163,20 @@ export function sheetChange(o, t, p, draw) {
   document.querySelector(`input[name="${p}lv"][value="${t.value}"]`)?.focus({preventScroll:true}); return true;
 }
 
-/* from: the tab to go back to ('subjects' goes back to the question's topic). on: straight back into an answer you'd started */
+/* The first time, a page says how it works and asks how you like to do them. After that you go straight in, and the timer
+   and paper can be changed from there. from: the tab to go back to ('subjects' goes back to the question's topic).
+   on: true goes back into an answer you'd started. 'go' starts one you've tried before; without it (it was tapped in a list)
+   you see how you did last time first */
+const firstTime = () => !S.exq.length && !Object.keys(drafts()).length;
+function begin() { X.state = 'write'; X.paper = onPaper(X.q.k); X.limit = timeFor([X.q], mode()); X.used = 0; render(); toTop(); sfx('start'); if (X.paper) { const n = $('xBox').querySelector('.qn'); n.tabIndex = -1; n.focus({preventScroll:true}); } }
 export async function openQuestion(qid, from, on) {
   const topic = topicOf(qid), r = topic && topicRef(topic); if (!r) return;
   await loadBank(r.k);
   const q = findQuestion(qid); if (!q) { if (bankLost(r.k)) notice(LOST); return; }
   const back = from || X?.from || 'subjects';
   if (X) { keepAnswer(); dropPhotos(X.pics); }
-  stop(); X = {q, state:'intro', text:'', from:back};
-  go('exam'); if (on && started(qid)) carryOn(); else render();
+  stop(); X = {q, state:'intro', text:'', from:back, first:firstTime()};
+  go('exam'); if (started(qid)) { if (on === true) carryOn(); else render(); } else if (X.first || on !== 'go' && attemptsOf(qid).length) render(); else begin();
 }
 /* an answer you've already marked, beside its mark scheme. list: attempts to go through one after another (a mini mock's) */
 export async function openAnswer(id, from, list = []) {
@@ -189,12 +196,10 @@ function carryOn() {
 }
 const place = () => { const list = questionsFor(X.q.topic), i = list.findIndex(x => x.id === X.q.id); return {n:i + 1, of:list.length, next:list[i + 1] || null}; };
 
-const hint = q => q.k === 'ma' ? 'Show your working: most of the marks are for method.' : !q.lv ? 'Use the key terms, and make a separate point for each mark.'
-  : `It’s marked by level, so link your points together instead of listing them${q.k === 'ge' && q.m > 8 ? ', and finish with a clear judgement' : ''}.`;
 function render() {
   const q = X.q, {n, of, next} = place(), box = $('xBox');
   box.style.setProperty('--c', `var(--${q.k})`);
-  const chip = `<p class="xchip"><span class="sw"></span><span>${esc(SUBJ[q.k].name)} · ${esc(placeOf(q))}\u00a0· question ${n} of ${of}${q.src ? '\u00a0· ' + esc(q.src) : ''}</span>${X.state === 'write' ? formulaeLink(q.topic) : ''}</p>`;
+  const chip = `<p class="xchip"><span class="sw"></span><span><span class="wd">${esc(SUBJ[q.k].name)} · </span>${esc(placeOf(q))}\u00a0· <span class="wd">question </span>${n} of ${of}${q.src ? '\u00a0· ' + esc(q.src) : ''}</span>${X.state === 'write' ? formulaeLink(q.topic) : ''}</p>`;
   const qhead = questionHead(n, q.m), qbody = questionBody(q);
   awake(X.state === 'write' && X.paper);
 
@@ -207,13 +212,13 @@ function render() {
     </article>`;
     $('xOn').focus({preventScroll:true});
   } else if (X.state === 'intro') {
-    const t = timeFor([q], mode()), was = attemptsOf(q.id).reduce((a, b) => !a || b.at > a.at ? b : a, null);
+    const t = timeFor([q], mode()), first = X.first, was = attemptsOf(q.id).reduce((a, b) => !a || b.at > a.at ? b : a, null);
     box.innerHTML = `${chip}<article class="paper xintro">
       <h2>${plural(q.m, 'mark')}, ${t ? dur(t) : 'no time limit'}</h2>
-      <p>${t ? 'That’s about the pace of the real papers. The question appears and the clock starts when you press Start. Then you mark your answer against the mark scheme.' : 'No clock this time. The question appears when you press Start. Take as long as you need, then mark your answer against the mark scheme.'}</p>
+      ${first ? `<p>${t ? 'That’s about the pace of the real papers. The question appears and the clock starts when you press Start. Then you mark your answer against the mark scheme.' : 'No clock this time. The question appears when you press Start. Take as long as you need, then mark your answer against the mark scheme.'}</p>` : ''}
       ${was ? `<p class="xwas">You got <b>${was.s} out of ${was.m}</b> ${ago(was.d)}. <button type="button" class="lk" data-look="${esc(was.id)}">See your answer</button></p>` : ''}
       <div class="xset">${timerSeg()}${paperSeg(q.k)}</div>
-      <ul class="xtips"><li>${hint(q)}</li>${onPaper(q.k) ? '<li class="ai-img-only">Take a photo of it afterwards and Claude can mark it.</li>' : ''}</ul>
+      ${first ? `<ul class="xtips"><li>These stay as you leave them. You can change them during a question too.</li>${onPaper(q.k) ? '<li class="ai-img-only">Take a photo of it afterwards and Claude can mark it.</li>' : ''}</ul>` : ''}
       <div class="row"><button type="button" class="big-btn" id="xStart">Start</button><button type="button" class="ghost" id="xBack">${backLabel()}</button></div>
     </article>`;
     $('xStart').focus({preventScroll:true});
@@ -222,7 +227,7 @@ function render() {
       <article class="paper">${qhead}${qbody}
         <div id="xPens"></div>
         ${answerArea('xIn', q, X.paper)}
-        <div class="row xfoot"><button type="button" id="xDone">Finish and mark</button><button type="button" class="ghost" id="xQuit">Leave</button>${X.paper ? '' : '<span class="note kbd">Ctrl + Enter also finishes.</span>'}${swapLink(X.paper)}</div>
+        <div class="row xfoot"><button type="button" id="xDone">Finish and mark</button><button type="button" class="ghost" id="xQuit">Leave</button>${X.paper ? '' : '<span class="note kbd">Ctrl + Enter also finishes.</span>'}${swapLink(X.paper)}${X.tm ? timerSeg() : '<button type="button" class="lk" id="xTm">Change the timer</button>'}</div>
       </article><p class="sr" aria-live="polite" id="xLive"></p>`;
     const ta = $('xIn'); if (ta) { ta.value = X.text; ruled(ta); } if (X.up) pens(); if (ta && (!X.up || X.over)) ta.focus({preventScroll:true});
     stop(); last = Date.now(); tick(); ticker = setInterval(tick, 250);
@@ -358,24 +363,28 @@ export function initExam() {
     /* these redraw the card: keep keyboard focus on the button just used */
     const keep = ['tm', 'pap', 'lm', 'xcf'].find(k => b.dataset[k] != null);
     if (keep) queueMicrotask(() => box.querySelector(`[data-${keep}="${b.dataset[keep]}"]`)?.focus({preventScroll:true}));
-    if (b.dataset.tm) { S.prefs.timer = b.dataset.tm; putPrefs(); render(); }
+    if (b.dataset.tm) {
+      S.prefs.timer = b.dataset.tm; putPrefs();
+      if (X.state === 'write') { count(); if ($('xIn')) X.text = $('xIn').value; X.limit = timeFor([X.q], mode()); X.up = X.over = X.warned = X.tm = false; render(); $('xTm').focus({preventScroll:true}); } else render();
+    }
+    else if (b.id === 'xTm') { X.tm = true; if ($('xIn')) X.text = $('xIn').value; render(); box.querySelector('[data-tm][aria-pressed=true]').focus({preventScroll:true}); }
     else if (b.dataset.pap != null) { setPaper(X.q.k, b.dataset.pap); render(); }
     else if (b.dataset.sym) symbolKey(b.dataset.sym, $('xIn'));
     else if (b.dataset.swap != null) { count(); if ($('xIn')) X.text = $('xIn').value; X.paper = !X.paper; render(); }
-    else if (b.dataset.xq) openQuestion(b.dataset.xq, X.from);
+    else if (b.dataset.xq) openQuestion(b.dataset.xq, X.from, 'go');
     else if (b.dataset.look) { X.look = S.exq.find(a => a.id === b.dataset.look) || X.look; X.state = 'look'; render(); toTop(); }
     else if (b.dataset.next) openAnswer(b.dataset.next, X.from, X.list);
     else if (b.dataset.mkcard != null) makeCard(X.q, X.look && X.state === 'look' ? X.look : X.saved, () => { if (X?.state === 'done' || X?.state === 'look') { const y = scrollY; render(); window.scrollTo(0, y); } });
     else if (b.id === 'xMarkB') { X.state = 'done'; render(); toTop(); }
     else if (X.state === 'mark' && sheetClick(X, b, 'x', redraw, stillOn(X))) return;
     else if (b.dataset.xcf) { const id = X.q.topic, v = +b.dataset.xcf, was = S.conf[id]; rate({[id]:v}); refresh(); render(); if (v === 3 && was !== 3) greened(id, box.querySelector('[data-xcf="3"]')); else sfx('tap'); }
-    else if (b.id === 'xStart') { X.state = 'write'; X.paper = onPaper(X.q.k); X.limit = timeFor([X.q], mode()); X.used = 0; render(); toTop(); sfx('start'); }
+    else if (b.id === 'xStart') begin();
     else if (b.id === 'xOn') carryOn();
     else if (b.id === 'xBack' || b.id === 'xQuit' || b.id === 'xExit') leave();
     else if (b.id === 'xDone' || b.id === 'xMark') finish();
     else if (b.id === 'xMore') { X.over = true; pens(); $('xIn')?.focus(); tick(); }
     else if (b.id === 'xSave') save();
-    else if (b.id === 'xRedo') { forget(X.q.id); dropPhotos(X.pics); X = {q:X.q, state:'intro', text:'', from:X.from}; render(); }
+    else if (b.id === 'xRedo') { forget(X.q.id); dropPhotos(X.pics); X = {q:X.q, text:'', from:X.from}; begin(); }
   });
   holdFocus(box);
   box.addEventListener('change', e => {

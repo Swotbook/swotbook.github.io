@@ -28,7 +28,7 @@ const P0 = {wk:60, we:120, wkAt:'17:00', weAt:'10:00', len:45, off:[], wks:1};
 const P = () => ({...P0, ...(S.prefs.plan || {})});
 const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const WK = [1, 2, 3, 4, 5, 6, 0];   // Monday first
-const LENS = [25, 45, 60], WKS = [1, 2, 4], BREAK = 10;
+const LENS = [25, 45, 60], WKS = [1, 2, 4], BREAK = 10, LATE = 1350;   // nothing new tonight that would go on past 22:30
 const SCHOOL = [0, 30, 45, 60, 90, 120, 150, 180], WEEKEND = [0, 60, 90, 120, 180, 240, 300, 360];
 const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
 const hhmm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
@@ -60,10 +60,11 @@ export function makePlan(keep) {
     let mins = kind === 'busy' || p.off.includes(dow) ? 0 : we ? p.we : p.wk;
     if (sits.length) mins = Math.floor(mins / 2);
     const n = Math.min(8, Math.floor(mins / p.len)), b = [], sug = n ? suggestions(i).filter(s => !later[s.id]) : [];
-    let at = toMin(we ? p.weAt : p.wkAt);
+    let at = toMin(we ? p.weAt : p.wkAt); const late = i ? Infinity : Math.max(LATE, at + n * (p.len + BREAK)), t = new Date();
     if (!i) for (const x of now) if (topicRef(x.t) && (done(ds, x) || keep && kind !== 'busy')) { b.push(x); last[x.t] = 0; uses[x.t] = 1; subj[x.k] = (subj[x.k] || 0) + 1; at = Math.max(at, toMin(x.at) + x.m + BREAK); }
     if (!i && keep && had && (had.o !== 'busy' || kind === 'busy')) sug.length = 0;
-    for (let j = b.length; j < n; j++) {
+    if (!i) at = Math.max(at, Math.ceil((t.getHours() * 60 + t.getMinutes() + 5) / 15) * 15);   // made this evening: from now on, not from 5pm
+    for (let j = b.length; j < n && at + p.len <= late; j++) {
       let best = null, top = -Infinity;
       for (const s of sug) {
         if (b.some(x => x.t === s.id)) continue;                          // once a day per topic
@@ -160,6 +161,7 @@ function removeBlock(d, j) {
 
 let wkOff = 0, setOpen = null;   // the week the Week view shows; the times panel (null: open until there's a plan)
 const evLine = v => `<p class="tt-ev ${esc(v.t)}"${SUBJ[v.k] ? ` style="--c:var(--${esc(v.k)})"` : ''}>${esc(evFull(v))}${v.at || v.s ? ' · ' + esc(v.at || v.s) : ''}</p>`;
+const hwLine = h => `<p class="tt-ev hw"${SUBJ[h.subj] ? ` style="--c:var(--${esc(h.subj)})"><span class="sw"></span>` : '>'}Due: ${esc(h.title)}</p>`;
 const offs = p => WK.filter(d => p.off.includes(d)).map(d => DAY[d]);
 const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a.at(-1) : a.join('');
 
@@ -183,7 +185,7 @@ export function renderPlan() {
   const open = setOpen ?? false;
   $('ttSet').hidden = !open; $('ttEdit').hidden = false; $('ttLine').hidden = !!days.length && !open;
   $('ttEdit').setAttribute('aria-expanded', open); $('ttEdit').textContent = open ? 'Hide times' : 'Change times';
-  $('ttMake').textContent = days.length ? 'Make a new plan' : 'Make my plan';
+  $('ttMake').textContent = days.length ? 'Make a new plan' : 'Make my plan'; $('ttMake').classList.toggle('ghost', !!days.length);
   $('ttIcs').hidden = !!window.claude || !(all.length || S.ev.length || examList().some(e => e.d && dayDiff(e.d) >= 0) || S.hw.some(h => !h.done));
   if ($('calWeek').hidden) return;
   const pages = Math.max(1, Math.ceil(days.length / 7)); wkOff = Math.min(Math.max(0, wkOff), pages - 1);
@@ -193,8 +195,8 @@ export function renderPlan() {
   $('ttWeek').innerHTML = !days.length ? `<div class="panel tt-empty"><h3>Your revision, planned for you</h3><p>Swotbook fills your free time with the topics you most need: the ones you rated red, the ones for your nearest exam or mock, and the ones you haven’t touched for a while. Set how much time you have, then press Make my plan.</p></div>`
     : wk.map(x => { const dd = parseISO(x.d), dow = dd.getDay();
       return `<div class="tt-day${x.d === T0() ? ' now' : ''}"><h3>${x.d === T0() ? 'Today' : dayDiff(x.d) === 1 ? 'Tomorrow' : DAY[dow]}<small>${dm(x.d)}</small></h3>
-        ${(x.ex || []).map(e => `<p class="tt-exam">Exam: ${esc(e)}</p>`).join('')}${evOn(x.d).map(evLine).join('')}
-        ${x.b.length ? `<ol class="tt-blocks">${x.b.map((b, j) => block(x.d, b, j)).join('')}</ol>` : `<p class="empty">${x.o === 'busy' ? 'Busy: nothing planned' : P().off.includes(dow) ? 'Day off' : 'Nothing planned'}</p>`}</div>`; }).join('');
+        <div class="tt-dd">${(x.ex || []).map(e => `<p class="tt-exam">Exam: ${esc(e)}</p>`).join('')}${evOn(x.d).map(evLine).join('')}${S.hw.filter(h => !h.done && h.due === x.d).map(hwLine).join('')}
+        ${x.b.length ? `<ol class="tt-blocks">${x.b.map((b, j) => block(x.d, b, j)).join('')}</ol>` : `<p class="empty">${x.o === 'busy' ? 'Busy: nothing planned' : P().off.includes(dow) ? 'Day off' : 'Nothing planned'}</p>`}</div></div>`; }).join('');
 }
 
 /* this week, Monday to Sunday: planned sessions done, and time revised against your target */

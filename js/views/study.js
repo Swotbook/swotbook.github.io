@@ -2,7 +2,7 @@
    A card you've never met isn't sprung on you. It's shown with its answer first ('see') and asked a few cards later.
    Learn takes a handful of new cards through three steps: read it, choose its answer out of four ('pick'), recall it.
    Reading and choosing don't count as reviews and earn no XP: only recalling does. */
-import { $, esc, T0, emit } from '../util.js';
+import { $, esc, nb, T0, emit } from '../util.js';
 import { SUBJ } from '../course.js';
 import { S, putSrs, putStats, refresh, topicLabel } from '../store.js';
 import { buildQueue, recap, queueSize, schedule, isNew, dayStat, ivl, short, brief, deck, newCards, learnNext, batch } from '../srs.js';
@@ -95,19 +95,29 @@ function speak(text, b) {
 
 /* turns the card to its front or back without the turning animation, so an answer never flashes past */
 function turn(back) { const f = $('sFlip'); f.classList.add('snap'); f.classList.toggle('flipped', back); void f.offsetWidth; f.classList.remove('snap'); }
-const slide = el => { if (!reduced()) el.animate([{opacity:0, transform:'translateX(28px)'}, {opacity:1, transform:'none'}], {duration:280, easing:'cubic-bezier(.2,.7,.3,1)'}); };
+/* the next card comes up from the pile, as the one you've rated leaves it the way a swipe would: right if you knew it, left if you forgot */
+let under = false;   // it's already there, with the last card on top of it
+const rise = el => { const o = under ? 1 : 0; under = false; if (!reduced()) el.animate([{opacity:o, transform:'translateY(6px) scale(.975)'}, {opacity:1, transform:'none'}], {duration:240, easing:'cubic-bezier(.2,.7,.3,1)'}); };
+function leave(way) {
+  const el = $('sAns'); if (reduced() || !el.offsetHeight || ss.q.length < 2) return;
+  const gone = el.cloneNode(true); gone.removeAttribute('id'); gone.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+  gone.classList.add('gone'); gone.classList.toggle('see', $('sFlip').classList.contains('see')); gone.inert = true; gone.setAttribute('aria-hidden', true); gone.style.setProperty('--c', $('sFlip').style.getPropertyValue('--c'));
+  $('sPile').append(gone); under = true;
+  gone.animate([{transform:'none', opacity:1}, {opacity:1, offset:.8}, {transform:`translateX(${way * 108}%) rotate(${way * 6}deg)`, opacity:0}], {duration:260, easing:'cubic-bezier(.45,.05,.85,.6)', fill:'forwards'});
+  setTimeout(() => gone.remove(), 270);
+}
 /* fresh: this is the next card, not the same one drawn again */
 function renderCard(fresh) {
   const c = ss.q[0], st = stepOf(c), see = st === 'see', back = ss.rev || see, flip = $('sFlip');
   hush();
   exCtl?.abort(); exCtl = null; $('sExplain').textContent = 'Explain this'; $('sExp').hidden = true; $('sExp').textContent = '';
   $('sProg').style.setProperty('--k', 1 - left() / ss.work);
-  $('sLeft').textContent = ss.q.length + ' left';
+  $('sLeft').textContent = ss.q.length + ' left'; $('sPile').dataset.n = Math.min(2, ss.q.length - 1);
   const chip = `<span class="sw" style="--c:var(--${c.k})"></span><span>${esc(SUBJ[c.k].name)} · ${esc(topicLabel(c.topic))}${isNew(c) ? ' · <b>new</b>' : ''}</span>`;
   const pk = st === 'pick'; flip.hidden = pk; $('sPick').hidden = !pk; $('sHint').hidden = st !== 'ask'; $('sUndo').hidden = !ss.undo;
   $('sBad').innerHTML = pk ? ss.pick?.got != null ? reportButton(c.id, cardWords(c, ss.pick.opts)) : '' : back ? reportButton(c.id, cardWords(c)) : '';
   if (pk) { $('sSwipe').hidden = true; return renderPick(c, chip, fresh); }
-  $('sPick').innerHTML = '';
+  $('sPick').innerHTML = ''; flip.style.setProperty('--c', `var(--${c.k})`);
   $('sChip').innerHTML = $('sChip2').innerHTML = chip;
   $('sQ').innerHTML = $('sQ2').innerHTML = hung(c.q, c.k); $('sQ').classList.toggle('long', c.q.length > 130);
   $('sFront').inert = back; $('sAns').inert = !back;
@@ -123,7 +133,7 @@ function renderCard(fresh) {
   }
   /* a new card shows its answer straight away, with Next where the ratings go */
   flip.classList.toggle('see', see); $('sMet').hidden = !see; $('sHow').hidden = $('sRate').hidden = see; $('sMetTip').hidden = !see || (how.met || 0) >= 3;
-  if (see || !ss.rev) { turn(see); if (fresh) slide(flip); } else { flip.classList.add('flipped'); sfx('flip'); }
+  if (see || !ss.rev) { turn(see); if (fresh) rise(flip); } else { flip.classList.add('flipped'); sfx('flip'); }
   if (see) $('sNext').focus({preventScroll:true});
   else if (ss.rev) $('r3').focus({preventScroll:true});
   else { $('sIn').value = ss.typed; setTimeout(() => $(ty ? 'sIn' : 'sReveal').focus({preventScroll:true}), 0); }
@@ -148,7 +158,7 @@ function renderPick(c, chip, fresh) {
   box.innerHTML = `<div class="chip">${chip}</div><p class="q" id="spQ">${show(c.q, c.k)}</p><div class="qzopts" role="group" aria-labelledby="spQ">${choices(p, p.got, c.k)}</div>
     ${done && c.s ? `<div class="qzwork"><b>Working</b><p>${show(c.a, c.k)}</p></div>` : ''}
     <div class="qzfoot"><p class="qzfb" role="status">${!done ? '' : p.got === p.right ? '<b>Right.</b> Next time, from memory.' : '<b>Not this one.</b> The right answer is ticked. You’ll get another go.'}</p>${done ? '<button type="button" id="spNext">Next</button>' : '<span class="note keys">Keys 1 to 4 also answer.</span>'}</div>`;
-  if (fresh) slide(box);
+  if (fresh) rise(box);
   (done ? $('spNext') : box.querySelector('[data-o]')).focus({preventScroll:true});
 }
 function choose(o) { const p = ss?.pick; if (!p || p.got != null || !p.opts[o]) return; p.got = o; emit('learn-pick', {right:o === p.right}); renderCard(); }
@@ -161,10 +171,11 @@ export function recordReview(c, g, at) {
   S.stats = {days:{...S.stats.days, [d]:st}}; putSrs(); putStats(); gain(b, at);
 }
 /* on a new card, “I know this one” rates it Easy without asking (it still comes back in a few days to check) */
-function rate(g) {
+function rate(g, swiped) {
   const see = seeing(); if (!ss || !(ss.rev || see)) return;
   const d = T0(), c = ss.q[0], b = $(see ? 'sKnow' : 'r' + g);
   ss.undo = {c, q:[...ss.q], step:{...ss.step}, rev:!see, srs:S.srs[c.id], d, day:S.stats.days[d], seen:new Set(ss.seen), n:ss.n, ok:ss.ok, miss:[...ss.miss]};
+  if (!swiped) leave(g === 1 ? -1 : 1);
   ss.q.shift(); delete ss.step[c.id];
   if (g >= 3) confetti(b, g === 4 ? 18 : 12);
   recordReview(c, g, b);
@@ -204,7 +215,7 @@ function initSwipe() {
     const go = e.type === 'pointerup' && (Math.abs(dx) > 90 || (Math.abs(dx) > 30 && Math.abs(s.v) > .5 && s.v * dx > 0));
     if (!go) return set(0, 260);
     keepHow({swiped:1});
-    const card = ss.q[0], done = () => { set(0, 0); if (ss?.rev && ss.q[0] === card) rate(dx > 0 ? 3 : 1); };
+    const card = ss.q[0], done = () => { set(0, 0); if (ss?.rev && ss.q[0] === card) rate(dx > 0 ? 3 : 1, true); };
     if (reduced()) return done();
     set(Math.sign(dx) * innerWidth * 1.1, 200); setTimeout(done, 190);
   };
@@ -224,7 +235,7 @@ function endSession() {
   spend(); ss = null; view('done'); refresh();
   $('dRing').innerHTML = ring(pct, pct >= 80 ? 'met' : '') + `<b>${pct}%</b>`;
   $('dTitle').textContent = `${n} ${learn ? 'new ' : ''}card${n === 1 ? '' : 's'} done`;
-  $('dSub').textContent = `${ok === n ? n > 1 ? 'You knew every one' : 'You knew it' : `You knew ${ok} of them first time`}${mins ? ` · ${mins} min` : ''} · +${xp} XP`;
+  $('dSub').textContent = `${ok === n ? n > 1 ? 'You knew every one' : 'You knew it' : `You knew ${ok} of them first time`}${mins ? ` ${nb(`· ${mins} min`)}` : ''} ${nb(`· +${xp} XP`)}`;
   const next = from === 'today' ? nextButton() : ''; $('dNext').innerHTML = next;
   const one = /^\w:([^,]+)$/.exec(sc)?.[1], k1 = one && known([one]);
   $('dWeak').innerHTML = greenAsk(one, k1?.n > 0 && k1.l / k1.n >= .8 && pct >= 80) + (miss.length ? `<h4>The ${miss.length === 1 ? 'one' : miss.length} you forgot</h4><ul class="clist">${miss.slice(0, 8).map(c => `<li><b>${show(c.q, c.k)}</b><br><span>${lines(short(c), c.k)}</span></li>`).join('')}</ul>${miss.length > 8 ? `<p class="note">And ${miss.length - 8} more. They’ll all come back soon.</p>` : ''}` : '');

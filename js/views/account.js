@@ -5,6 +5,7 @@
    - Any [data-acc] button opens it: data-acc="signin", "signup" or "magic" ("account" when signed in).
    - When an account that already has subjects signs in on the intro page, those subjects load and Today opens.
    - Signing out can also clear this device, for a computer other people use.
+   - Changing your password asks for the one you have now, unless you came in with a link from an email because you've forgotten it.
    - Deleting your account is at the bottom of the sheet, and asks for your password. */
 import { $, esc, T0, dayDiff } from '../util.js';
 import { S, replaceS, saveLocal, reloaded } from '../store.js';
@@ -16,35 +17,36 @@ import { notice } from '../xp.js';
 import { bar, unbar } from '../bar.js';
 import { inside, usual } from '../inside.js';
 import { other, dropOther, unclaimed } from '../sync/items.js';
-import { cloud, onCloud, configured, signIn, signInPassword, signUp, setPassword, signOut, deleteAccount, syncNow, flush, pendingCount } from '../sync/cloud.js';
+import { cloud, onCloud, configured, signIn, signInPassword, signUp, byLink, setPassword, signOut, deleteAccount, syncNow, flush, pendingCount } from '../sync/cloud.js';
 import { sfx } from '../sound.js';
 import { saveFile } from '../backup.js';
 
 let dlg = null, mode = 'signin', email = '', msg = '', bad = false, sentTo = '', busy = false;
+let stuck = false;   // you don't know your password, and the site can't send you an email about it
+const needsOld = () => !byLink() && !stuck;
 let had = 'null', wiping = false;   // wiping: clear this device too, when deleting your account
 const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const USER = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
 const MIN = 8, NEW = `At least ${MIN} characters. Three random words are easy to remember and hard to guess.`;
 const things = n => `${n} change${n === 1 ? '' : 's'}`;
 
-/* A password someone could guess in a few tries: a common word with a number on the end, a run along the keyboard, the same
-   thing over and over, or your email address */
-const WORDS = 'password passwords passw qwerty qwertyuiop asdfgh asdfghjkl zxcvbnm iloveyou football rugby cricket netball liverpool arsenal chelsea tottenham everton manchester manchesterunited mancity princess sunshine superman batman pokemon minecraft fortnite roblox welcome letmein monkey dragon charlie jessica ashley michael jordan daniel shadow master baseball chocolate cheese butterfly rainbow unicorn summer winter spring autumn revision revise alevel alevels exam exams student school sixthform college teacher maths physics swotbook london england google computer internet whatever nothing secret changeme admin'.split(' ');
-const RUNS = '01234567890 09876543210 qwertyuiopasdfghjklzxcvbnm abcdefghijklmnopqrstuvwxyz zyxwvutsrqponmlkjihgfedcba'.split(' ');
-export function guessable(pw, mail = '') {
-  const p = pw.toLowerCase(), letters = p.replace(/[^a-z]/g, ''), bare = p.replace(/^[^a-z]+|[^a-z]+$/g, ''), me = mail.toLowerCase().split('@')[0].replace(/[^a-z]/g, '');
-  const plain = bare.replace(/[013457@$!]/g, c => ({0:'o', 1:'i', 3:'e', 4:'a', 5:'s', 7:'t', '@':'a', $:'s', '!':'i'})[c]), word = x => WORDS.includes(x);   // p@55word
-  return new Set(p).size < 5 || /^(.{1,12})\1+$/.test(p) || RUNS.some(r => r.includes(p)) || (p.length < 14 && (word(letters) || word(plain))) || (me.length > 3 && letters.includes(me) && p.length < me.length + 7);
+/* a new password has to be long enough, and not one that's easy to guess (js/weak.js, which is only loaded for this) */
+const weak = () => import('../weak.js');
+async function check(pw, mail) {
+  if (pw.length < MIN) throw new Error('password too short');
+  if (await weak().then(w => w.guessable(pw, mail)).catch(() => { throw new Error('network'); })) throw new Error('password easy');
 }
-function check(pw, mail) { if (pw.length < MIN) throw new Error('password too short'); if (guessable(pw, mail)) throw new Error('password easy'); }
 
+/* Supabase's own email service only writes to the site owner's address, until the site has its own (supabase/SETUP.md) */
+const NOMAIL = /not authori[sz]ed|error sending|unable to send/i;
 /* what Supabase says, in plain words */
 function why(e, f) {
   const m = e?.message || String(e);
-  /* Supabase's own email service only writes to the site owner's address, until the site has its own (supabase/SETUP.md) */
-  if (/not authori[sz]ed|error sending|unable to send/i.test(m)) return f === 'signup'
+  if (NOMAIL.test(m)) return f === 'signup'
     ? 'This site can’t send the email that confirms a new account to that address yet. (If you run this site: turn off Confirm email in Supabase, as supabase/SETUP.md explains.)'
     : 'This site can’t send emails to that address yet. If you’re still signed in on another phone or computer, open Account there and set a new password.';
+  if (f === 'pass' && e?.code === 'current_password_required') { stuck = false; return 'It needs your current password as well.'; }
+  if (f === 'pass' && (/invalid login credentials/i.test(m) || /^current_password/.test(e?.code))) return 'That isn’t the password you have now. Check it, then try again.';
   if (f === 'delete') {
     if (/invalid login credentials/i.test(m)) return 'That isn’t your password. Check it, then try again.';
     if (e?.status === 404 || e?.code === 'PGRST202') return 'Deleting accounts isn’t switched on yet. Please try again in a few days.';
@@ -96,9 +98,11 @@ function body() {
   if (mode === 'account') return `${head('Your account')}
     <div class="acct-who"><span class="acct-av">${USER}</span><div><b>${esc(cloud.email || '…')}</b><span class="acct-status" role="status">${syncStatus()}</span></div></div>${note()}
     <div class="row acct-row"><button type="button" class="ghost" data-do="sync">Sync now</button><button type="button" class="ghost" data-m="out">Sign out</button></div>
-    <h3>Change password</h3>
-    <form class="acct-form" data-f="pass"><input type="text" class="sr" autocomplete="username" tabindex="-1" aria-hidden="true" readonly value="${esc(cloud.email)}">${pass('aNew', 'New password', 'new-password')}<p class="acct-hint">${NEW}</p><button type="submit" class="ghost">Save password</button></form>
-    <p class="acct-alt acct-del">${link('delete', 'Delete your account')}</p>`;
+    <p class="acct-alt acct-more">${link('pass', 'Change password')}${link('delete', 'Delete your account')}</p>`;
+  if (mode === 'pass') return `${head(needsOld() ? 'Change password' : 'Set a new password')}${needsOld() ? '' : note()}
+    <form class="acct-form" data-f="pass"><input type="text" class="sr" autocomplete="username" tabindex="-1" aria-hidden="true" readonly value="${esc(cloud.email)}">${needsOld() ? pass('aNow', 'Current password', 'current-password') : ''}${pass('aNew', 'New password', 'new-password')}<p class="acct-hint">${NEW}</p>
+      <button type="submit" class="acct-go">Save password</button></form>${needsOld() ? note() + '<p class="acct-alt"><button type="button" class="acct-link" data-do="forgot">Don’t know your current password?</button></p>' : ''}
+    <p class="acct-alt">${link('account', needsOld() ? 'Back' : 'Not now')}</p>`;
   if (mode === 'delete') return `${head('Delete your account')}
     <p class="acct-lede">This deletes your account and everything saved in it, straight away. It can’t be undone.</p>
     <form class="acct-form" data-f="delete"><input type="text" class="sr" autocomplete="username" tabindex="-1" aria-hidden="true" readonly value="${esc(cloud.email)}">${pass('aPass', 'Your password', 'current-password')}
@@ -106,7 +110,7 @@ function body() {
       <button type="submit" class="ghost danger">Delete my account</button></form>${note()}
     <p class="acct-fine">Unless you clear it, what’s on this device stays here. It just won’t be backed up any more.</p>
     <p class="acct-alt">Want to keep a copy? <button type="button" class="acct-link" data-do="save">Save it as a file</button></p>
-    <p class="acct-alt">Never had a password? ${link('account', 'Set one first')}</p>
+    <p class="acct-alt">Never had a password? ${link('pass', 'Set one first')}</p>
     <p class="acct-alt">${link('account', 'Back')}</p>`;
   if (mode === 'gone') return `${head('Your account is deleted')}
     <p class="acct-lede">Everything saved in it has gone. What’s on this device is still here, and it’s only here now.</p>
@@ -127,17 +131,17 @@ function body() {
     <p class="acct-alt">${link('magic', 'Forgot your password? Get a sign-in link')}</p>
     <p class="acct-alt">New to Swotbook? ${link('signup', 'Create a free account')}</p>`;
 }
-function render() { if (dlg) dlg.innerHTML = body(); }
+function render() { if (!dlg) return; dlg.innerHTML = body(); if (['signup', 'pass'].includes(mode)) weak().then(w => w.start()).catch(() => {}); }
 /* the first empty box; once signed in (or waiting for an email), the heading, so a phone doesn't open its keyboard on Change password */
 function focusFirst() {
-  if (!['signin', 'signup', 'magic', 'delete'].includes(mode)) return dlg.querySelector('#acctTitle')?.focus({preventScroll:true});
+  if (!['signin', 'signup', 'magic', 'pass', 'delete'].includes(mode)) return dlg.querySelector('#acctTitle')?.focus({preventScroll:true});
   (dlg.querySelector('form input:not([value]), form input[value=""]') || dlg.querySelector('form input') || dlg.querySelector('.acct-go, .acct-row button'))?.focus();
 }
 
 export function openAccount(m = 'signin', say = '', wrong = false) {
   if (!configured || !dlg) return;
-  mode = cloud.email ? 'account' : ['signup', 'magic'].includes(m) ? m : 'signin';
-  msg = say; bad = wrong; render();
+  mode = cloud.email ? (m === 'pass' ? m : 'account') : ['signup', 'magic'].includes(m) ? m : 'signin';
+  msg = say; bad = wrong; stuck = false; render();
   popUp(dlg);
   focusFirst();
 }
@@ -152,28 +156,55 @@ function renderBtn() {
   b.dataset.acc = cloud.email ? 'account' : 'signin';
 }
 
+/* Everyone on a school's wifi looks like one person to Supabase, which only lets one person make, or sign in to, so many accounts in a
+   few minutes. When a whole class starts together, the last ones wait here for a space, rather than being told to come back later */
+let turn = 0, waiting = false; const STOPPED = Symbol();
+async function inLine(go, btn) {
+  const mine = ++turn, end = Date.now() + 10 * 60000;
+  for (;;) {
+    try { return await go(); } catch (e) { if (e?.status !== 429 || e.code === 'over_email_send_rate_limit' || Date.now() > end) throw e; }
+    if (!waiting && mine === turn) {
+      waiting = true; btn.textContent = 'Waiting for a space…'; dlg.querySelector('.acct-msg')?.remove();
+      btn.closest('form').insertAdjacentHTML('afterend', '<p class="acct-msg" role="status">Lots of people on this wifi are doing this at once, so there’s a queue. Keep this open and it’ll go through by itself, usually within a few minutes. <button type="button" class="acct-link" data-do="stop">Stop waiting</button></p>');
+    }
+    await new Promise(ok => setTimeout(ok, 4000 + Math.random() * 5000)); if (mine !== turn) throw STOPPED;
+  }
+}
+function stopWaiting() { turn++; if (waiting) { waiting = busy = false; return true; } }
+
 async function submit(e) {
   e.preventDefault(); if (busy) return;
   const f = e.target.dataset.f, btn = e.target.querySelector('[type=submit]');
   const em = $('aEmail')?.value.trim() || '', pw = $('aPass')?.value || '', more = begun() && unclaimed();
   if (em) email = em;
+  const typed = [...e.target.querySelectorAll('input[type=password], .acct-pw input')].map(i => [i.id, i.value]), was = mode;
   busy = true; btn.disabled = true; btn.textContent = {signin:'Signing in…', signup:'Creating your account…', magic:'Sending…', pass:'Saving…', delete:'Deleting…'}[f];
   msg = ''; bad = false;
   try {
-    if (f === 'signin') { await signInPassword(em, pw); await settle(); mode = 'account'; msg = more ? 'You’re signed in. Your progress on this device is being added to your account.' : 'You’re signed in.'; sfx('goal'); }
+    if (f === 'signin') { await inLine(() => signInPassword(em, pw), btn); await settle(); mode = 'account'; msg = more ? 'You’re signed in. Your progress on this device is being added to your account.' : 'You’re signed in.'; sfx('goal'); }
     else if (f === 'signup') {
-      check(pw, em);
-      const r = await signUp(em, pw);
+      await check(pw, em);
+      const r = await inLine(() => signUp(em, pw), btn);
       if (r.confirm) { sentTo = em; mode = 'sent'; } else { await settle(); mode = 'account'; msg = more ? 'Account created. Your progress is backing up now.' : 'Account created. Your progress backs up as you go.'; sfx('goal'); }
     } else if (f === 'magic') { await signIn(em); sentTo = em; mode = 'sent'; }
-    else if (f === 'pass') { const np = $('aNew').value; check(np, cloud.email); await setPassword(np); msg = 'Password changed. Any other device you’re signed in on will ask you to sign in again.'; }
+    else if (f === 'pass') { const np = $('aNew').value; await check(np, cloud.email); await setPassword(np, $('aNow')?.value); mode = 'account'; msg = 'Password changed. Any other device you’re signed in on will ask you to sign in again.'; }
     else if (f === 'delete') { wiping = $('aWipe').checked; await deleteAccount(pw, wiping); mode = 'gone'; sfx('pause'); }
-  } catch (err) { msg = esc(why(err, f)); bad = true; }
-  busy = false; render(); focusFirst();
+  } catch (err) { if (err === STOPPED) return; msg = esc(why(err, f)); bad = true; }
+  busy = waiting = false; render();
+  if (bad && mode === was) for (const [id, v] of typed) if ($(id)) $(id).value = v;   // so it can be put right, not typed all over again
+  focusFirst(); if (bad) document.activeElement?.select?.();
 }
 /* sign-in is reported a moment later (cloud.js hands it off), so wait for it before drawing the account */
 const settle = () => new Promise(ok => setTimeout(ok, 30));
 
+/* You don't know your password: a link by email lets you set a new one. If the site can't send emails yet, being signed in here is the
+   only way anyone has of getting back in, so it's allowed without */
+async function forgot(btn) {
+  if (busy) return; busy = true; btn.disabled = true; btn.textContent = 'Sending you a link…'; msg = ''; bad = false;
+  try { await signIn(cloud.email); sentTo = cloud.email; mode = 'sent'; }
+  catch (err) { if (NOMAIL.test(err?.message)) { stuck = true; msg = 'You’re signed in on this device, so you can set a new one here.'; } else { msg = esc(why(err)); bad = true; } }
+  busy = false; render(); focusFirst();
+}
 /* the ways to sign out. Clearing this device waits until everything has uploaded, or asks */
 async function leave(how, btn) {
   if (busy) return; busy = true; msg = ''; bad = false;
@@ -182,7 +213,7 @@ async function leave(how, btn) {
     if (how === 'clear' && await flush()) mode = 'lose';
     else {
       await signOut({everywhere:how === 'all', clear:how === 'clear' || how === 'lose'});
-      mode = 'signin'; msg = how === 'all' ? 'Signed out. Your other devices will be signed out within the hour.' : 'Signed out. Your progress is still on this device.'; sfx('pause');
+      mode = 'signin'; msg = how === 'all' ? 'Signed out here, and on your other devices.' : 'Signed out. Your progress is still on this device.'; sfx('pause');
     }
   } catch (err) { msg = esc(why(err)); bad = true; }
   busy = false; render(); focusFirst();
@@ -224,7 +255,7 @@ function messages() {
   safari();
   if (cloud.link && cloud.state !== 'loading') {
     const l = cloud.link; cloud.link = ''; if (l === 'in' && other()) return;
-    if (l === 'in') openAccount('account', 'You’re signed in. If you’ve forgotten your password, set a new one below.');
+    if (l === 'in') openAccount('pass', `You’re signed in as ${esc(cloud.email)}. If you’ve forgotten your password, set a new one here.`);
     else openAccount('signin', l === 'old' ? 'That link has run out, or it’s been used already. Sign in with your password, or get a new link.' : 'That link only works in the browser you asked for it in. Sign in here with your password, or get a new link.', true);
   }
 }
@@ -242,22 +273,25 @@ export function initAccount() {
       return;
     }
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.do === 'stop') { stopWaiting(); msg = ''; return render(); }
     if (b.hasAttribute('data-x')) popDown(dlg);
     else if (b.hasAttribute('data-eye')) {
       const i = b.previousElementSibling, show = i.type === 'password';
       i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', show);
-    } else if (b.dataset.m) { wiping = false; const em = $('aEmail')?.value.trim(); if (em) email = em; mode = b.dataset.m; msg = ''; bad = false; render(); focusFirst(); }
+    } else if (b.dataset.m) { stopWaiting(); wiping = false; const em = $('aEmail')?.value.trim(); if (em) email = em; mode = b.dataset.m; msg = ''; bad = false; render(); focusFirst(); }
     else if (b.dataset.do === 'sync') syncNow();
     else if (b.dataset.do === 'save') saveFile();
+    else if (b.dataset.do === 'forgot') forgot(b);
     else if (b.dataset.out) leave(b.dataset.out, b);
   });
+  dlg.addEventListener('close', () => { stopWaiting(); dlg.querySelectorAll('.acct-pw input').forEach(i => { i.value = ''; }); });
   /* any [data-acc] button on the page opens it */
   document.addEventListener('click', e => { const b = e.target.closest('[data-acc]'); if (b && !dlg.contains(b)) openAccount(b.dataset.acc); });
   onCloud(() => {
     renderBtn(); courseArrived(); messages();
     if (!dlg.open || busy) return;
-    if (cloud.email && !['account', 'sent', 'out', 'lose', 'delete'].includes(mode)) { mode = 'account'; render(); }
-    else if (!cloud.email && ['account', 'out', 'lose', 'delete'].includes(mode)) { mode = 'signin'; render(); }
+    if (cloud.email && !['account', 'pass', 'sent', 'out', 'lose', 'delete'].includes(mode)) { mode = 'account'; render(); }
+    else if (!cloud.email && ['account', 'pass', 'out', 'lose', 'delete'].includes(mode)) { mode = 'signin'; render(); }
     else { const s = dlg.querySelector('.acct-status'); if (s) s.innerHTML = syncStatus(); }
   });
   document.addEventListener('swot', e => { if (/-(done|end|marked)$/.test(e.detail.kind)) safari(); });   // it's at the top of the page you come back to

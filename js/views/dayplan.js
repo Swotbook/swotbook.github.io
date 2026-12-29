@@ -254,7 +254,7 @@ export function items() {
     else if (bx) L.push(bx);
     else if (a) L.push({id:'exam', k:a.k, t:'Exam question', b:topicLabel(a.topic), m:0, done:true, note:`${a.s}/${a.m} marks`});
     else if (xq) L.push({id:'exam', k:xq.k, t:'Exam question', b:`${topicLabel(xq.topic)} · ${nb(plural(xq.m, 'mark'))}`, m:Math.round(timeFor([xq]) / 60) + 1, done:false,
-      s:`${esc(topicLabel(xq.topic))} · ${plural(xq.m, 'mark')}`, go:started(xq.id) ? ['Carry on', () => openQuestion(xq.id, 'today', true)] : ['Try the question', () => openQuestion(xq.id, 'today')], more:[['Another one', swapQuestion], ['Mini mock', () => openMock(xq.k, 'today')]]});
+      s:`${esc(topicLabel(xq.topic))} · ${plural(xq.m, 'mark')}`, go:started(xq.id) ? ['Carry on', () => openQuestion(xq.id, 'today', true)] : ['Try the question', () => openQuestion(xq.id, 'today', 'go')], more:[['Another one', swapQuestion], ['Mini mock', () => openMock(xq.k, 'today')]]});
     else if (waiting) L.push({id:'exam', t:'Exam question', b:'Finding one for you', s:'', m:0, done:false, wait:true, more:[]});
   }
   if (mk) L.push({id:'mock', k:mk.k, t:'Finish your mini mock', b:`${mk.name} · ${mk.text.toLowerCase()}`, s:`${esc(mk.name)} · ${esc(mk.text.toLowerCase())}`, m:mk.m, done:false, go:['Carry on', () => resumeMock('today')], more:[]});
@@ -315,7 +315,7 @@ const mark = x => x.tick && !x.run ? `<label class="dp-c"><input type="checkbox"
 function row(x, open, fresh) {
   const sw = x.k ? '<span class="sw"></span>' : '', st = x.k ? ` style="--c:var(--${x.k})"` : '', due = x.due ? `<b class="${x.late ? 'late' : 'soon'}">${esc(x.due)}</b>` : '';
   if (x.done) return `<li class="dp-i done"${st}>${mark(x)}<p class="dp-t"><b>${esc(x.t)}</b>${x.id === 'exam' || /^(?:mock|pp)-/.test(x.id) || x.prep && !dayDiff(x.prep.d) ? `<span>${sw}${esc(x.b)}</span>` : ''}</p><em>${esc(x.note)}</em></li>`;
-  if (!open) return `<li class="dp-i"${st}>${mark(x)}<button type="button" class="dp-row" data-dpo="${esc(x.id)}" aria-expanded="false"${x.wait ? ' disabled' : ''}><span class="dp-t"><b>${esc(x.t)}</b><span>${sw}${esc(x.b)}</span></span><em>${x.run ? 'Timer running' : due || esc(x.at || '') || (x.m ? long(x.m) : '')}</em>${CHEV}</button></li>`;
+  if (!open) return `<li class="dp-i"${st}>${mark(x)}<button type="button" class="dp-row" data-dpo="${esc(x.id)}" aria-expanded="false"${x.wait ? ' disabled' : ''}><span class="dp-t"><b>${esc(x.t)}</b><span>${sw}${due ? `<span>${esc(x.b).replace(/ homework$/, '<span class="dp-hw">$&</span>')}<span class="dp-due"> · ${due}</span></span>` : esc(x.b)}</span></span><em${due && !x.run ? ' class="wide"' : ''}>${x.run ? 'Timer running' : due || esc(x.at || '') || (x.m ? long(x.m) : '')}</em>${CHEV}</button></li>`;
   return `<li class="dp-i on${fresh ? ' fresh' : ''}"${st}>${mark(x)}<div class="dp-t"><h3>${x.topic ? `<button type="button" class="dp-topic" data-dpl="${esc(x.topic)}">${esc(x.t)}</button>` : esc(x.t)}</h3>
     <p>${sw}${x.s}${due ? ' · ' + due : x.m && !x.topic && !['check', 'opts', 'make'].includes(x.id) ? `\u00a0· about ${long(x.m)}` : ''}</p>${x.body ? x.body() : ''}
     <div class="row">${x.run ? '' : `<button type="button" data-dps="${esc(x.id)}">${esc(x.go[0])}</button>`}${x.more.map(([l], i) => `<button type="button" class="ghost" data-dpm="${esc(x.id)}" data-i="${i}">${esc(l)}</button>`).join('')}</div></div></li>`;

@@ -2,8 +2,8 @@
      node tools/release.mjs 48        for version 48
      node tools/release.mjs --check   only says whether everything is up to date
    It writes sw.js's list of files and their fingerprints (a file that doesn't match its fingerprint is never kept on anyone's device,
-   so if this isn't run, nobody's offline copy updates), the version in js/config.js, two parts of index.html (the list of the code to start downloading straight
-   away, and the intro page's words), and the pages for search engines (tools/pages.mjs). */
+   so if this isn't run, nobody's offline copy updates), the version in js/config.js, three parts of index.html (the version, the list of the
+   code to start downloading straight away, and the intro page's words), and the pages for search engines (tools/pages.mjs). */
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), at = f => path.join(ROOT, f), read = f => fs.readFileSync(at(f), 'utf8');
 const check = process.argv.includes('--check'), version = process.argv.slice(2).find(x => /^\d+$/.test(x));
@@ -11,8 +11,8 @@ if (!check && !version) { console.error('Which version? For example: node tools/
 
 const walk = dir => fs.readdirSync(at(dir), {withFileTypes:true}).flatMap(d => d.isDirectory() ? walk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]).sort();
 /* only kept once it's been used: what one subject needs, the sign-in library, the fonts for other alphabets, the pets' pictures */
-const later = [/^js\/data\/(cards|questions|wrong|practice)-/, /^js\/lib\/supabase\.js$/, /^fonts\/.*latin-ext/, /^fonts\/(space-grotesk|source-serif-4-greek)/, /^img\/pet-/];
-const all = ['index.html', 'manifest.json', 'css/style.css', 'img/logo.png', ...walk('fonts').filter(f => f.endsWith('.woff2')), ...walk('img').filter(f => /\/pet-/.test(f)), ...walk('js').filter(f => f.endsWith('.js') && f !== 'js/page.js' && (!f.startsWith('js/lib/') || f === 'js/lib/supabase.js'))];
+const later = [/^js\/data\/(cards|questions|wrong|practice)-/, /^js\/(data\/)?weak\.js$/, /^js\/lib\//, /^fonts\/.*latin-ext/, /^fonts\/(space-grotesk|source-serif-4-greek)/, /^img\/pet-/];
+const all = ['index.html', 'manifest.json', 'css/style.css', 'img/logo.png', ...walk('fonts').filter(f => f.endsWith('.woff2')), ...walk('img').filter(f => /\/pet-/.test(f)), ...walk('js').filter(f => f.endsWith('.js') && f !== 'js/page.js' && (!f.startsWith('js/lib/') || f === 'js/lib/supabase.js')), ...walk('js/lib').filter(f => /\/(pdf|photo)\//.test(f))];
 const isLater = f => later.some(r => r.test(f));
 
 /* the code the page starts with: main.js and everything it imports, in the order it's needed */
@@ -30,6 +30,7 @@ const between = (text, a, b, put) => { const i = text.indexOf(a), j = text.index
 /* the intro page, ready to read before any code has loaded. Lines are cut at the tags, only to keep the file readable */
 const { intro } = await import('../js/views/intro.js');
 let page = between(read('index.html'), '<!-- code -->\n', '<!-- end of code -->', [...seen].map(f => `<link rel="modulepreload" href="${f}" fetchpriority="low">\n`).join(''));
+page = page.replace(/<html lang="en-GB"[^>]*>/, `<html lang="en-GB" data-v="${V}">`);   // js/same.js
 page = between(page, '<!-- intro -->\n', '<!-- end of intro -->', intro().replace(/^\s+/gm, '').trim() + '\n');
 const print = body => crypto.createHash('sha256').update(body).digest('hex').slice(0, 16);
 const list = fs => '{\n' + fs.map(f => `  '${f}':'${print(f === 'index.html' ? page : fsRead(f))}'`).join(',\n') + '\n}', fsRead = f => fs.readFileSync(at(f));

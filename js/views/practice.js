@@ -299,7 +299,7 @@ export function initPractice() {
     else if (b.id === 'ptShow') over(0, true);
     else if (b.id === 'ptHintB') { A.hint = true; b.hidden = true; $('ptHint').hidden = false; keepIn($('ptHint')); if (!touch.matches) focusBox(A.cur); emit('drill-hint'); }
     else if (b.id === 'ptMore') { newSet(); render(); toTop(); }
-    else if (b.id === 'ptExam') { const id = A.ids[0]; openQuestion(nextIn(id).id, A.from); }
+    else if (b.id === 'ptExam') { const id = A.ids[0]; openQuestion(nextIn(id).id, A.from, 'go'); }
     else if (b.id === 'ptEnd' || b.id === 'ptDone') go(A.from);
   });
   box.addEventListener('input', e => { if (e.target.matches('.pt-in') && A && A.v == null) changed(e.target); });

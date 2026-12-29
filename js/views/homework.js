@@ -14,7 +14,7 @@ let filter = 'todo';
 function row(h, when, cls) {
   return `<li class="${h.done ? 'done' : ''}" data-id="${esc(h.id)}">
     <input type="checkbox" aria-label="Mark ${esc(h.title)} done" ${h.done ? 'checked' : ''}>
-    <button type="button" class="hw-t"><span class="t">${esc(h.title)}<small><span class="sw" style="--c:var(--${esc(h.subj)})"></span>${esc(SUBJ[h.subj]?.name || '')}</small></span><span class="due ${cls}">${when}</span></button></li>`;
+    <button type="button" class="hw-t"><span class="t">${esc(h.title)}<small><span class="sw" style="--c:var(--${esc(h.subj)})"></span>${esc(SUBJ[h.subj]?.name || '')}<span class="hw-due ${cls}">· ${when}</span></small></span><span class="due ${cls}">${when}</span></button></li>`;
 }
 const group = (title, items, cls = '') => items.length ? `<h3 class="grp ${cls}">${title} <span>${items.length}</span></h3><ul class="hwl">${items.join('')}</ul>` : '';
 

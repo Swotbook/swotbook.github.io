@@ -56,8 +56,8 @@ function cell(ds, I, first) {
     const rng = (v.t === 'busy' || v.t === 'hol') && !v.rep && evEnd(v) > v.d;   // a long one is named on its first day and at the start of each week
     if (!rng || v.d === ds || d.getDay() === 1 || ds === first) chips.push(`<span class="cal-c ${esc(v.t)}${rng ? ' rng' : ''}"${sc(v.k)} title="${esc(evName(v))}"><b>${esc(evName(v))}</b></span>`);
   }
-  const open = D.hw.filter(h => !h.done).length;
-  if (D.hw.length) { chips.push(`<span class="cal-c hw${open ? '' : ' ok'}"><b>${open ? open + ' HW' : 'HW done'}</b></span>`); said.push(`${plural(D.hw.length, 'homework')} due${open ? '' : ', done'}`); }
+  const due = D.hw.filter(h => !h.done), open = due.length;
+  if (D.hw.length) { chips.push(`<span class="cal-c hw${open ? '' : ' ok'}"${open ? ` title="${esc(due.map(h => h.title).join(', '))}"` : ''}><b>${open === 1 ? esc(due[0].title) : open ? open + ' HW' : 'HW done'}</b></span>`); said.push(open ? 'homework due: ' + due.map(h => h.title).join(', ') : 'homework done'); }
   const ok = D.pl.filter(b => done(ds, b)).length;
   if (D.pl.length) said.push(`${plural(D.pl.length, 'session')} planned, ${ok} done`);
   if (D.mins && !D.pl.length) said.push(`${D.mins} minutes revised`);
@@ -66,7 +66,7 @@ function cell(ds, I, first) {
   const cls = ['cal-d', ds.slice(0, 7) !== mon && 'out', ds === T0() && 'now', past && 'past', D.kind].filter(Boolean).join(' ');
   return `<button type="button" class="${cls}" data-cd="${ds}" aria-pressed="${ds === pick}" tabindex="${ds === pick ? 0 : -1}" aria-label="${esc(long(ds))}${ds === T0() ? ', today' : ''}: ${esc(said.join('; ') || 'nothing on')}">
     <span class="cal-n">${d.getDate()}</span>${D.mins && ds <= T0() ? `<span class="cal-m">${short(D.mins)}</span>` : ''}
-    <span class="cal-it">${shown.join('')}</span>
+    <span class="cal-it">${shown.join('')}</span>${D.hw.length ? `<span class="cal-hp">${D.hw.map(h => `<span${h.done ? ' class="ok"' : ''}>${esc(h.title)}</span>`).join('')}</span>` : ''}
     ${D.pl.length ? `<span class="cal-dots">${D.pl.map(b => `<i class="${done(ds, b) ? 'ok' : past ? 'miss' : ''}"${sc(b.k)}></i>`).join('')}</span>
     <span class="cal-pl">${D.pl.map(b => `<span class="${done(ds, b) ? 'ok' : past ? 'miss' : ''}"${sc(b.k)}>${esc(b.at)} ${esc(topicLabel(b.t))}</span>`).join('')}</span>` : ''}</button>`;
 }

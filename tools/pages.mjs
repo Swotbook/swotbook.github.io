@@ -54,7 +54,7 @@ const head = ({title, desc, url, up, data}) => `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f5f5f6">
 <script src="${up}js/look-boot.js"></script>
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="${SITE}${url}">
