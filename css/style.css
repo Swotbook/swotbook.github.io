@@ -151,11 +151,11 @@ details[open]>summary::before{content:'−'}
 .grp.late{color:var(--red-t)}
 #hwList>.grp{margin-bottom:8px}
 #hwList>.grp:first-child{margin-top:6px}
-.hwl{list-style:none;margin:0;padding:0 8px 0 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
-.hwl li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
-.hwl li:last-child{border-bottom:0}
+.hwl{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.hwl li{display:flex;align-items:center;gap:4px;padding:0 8px 0 16px;border-bottom:1px solid var(--line)}
+.hwl li:first-child{border-radius:calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0}.hwl li:last-child{border-bottom:0;border-radius:0 0 calc(var(--r) - 1px) calc(var(--r) - 1px)}.hwl li:only-child{border-radius:calc(var(--r) - 1px)}
 .hw-t,.hw-t:hover{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;min-height:60px;padding:9px 8px;border:0;border-radius:var(--r-sm);background:none;color:var(--ink);font-size:16px;font-weight:400;text-align:left;white-space:normal;filter:none}
-@media(hover:hover){.hw-t:hover{background:var(--card2)}}
+@media(hover:hover){.hwl li:has(.hw-t:hover){background:color-mix(in srgb,var(--ink) 3%,var(--card))}}
 .hw-t .t{overflow-wrap:anywhere}
 .hw-t .due{flex:none}
 .hwl input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--ma)}
@@ -165,7 +165,7 @@ details[open]>summary::before{content:'−'}
 .due{white-space:nowrap;font-size:13px;font-weight:600}
 :is(.due,.hw-due).late{color:var(--red-t)}:is(.due,.hw-due).soon{color:var(--amb-t)}
 .hw-due{display:none;margin-left:.35em;font-weight:600;color:var(--ink)}
-@media(max-width:600px){.hw-t .due{display:none}.hw-due{display:inline}.hwl{padding-left:14px}}   /* under a long title, not beside it */
+@media(max-width:600px){.hw-t .due{display:none}.hw-due{display:inline}.hwl li{padding-left:14px}}   /* under a long title, not beside it */
 /* exams */
 /* exams: timeline of dated papers */
 .exl{list-style:none;margin:0;padding:0}

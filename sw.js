@@ -6,11 +6,11 @@
    Requests to Supabase (your data) are never kept here.
    The list is written by tools/release.mjs, which has to be run whenever any of these files changes. */
 /* list */
-const CACHE = 'revision-v51-27e5d0';
+const CACHE = 'revision-v52-410ba3';
 const CORE = {
-  'index.html':'af73db379acb5047',
+  'index.html':'0149a52afeaa61ac',
   'manifest.json':'85bf60028a412de6',
-  'css/style.css':'847ed97ae00b1518',
+  'css/style.css':'75b7d00408634f9c',
   'img/logo.png':'4b40721ae4b62bd8',
   'fonts/inter-greek.woff2':'3200c2fa36ae1ea9',
   'fonts/inter-latin.woff2':'7607354f1c7c3aff',
@@ -25,7 +25,7 @@ const CORE = {
   'js/boards.js':'eba416b3b7626461',
   'js/calc.js':'ceb25cffb287dd19',
   'js/clean.js':'e9f07b2a4769de34',
-  'js/config.js':'fdfec0675bc841ff',
+  'js/config.js':'ec36dbbb68985170',
   'js/course.js':'4fa8babe4aeba65e',
   'js/data/formulae.js':'d95b83b41c1f5fd9',
   'js/data/lend-questions.js':'124ca5209807d0f2',
