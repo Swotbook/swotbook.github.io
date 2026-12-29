@@ -85,9 +85,9 @@ const canShow = () => buddyOn() && !setupScreen() && !sessionOn() && !examOn();
 /* a dialog is open, a timed exam question is running, or you're typing: a hello can wait */
 const busy = () => !!document.querySelector('dialog[open]') || examOn() || !!document.activeElement?.matches?.('input:not([type=checkbox]):not([type=radio]),textarea,select');
 
-/* how far down Pip sits, in Pip units: out of sight, ducked (only the leaves or ears), peeking (eyes over the edge, paws holding
-   on to it), curious, standing on it (with a book while the focus timer runs) */
-const Y = {hide:140, low:93, peek:45, hover:30, up:0, held:0, read:0};
+/* how far down Pip sits, in Pip units: out of sight (gone, or tucked away until the page moves), ducked (only the leaves or
+   ears), peeking (eyes over the edge, paws holding on to it), curious, standing on it (with a book while the focus timer runs) */
+const Y = {hide:140, tuck:140, low:93, peek:45, hover:30, up:0, held:0, read:0};
 let dock, bub, inner, me, live, rig, pos = 'hide', cur = null, queue = [], timer = 0, hideT = 0, hoverT = 0, peekT = 0, placeT = 0;
 let typing = 0, typed = null, taps = [], qz = null, askCtl = null, pressed = false, ready = false, drag = null, dragged = 0;
 /* flying: in the air after being let go. away: on its feet, but not in its corner. outing counts them, so a timer left from
@@ -113,26 +113,26 @@ function setPos(p, how) {
 const yAt = p => Y[p] - (p === 'peek' || p === 'hover' || p === 'low' ? rig.low : 0);
 /* is there a button or link behind Pip that you'd want to tap? (Wide rows don't count: there's plenty left to tap.) */
 const TAPS = 'a[href],button,input,select,textarea,summary,label';
-function inWay(tall = .43) {
+function inWay(tall = .43, much = .22) {
   const st = dock.querySelector('.pip-stage').getBoundingClientRect(), h = st.height * tall, r = {left:st.left + st.width * .16, right:st.right - st.width * .16, top:st.bottom - h, bottom:st.bottom}, hit = new Set();
   for (const x of [.08, .36, .64, .92]) for (const y of [.12, .5, .88]) { const el = document.elementsFromPoint(r.left + (r.right - r.left) * x, r.top + h * y).find(e => !dock.contains(e))?.closest(TAPS); if (el) hit.add(el); }
-  return [...hit].some(el => { const b = el.getBoundingClientRect(), w = Math.min(b.right, r.right) - Math.max(b.left, r.left), t = Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top); return w > 0 && t > 0 && w * t > b.width * b.height * .22; });
+  return [...hit].some(el => { const b = el.getBoundingClientRect(), w = Math.min(b.right, r.right) - Math.max(b.left, r.left), t = Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top); return w > 0 && t > 0 && w * t > b.width * b.height * much; });
 }
 /* while the focus timer runs, your buddy sits up with a book and reads too. On a phone, where there's less room, it waits
    until you've stopped scrolling */
 let moved = -1e5;
 const roomy = () => innerWidth >= 900, readsNow = () => ticking() && (roomy() || performance.now() - moved > 4000) && !inWay(.9);
-/* back in the corner: reading, peeking, or ducked if that would cover something you'd tap. (Not while you're holding it or
-   it's on its way down: a message closing then would put it straight back) */
+/* back in the corner: reading, peeking, ducked if that would cover something you'd tap, or tucked right away if even the
+   leaves would. (Not while you're holding it or it's on its way down: a message closing then would put it straight back) */
 function rest() {
   if (drag || flying) return;
   if (away) return goHome();
   if (off.x || off.y) shift(0, 0);
-  dock.hidden = false; setPos(readsNow() ? 'read' : inWay() ? 'low' : 'peek');
+  dock.hidden = false; setPos(readsNow() ? 'read' : !inWay() ? 'peek' : inWay(.2, .08) ? 'tuck' : 'low');
   if (ticking() && pos !== 'read') lookUnder(4200);
 }
 let wayT = 0;
-const lookUnder = (ms = 200) => { clearTimeout(wayT); wayT = setTimeout(() => { if ((pos === 'peek' || pos === 'low' || pos === 'read') && !cur && !drag && !flying) rest(); }, ms); };
+const lookUnder = (ms = 200) => { clearTimeout(wayT); wayT = setTimeout(() => { if (['peek', 'low', 'tuck', 'read'].includes(pos) && !cur && !drag && !flying) rest(); }, ms); };
 /* the line Pip sits on is the tab bar's top edge on a phone. The bar's height changes (an iPhone adds room for the home
    bar when Safari hides its own, larger text makes it taller), so it's measured: worked out by hand, Pip can float above it */
 function ledge() {
@@ -942,7 +942,7 @@ export function initBuddy() {
   new MutationObserver(() => { if (drag || flying) measure(); else if (away) stay(); }).observe($('focusPill'), {attributes:true, attributeFilter:['hidden']});
   /* when the page stops moving or something on it opens, see what's behind Pip now */
   addEventListener('scroll', () => { moved = performance.now(); if (pos === 'read' && !roomy()) setPos('peek'); lookUnder(); }, {passive:true}); addEventListener('resize', () => lookUnder()); document.addEventListener('click', () => lookUnder(350));
-  me.addEventListener('focus', () => { if (pos === 'low' && keys) { clearTimeout(wayT); setPos('peek'); } }); me.addEventListener('blur', () => lookUnder());
+  me.addEventListener('focus', () => { if ((pos === 'low' || pos === 'tuck') && keys) { clearTimeout(wayT); setPos('peek'); } }); me.addEventListener('blur', () => lookUnder());
   me.addEventListener('click', tap);
   /* the mouse over Pip: a curious look up */
   me.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse' || drag || flying) return; clearTimeout(hoverT); if (pos === 'peek' && !cur) { setPos('hover'); rig.poke(); rig.feel('curious'); } else if (pos === 'read' && !cur) { rig.poke(); rig.feel('smile', 1700); } });

@@ -6,11 +6,11 @@
    Requests to Supabase (your data) are never kept here.
    The list is written by tools/release.mjs, which has to be run whenever any of these files changes. */
 /* list */
-const CACHE = 'revision-v50-3485fe';
+const CACHE = 'revision-v51-27e5d0';
 const CORE = {
-  'index.html':'cdbecae57d488525',
+  'index.html':'af73db379acb5047',
   'manifest.json':'85bf60028a412de6',
-  'css/style.css':'551f58cf8c3657b9',
+  'css/style.css':'847ed97ae00b1518',
   'img/logo.png':'4b40721ae4b62bd8',
   'fonts/inter-greek.woff2':'3200c2fa36ae1ea9',
   'fonts/inter-latin.woff2':'7607354f1c7c3aff',
@@ -25,7 +25,7 @@ const CORE = {
   'js/boards.js':'eba416b3b7626461',
   'js/calc.js':'ceb25cffb287dd19',
   'js/clean.js':'e9f07b2a4769de34',
-  'js/config.js':'29eed306a9baee49',
+  'js/config.js':'fdfec0675bc841ff',
   'js/course.js':'4fa8babe4aeba65e',
   'js/data/formulae.js':'d95b83b41c1f5fd9',
   'js/data/lend-questions.js':'124ca5209807d0f2',
@@ -82,8 +82,8 @@ const CORE = {
   'js/views/account.js':'07295ee45fadcdf6',
   'js/views/add.js':'dc360c8a8830dbf2',
   'js/views/beat.js':'b431af0d8d71c09d',
-  'js/views/buddy.js':'61847975d3f05105',
-  'js/views/calendar.js':'0e146ae4f3bdccca',
+  'js/views/buddy.js':'ddcd935df31d68e7',
+  'js/views/calendar.js':'3ecbbb68f543448e',
   'js/views/cloud.js':'1c0e23e3132b83bf',
   'js/views/dayplan.js':'53e21d2097eedee3',
   'js/views/deckpage.js':'7a7b242829de577e',

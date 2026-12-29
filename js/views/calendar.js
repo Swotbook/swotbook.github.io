@@ -48,16 +48,18 @@ function day(ds, I) {
 }
 
 /* ---------- the month ---------- */
+/* a name in a small box, on two lines: a long first or last word can end in … on its own if there isn't room for it */
+const named = t => { const w = esc(t).split(' '); for (const i of new Set([0, w.length - 1])) if (w[i].length > 8) w[i] = `<i>${w[i]}</i>`; return w.join(' '); };
 function cell(ds, I, first) {
   const D = day(ds, I), d = parseISO(ds), past = ds < T0(), chips = [], said = [];
   for (const e of D.ex) { chips.push(`<span class="cal-c x"${sc(e.k)} title="${esc(SUBJ[e.k].name + ' ' + paper(e))}"><b>${esc(exShort(e))}</b></span>`); said.push(`${SUBJ[e.k].name} ${paper(e)} exam`); }
   for (const v of D.ev) {
     said.push(evFull(v));
     const rng = (v.t === 'busy' || v.t === 'hol') && !v.rep && evEnd(v) > v.d;   // a long one is named on its first day and at the start of each week
-    if (!rng || v.d === ds || d.getDay() === 1 || ds === first) chips.push(`<span class="cal-c ${esc(v.t)}${rng ? ' rng' : ''}"${sc(v.k)} title="${esc(evName(v))}"><b>${esc(evName(v))}</b></span>`);
+    if (!rng || v.d === ds || d.getDay() === 1 || ds === first) chips.push(`<span class="cal-c ${esc(v.t)}${rng ? ' rng' : ''}"${sc(v.k)} title="${esc(evName(v))}"><b>${named(evName(v))}</b></span>`);
   }
   const due = D.hw.filter(h => !h.done), open = due.length;
-  if (D.hw.length) { chips.push(`<span class="cal-c hw${open ? '' : ' ok'}"${open ? ` title="${esc(due.map(h => h.title).join(', '))}"` : ''}><b>${open === 1 ? esc(due[0].title) : open ? open + ' HW' : 'HW done'}</b></span>`); said.push(open ? 'homework due: ' + due.map(h => h.title).join(', ') : 'homework done'); }
+  if (D.hw.length) { chips.push(`<span class="cal-c hw${open ? '' : ' ok'}"${open ? ` title="${esc(due.map(h => h.title).join(', '))}"` : ''}><b>${open === 1 ? named(due[0].title) : open ? open + ' HW' : 'HW done'}</b></span>`); said.push(open ? 'homework due: ' + due.map(h => h.title).join(', ') : 'homework done'); }
   const ok = D.pl.filter(b => done(ds, b)).length;
   if (D.pl.length) said.push(`${plural(D.pl.length, 'session')} planned, ${ok} done`);
   if (D.mins && !D.pl.length) said.push(`${D.mins} minutes revised`);
