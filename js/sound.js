@@ -1,4 +1,4 @@
-/* Sounds: short, quiet and made on the spot with the Web Audio API, so there are no files to load.
+/* Sounds: short, soft and made on the spot with the Web Audio API, so there are no files to load.
    sfx(name) plays one. Each means one thing: an answer, a page turning, something saved or deleted, a timer starting. They're
    all in one key, so two at once still sound right, and some follow how you're doing: right answers in a row climb a scale, and
    flashcards rise as you get through the pile. The study buddy has its own: squeaks, landings, pops and soft footsteps.
@@ -92,7 +92,6 @@ const SOUNDS = {
   level:() => { [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(f, f, i * .085, .26, .1, 'triangle')); tone(N.E6, N.E6, .36, .5, .07); tone(N.G6, N.G6, .36, .5, .05); },
   bell:() => { tone(N.C6, N.C6, 0, 1.4, .12); tone(N.G6, N.G6, 0, .9, .05); tone(N.C6, N.C6, .5, 1.4, .1); },
 };
-export const SOUND_NAMES = Object.keys(SOUNDS);
 /* these play even while you're on another tab */
 const ANYWHERE = ['bell', 'soon'];
 let last = 0, wait = 0;   // when one last played, and a soft one about to
@@ -196,7 +195,7 @@ document.addEventListener('swot', e => {
   }[m.kind]?.();
   if (k) sfx(...[k].flat());
 });
-/* the end of a round: a fanfare for full marks, and something quieter if it went badly */
+/* the end of a round: a fanfare for full marks, and something softer if it went badly */
 const round = m => m.n < 5 ? '' : m.ok === m.n ? 'win' : m.ok * 2 >= m.n ? 'goal' : 'done';
 /* choices, switches, ticks and photos: all of them, wherever they are. A mark scheme's ticks climb as your marks add up */
 document.addEventListener('click', e => { if (e.target.closest?.('button[aria-pressed]')) soft('tap'); }, true);

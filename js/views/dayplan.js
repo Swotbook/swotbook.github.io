@@ -28,7 +28,7 @@ import { evName } from '../events.js';
 import { queueSize, newADay, dayCards, dealt, dayStat, allCards, cardMins, deck, isDue, isNew, recap, hasCards, overToday } from '../srs.js';
 import { hasBank, bankReady, loadBank, findQuestion, topicOf, pickQuestion, timeFor } from '../questions.js';
 import { go, onEnter } from '../router.js';
-import { confetti, reduced } from '../motion.js';
+import { reduced } from '../motion.js';
 import { summary, xpNow, gain, notice } from '../xp.js';
 import { suggestions, startFocus, focusOn, focusMins, timing } from './focus.js';
 import { startSession, startRecap, deckSteps } from './study.js';
@@ -160,7 +160,7 @@ function prepItem(p) {
   if (!p.set && p.c === 'test') return day.no?.includes(p.id) ? null : {...base, t:`What’s on ${theirs(p)}?`, b:cap(inDays(n)), s:`It’s ${inDays(n)}. ${bare ? `Make a deck for ${esc(SUBJ[k].name)}, and` : 'Choose its topics, and'} Swotbook will get you ready for it.`, m:0, done:false,
     go:bare ? ['Make a deck', () => openCards('new')] : ['Choose its topics', () => openAdd({id:p.id, at:'tp'})], more:[['Not today', () => { day.no = [...(day.no || []), p.id]; save(); renderDay(); }]]};
   const spent = minsToday(k, p.ids), m = n ? focusMins() : 5, left = c.n - c.l;
-  if (!n) return {...base, t:'Quick look over', b:`${on} today`, s:`${esc(on)} is ${{AM:'this morning', PM:'this afternoon'}[p.at] || (/^\d/.test(p.at) ? 'today at ' + esc(p.at) : 'today')}. Go over the cards you find hardest, then you’re ready. Good luck!`, m, done:spent >= 3, note:'Done',
+  if (!n) return {...base, t:'Quick look over', b:`${on} today`, s:`${esc(on)} is ${{AM:'this morning', PM:'this afternoon'}[p.at] || (/^\d/.test(p.at) ? 'today at ' + esc(p.at) : 'today')}. Go over the cards you find hardest, and good luck with it.`, m, done:spent >= 3, note:'Done',
     go:c.n ? ['Start', () => startSession('l:' + weakest(p.ids).join(','), 'today', 15)] : see, more:c.n ? [see] : []};
   return {...base, t:`Get ready for ${theirs(p)}`, b:cap(inDays(n)), s:[cap(inDays(n)), c.n && (left ? `${c.l} of ${plural(c.n, 'flashcard')} known` : 'you know all its flashcards')].filter(Boolean).join(' · '), m, done:spent >= m / 2, note:`${Math.round(spent)} min`,
     tick:(on, el) => tickPrep(p, m, on, el), go:['Get ready', () => openPrep(p.id, 'today')], more:[]};
@@ -287,7 +287,7 @@ function tickHw(h, on, el) {
   const b = xpNow(); h.done = on; if (on) h.dd = T0(); else delete h.dd;
   put('h-' + h.id, h); if (!on) return refresh();
   gain(b, el); const li = el?.closest?.('li'); if (!li || reduced()) return refresh();
-  li.classList.add('tick'); confetti(li.querySelector('.dp-c'), 12); setTimeout(refresh, 320);
+  li.classList.add('tick'); setTimeout(refresh, 320);
 }
 
 /* the next thing to start: what the finish screens offer, and what your buddy suggests */
@@ -327,7 +327,7 @@ export function renderDay() {
   /* "How did it go?" is a question, not something to do, so it isn't counted */
   const L = list = items(), T = L.filter(x => !x.ask), n = T.length, done = T.filter(x => x.done).length, over = allOver(), all = n > 0 && done === n && !over, mins = L.reduce((a, x) => a + (x.done || x.run ? 0 : x.m), 0);
   const h = new Date().getHours(), about = mins ? `about ${long(mins)}${L.some(x => x.hw && !x.done) ? ' plus homework' : ''}` : '';
-  $('dpHi').textContent = h < 5 ? 'Still up?' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  $('dpHi').textContent = h < 5 ? 'You’re up late' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
   $('dpSub').textContent = over && done === n ? 'Your exams are over.' : !n ? 'Nothing on your list today.' : all ? 'Everything on today’s list is done.' : done ? `${done} of ${n} done${about ? `, ${about} to go` : ''}` : `${plural(n, 'thing')} to do today${about ? `, ${about}` : ''}`;
   $('dpBar').innerHTML = T.map((x, i) => `<i${i < done ? ' class="ok"' : ''}></i>`).join('');
   $('dpBar').hidden = n < 2; $('dpBar').setAttribute('aria-label', `${done} of ${n} done`);
@@ -347,9 +347,7 @@ export function renderDay() {
   if (all && day.open && !day.fin && !$('p-today').hidden) { day.fin = 1; save(); celebrate(); }
 }
 /* the last thing is ticked off */
-function celebrate() {
-  setTimeout(() => { const t = $('dayPlan')?.querySelector('.dp-end h3'); if (t?.getClientRects().length) confetti(t, 26); emit('day-done'); }, 350);
-}
+const celebrate = () => setTimeout(() => emit('day-done'), 350);
 const extra = first => `<div class="row"><button type="button" class="ghost" data-dpx="topic">${first}</button>${quizCards('mix') >= 4 ? '<button type="button" class="ghost" data-dpx="quiz">Quick quiz</button>' : ''}</div>`;
 function finished() {
   const t = iso(addDays(today(), 1)), n = allCards().filter(c => S.srs[c.id] && S.srs[c.id].d <= t && !isDue(c)).length, st = summary().st;

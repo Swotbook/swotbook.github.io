@@ -40,7 +40,7 @@ const soon = k => nextLesson(k) || iso(addDays(today(), 7));
 export function parseText(text) {
   const out = []; let held = {};
   for (const raw of text.split(/\r?\n/)) {
-    const line = raw.replace(/\t+/g, ' – ').trim();
+    const line = raw.replace(/\t+/g, ', ').trim();
     if (line.length < 2 || NOISE.test(line)) continue;
     const g = guessDate(line), subj = guessSubj(line), title = clean(line, g);
     const last = out[out.length - 1];
@@ -63,7 +63,7 @@ function previewLines(items) {
 export function initImporter() {
   /* an example with dates that haven't gone */
   const f = addDays(today(), (5 - today().getDay() + 7) % 7 || 7), n = addDays(today(), 5), two = v => String(v).padStart(2, '0');
-  $('impText').placeholder = `Maths – Integration worksheet – Due Fri ${f.getDate()} ${f.toLocaleDateString('en-GB', {month:'short'})}\nPhysics: SHM exam questions ${two(n.getDate())}/${two(n.getMonth() + 1)}/${n.getFullYear()}\n\nCoastal case study notes\nDue tomorrow, 23:59\n13B Geography`;
+  $('impText').placeholder = `Maths: Integration worksheet, due Fri ${f.getDate()} ${f.toLocaleDateString('en-GB', {month:'short'})}\nPhysics: SHM exam questions ${two(n.getDate())}/${two(n.getMonth() + 1)}/${n.getFullYear()}\n\nCoastal case study notes\nDue tomorrow, 23:59\n13B Geography`;
   $('impParse').addEventListener('click', () => previewLines(parseText($('impText').value)));
   $('impFile').addEventListener('change', async e => {
     const f = e.target.files[0]; if (!f) return; const txt = (await f.text()).replace(/\r?\n[ \t]/g, '');

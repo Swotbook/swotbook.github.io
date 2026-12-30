@@ -10,7 +10,7 @@ import { confCounts, confText, meter, openSubject } from './subjects.js';
 import { pastRow, openResult } from './mock.js';
 import { openPapers } from './questionbank.js';
 import { paperName, kindOf } from '../papers.js';
-import { summary, goal, badges, sticker, icon, RULES, fmt, notice } from '../xp.js';
+import { summary, goal, badges, RULES, fmt, notice } from '../xp.js';
 import { sfx } from '../sound.js';
 
 /* ---------- level, streak and the last 15 weeks ---------- */
@@ -46,9 +46,7 @@ function renderLevel(s) {
     <div class="lv-main"><h3 class="sr">Level ${s.lv}</h3>
       <p class="lv-xp"><b data-count="pTotal">${fmt(s.total)} XP</b> <span>${fmt(s.to - s.total)} XP to level ${s.lv + 1}</span></p>
       <div class="lv-bar" role="progressbar" aria-label="Progress to level ${s.lv + 1}" aria-valuemin="0" aria-valuemax="${span}" aria-valuenow="${into}"><i style="--k:${(into / span).toFixed(4)}"></i></div>
-      <ul class="lv-facts"><li class="${st.on ? 'lit' : ''}">${icon('streak')}<span>${st.n ? `<b>${plural(st.n, 'day')}</b> streak${st.on ? ', safe today' : ', revise today to keep it'}` : 'Start a streak today'}</span></li>
-        ${st.best > st.n ? `<li class="best">${icon('level')}<span>Best streak <b>${plural(st.best, 'day')}</b></span></li>` : ''}
-        ${st.bank ? `<li class="rest">${icon('rest')}<span><b>${st.bank}</b> rest day${st.bank === 1 ? '' : 's'} saved</span></li>` : ''}</ul>
+      <ul class="lv-facts"><li>${st.n ? `<b>${st.n}-day streak</b>, ${st.on ? 'safe today' : 'revise today to keep it'}` : 'Start a streak today'}</li>${st.best > st.n ? `<li>Best streak <b>${plural(st.best, 'day')}</b></li>` : ''}${st.bank ? `<li><b>${st.bank}</b> rest day${st.bank === 1 ? '' : 's'} saved</li>` : ''}</ul>
     </div></div>
     ${calendar(s)}
     <details class="how"><summary>How XP works</summary><table class="rules"><tbody>${RULES.map(([a, b]) => `<tr><th scope="row">${esc(a)}</th><td>${esc(b)}</td></tr>`).join('')}</tbody></table>
@@ -56,13 +54,13 @@ function renderLevel(s) {
 }
 let allBadges = false, allSess = false;
 function renderBadges(s) {
-  const L = badges(s), n = L.filter(b => b.got).length;
-  $('bdgCount').textContent = `${n} of ${L.length}`;
-  /* the ones you've earned and the few you're closest to, each of a different kind; the rest on request */
-  const kinds = new Set, near = L.filter(b => !b.got).sort((a, b) => b.v / b.target - a.v / a.target || a.target - b.target).filter(b => !kinds.has(b.kind) && kinds.add(b.kind)).slice(0, 3 + (n + 1) % 2), show = allBadges ? L : [...L.filter(b => b.got), ...near];
-  $('bdgAll').hidden = L.length === show.length && !allBadges; $('bdgAll').textContent = allBadges ? 'Show fewer' : `Show all ${L.length}`; $('bdgAll').setAttribute('aria-expanded', allBadges);
-  $('badges').innerHTML = show.map(b => `<li class="bdg${b.got ? ' got' : ''}">${sticker(b)}<b>${esc(b.name)}</b><small>${esc(b.what)}</small>${b.got ? '<span class="sr">Earned.</span>'
-    : b.target > 1 ? `<span class="bprog" aria-hidden="true"><i style="--k:${(b.v / b.target).toFixed(3)}"></i></span><small class="bnum">${b.show(b.v)} of ${b.show(b.target)}</small>` : '<small class="bnum">Not yet</small>'}</li>`).join('');
+  const L = badges(s), got = L.filter(b => b.got), left = L.filter(b => !b.got), kinds = new Set;
+  $('bdgCount').textContent = `${got.length} of ${L.length}`;
+  $('bdgAll').textContent = allBadges ? 'Show fewer' : `Show all ${L.length}`; $('bdgAll').setAttribute('aria-expanded', allBadges);
+  /* the names of the ones you've earned, then the few you're closest to, each of a different kind; what every one is for on request */
+  const near = [...left].sort((a, b) => b.v / b.target - a.v / a.target || a.target - b.target).filter(b => !kinds.has(b.kind) && kinds.add(b.kind)).slice(0, 4);
+  $('badges').innerHTML = (got.length && !allBadges ? `<li class="bdg-got"><b>Earned</b><span>${got.map(b => esc(b.name)).join(', ')}</span></li>` : '')
+    + (allBadges ? [...got, ...left] : near).map(b => `<li class="bdg${b.got ? ' got' : ''}"><b>${esc(b.name)}</b><span>${esc(b.what)}</span><em>${b.got ? 'Earned' : b.target > 1 ? `${b.show(b.v)} of ${b.show(b.target)}` : 'Not yet'}</em></li>`).join('');
 }
 
 /* ---------- hours, one week at a time ---------- */
@@ -131,7 +129,7 @@ export function renderProgress() {
   /* nothing done yet: one line about what will be here, instead of a page of empty boxes */
   const cards = Object.keys(S.srs).length > 0, blank = !timed() && !cards && $('pgBy').hidden && !ps.length && !rs.length;
   $('pgNew').hidden = !blank; $('pgCharts').hidden = !timed() && !cards; document.querySelector('.pg-hist').hidden = !rs.length && !ps.length;
-  $('sessRows').innerHTML = rs.map(s => row(s, +s.mins || !(s.outOf > 0) ? `${+s.mins || 0} min` : '')).join('') || '<li class="empty">Nothing yet. What you do in Swotbook adds itself here, and you can log anything else on Today.</li>';
+  $('sessRows').innerHTML = rs.map(s => row(s, +s.mins || !(s.outOf > 0) ? `${+s.mins || 0} min` : '')).join('') || '<li class="empty">There’s nothing here yet. What you do in Swotbook adds itself, and you can log anything else on Today.</li>';
   $('ppRows').innerHTML = ps.slice(0, 20).map(x => x[2]).join('');
 }
 export function initProgress() {
@@ -157,7 +155,7 @@ export function initProgress() {
     if (e.target.closest('[data-paper]')) return openPapers({k:s.subj, ...(s.pp.e ? s.pp : {id:s.id})});
     if (!e.target.closest('[data-sdel]')) return;
     S.sess = S.sess.filter(x => x.id !== id); put('s-' + id, null); refresh(); sfx('off');
-    notice(paperName(s) ? `Deleted ${paperName(s)}.` : `Deleted ${+s.mins || 0} min of ${SUBJ[s.subj]?.name || 'revision'}.`, () => { S.sess.push(s); put('s-' + id, s); refresh(); });
+    notice(paperName(s) ? `You’ve deleted ${paperName(s)}.` : `Deleted ${+s.mins || 0} min of ${SUBJ[s.subj]?.name || 'revision'}.`, () => { S.sess.push(s); put('s-' + id, s); refresh(); });
   });
   $('pgGo').addEventListener('click', () => go('today'));
   $('pgBy').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (b) { openSubject(b.dataset.sub); go('subjects'); } });

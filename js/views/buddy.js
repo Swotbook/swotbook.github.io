@@ -51,13 +51,13 @@ const MENU = [
 ];
 /* what the small Pip in a quiz or flashcard session says: short, so it fits beside it */
 const SAY = {
-  right:['Nice!', 'Yes!', 'Spot on!', 'Correct!', 'Good one!', 'You know it!'],
-  wrong:['Not quite.', 'Unlucky.', 'You’ll get it.', 'Next time!'],
-  check:['Good to know.', 'That’s fine.', 'Noted!'],
-  1:['It’ll stick soon.', 'Still learning.', 'Back in a bit.'],
-  2:['Getting there.', 'Nearly there.', 'Keep going.'],
-  3:['Nice!', 'Got it!', 'Good one!', 'Yes!'],
-  4:['Easy!', 'Brilliant!', 'Nailed it!', 'Too easy!'],
+  right:['Nice!', 'Yes!', 'Correct!', 'You know it!', 'That’s the one!'],
+  wrong:['Not this time.', 'Unlucky.', 'You’ll get it.'],
+  check:['Good to know.', 'Noted!', 'We’ll get to it.'],
+  1:['It’ll stick soon.', 'You’ll get it.', 'Back in a bit.'],
+  2:['Nearly got it.', 'It’s sinking in.', 'Almost!'],
+  3:['Nice!', 'Yes!', 'You got it!'],
+  4:['Easy!', 'Brilliant!', 'You nailed it!'],
 };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -316,7 +316,7 @@ function choosePet(k) {
   for (const r of rigs()) r.species(k);
   label();
   petView(true);
-  line(`Hi, I’m ${PETS[k].name}!`, 'hi'); rig.do('wave'); rig.do('sparkle');
+  line(`Hi, I’m ${PETS[k].name}!`, 'hi'); rig.do('wave'); rig;
   sfx('pop');
 }
 /* the buddy's name in the labels a screen reader reads */
@@ -324,9 +324,9 @@ function label() { if (!dock) return; const n = petName(); me.setAttribute('aria
 
 /* ---------- Dress me up: outfits, one more every level or two ---------- */
 const level = () => summary().lv;
-/* what Pip wears: your choice, if your level has unlocked it */
+/* what Pip wears: your choice, if you've reached its level */
 const outfit = () => { const w = OUTFITS[S.prefs.pip]; return w && level() >= w.lv ? S.prefs.pip : null; };
-/* an outfit that unlocked since Pip last mentioned one */
+/* an outfit you've earned since Pip last mentioned one */
 function newOutfit() {
   const lv = level(), got = Object.keys(OUTFITS).filter(k => OUTFITS[k].lv <= lv), fresh = got.filter(k => !(mem.wore || []).includes(k));
   mem.wore = got; keep();
@@ -341,18 +341,18 @@ function wardrobe(mine) {
       <span>${esc(w.name)}</span><small>${open ? (now || '') === k ? 'Wearing' : '' : `Level ${w.lv}`}</small></button>`;
   }).join('');
   const locked = Object.values(OUTFITS).filter(w => w.lv > lv).length;
-  show({mode:'wear', mine, mood:'proud', t:'What shall I wear?', d:locked ? `You’re on level ${lv}. Level up to unlock ${plural(locked, 'more outfit')}.` : 'You’ve unlocked everything!',
+  show({mode:'wear', mine, mood:'proud', t:'What shall I wear?', d:locked ? `You’re on level ${lv}, and there ${locked === 1 ? 'is one more outfit' : `are ${locked} more outfits`} to earn.` : 'You’ve earned every one of them!',
     html:`<div class="pip-fits">${tiles}</div>`, acts:[['Back', back]]});
 }
 function tryOn(k) {
   const w = OUTFITS[k], lv = level();
-  if (w && lv < w.lv) { line(`That one unlocks at level ${w.lv}. ${w.lv - lv === 1 ? 'Nearly there!' : 'Keep revising and it’s yours.'}`, 'think'); rig.do('ask'); sfx('tap'); return; }
+  if (w && lv < w.lv) { line(`I can wear that one from level ${w.lv}. ${w.lv - lv === 1 ? 'You’re only one level away.' : 'Keep revising and it’s yours.'}`, 'think'); rig.do('ask'); sfx('tap'); return; }
   S.prefs.pip = k || 'none'; putPrefs();
   for (const r of rigs()) r.wear(k || null);
   inner.querySelector(`[data-fit="${k}"]`)?.removeAttribute('aria-disabled');
   inner.querySelectorAll('[data-fit]').forEach(b => { const on = b.dataset.fit === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); const sm = b.querySelector('small'); if (!b.hasAttribute('aria-disabled')) sm.textContent = on ? 'Wearing' : ''; });
-  line(k ? pick(['Looking sharp!', 'How do I look?', 'Ooh, I like it!', 'Very swotty.']) : 'Back to basics.', k ? 'happy' : 'smile');
-  rig.do(k ? 'hop' : 'nod'); if (k) rig.do('sparkle');
+  line(k ? pick(['How do I look?', 'Ooh, I like it!', 'I feel cleverer already.']) : 'Back to basics.', k ? 'happy' : 'smile');
+  rig.do(k ? 'hop' : 'nod');
   sfx(k ? 'pop' : 'tap');
 }
 
@@ -392,11 +392,11 @@ function rate(ok) {
   let text;
   if (ok) {
     if (counts) { recordReview(c, 3, at); text = `Nice! You’ll see it again in ${ivl(S.srs[c.id]?.i || 1)}.`; }
-    else text = pick(['Nice, it stuck!', 'You know that one.', 'Spot on. That one’s yours.']);
-    rig.feel('happy', 1700).do('hop').do('sparkle');
+    else text = pick(['Nice, it stuck!', 'You know that one.', 'That one’s yours now.']);
+    rig.feel('happy', 1700).do('hop');
   } else {
     recordReview(c, 1, at);
-    text = 'No worries. It’ll come back later today, and that’s how it sticks.';
+    text = 'It’ll come back later today, and that’s how it sticks.';
     rig.feel('oops', 1300).do('nod');
   }
   refresh();
@@ -420,7 +420,7 @@ function ideas() {
   if (nx && dn <= 14) out.push({t:`${SUBJ[nx.k].name} ${nx.p.split(':')[0]} is ${when(dn)}.`, d:'Timed exam questions are the best practice now.', mood:'wow', acts:[['Exam questions', () => go('questions'), 1]]});
   /* a class test, a mock or a deadline this week */
   const p = ahead(7).find(x => x.v), dp = p ? dayDiff(p.d) : 99, due = upcoming(7).find(v => v.t === 'due'), dd = due ? Math.max(0, dayDiff(due.d)) : 99;
-  if (p && !(nx && dn <= dp)) { const c = known(p.ids); out.push({t:`${yours(p.t)} is ${when(dp)}.`, d:!dp ? 'A quick look over and you’re ready. Good luck!' : !p.set && p.c === 'test' ? 'Tell me what’s on it and I’ll get you ready for it.' : c.n ? `You know ${c.l} of its ${plural(c.n, 'flashcard')}.` : 'Timed exam questions are the best practice for it.', mood:dp <= 2 ? 'wow' : 'think', acts:[['Get ready', () => openPrep(p.id, 'today'), 1]]}); }
+  if (p && !(nx && dn <= dp)) { const c = known(p.ids); out.push({t:`${yours(p.t)} is ${when(dp)}.`, d:!dp ? 'Have a quick look over it, and good luck!' : !p.set && p.c === 'test' ? 'Tell me what’s on it and I’ll get you ready for it.' : c.n ? `You know ${c.l} of its ${plural(c.n, 'flashcard')}.` : 'Timed exam questions are the best practice for it.', mood:dp <= 2 ? 'wow' : 'think', acts:[['Get ready', () => openPrep(p.id, 'today'), 1]]}); }
   if (due) out.push({t:`${evName(due)} is due ${when(dd)}.`, d:'Leave yourself time to finish it.', mood:'think', acts:[['See it', () => openCalendar(due.d), 1]]});
   /* what's left in today's plan, in order */
   const L = items(), left = L.filter(x => !x.done && !x.hw && !x.run && !x.wait && !x.prep && !x.ask);
@@ -723,7 +723,7 @@ function arrive(v, dizzy) {
   if (rig.lift) { rig.chute(false).flap(0).fly(0).thud(v / geo.u); sfx('land'); }
   rig.halt().peer(null);
   pos = 'up'; dock.dataset.pos = 'up';
-  if (dizzy) { rig.feel('oops', 2400).do('dizzy'); sfx('bonk'); say({t:'Whoa…', d:'Everything’s spinning.', mood:'oops', ttl:3000}); }
+  if (dizzy) { rig.feel('oops', 2400).do('dizzy'); sfx('bonk'); say({t:'Whoa, everything’s spinning.', mood:'oops', ttl:3000}); }
   else { rig.feel('happy', 1100); if (Math.random() < .3) rig.do('heart'); }
   homeT = setTimeout(() => { if (!cur && pos === 'up' && !drag && !flying && !away && outing === n) { if (canShow()) rest(); else setPos('hide'); place(); } }, dizzy ? 3300 : 1000);
 }
@@ -739,8 +739,8 @@ function tap(e) {
   const now = Date.now();
   taps = taps.filter(t => now - t < 2400); taps.push(now);
   rig.poke();
-  if (taps.length >= 6) { taps = []; sfx('bonk'); return show({mode:'say', t:'Whoa…', d:'Everything’s spinning.', mood:'oops', act:'dizzy', ttl:3600}); }
-  if (taps.filter(t => now - t < 1500).length >= 3) { sfx('giggle'); return show({mode:'say', t:pick(['Hehe!', 'Ha! Stop it!', 'That tickles!']), mood:'giggle', act:['giggle', 'heart'], ttl:2800}); }
+  if (taps.length >= 6) { taps = []; sfx('bonk'); return show({mode:'say', t:'Whoa, everything’s spinning.', mood:'oops', act:'dizzy', ttl:3600}); }
+  if (taps.filter(t => now - t < 1500).length >= 3) { sfx('giggle'); return show({mode:'say', t:pick(['Hehe!', 'Ha, that tickles!']), mood:'giggle', act:['giggle', 'heart'], ttl:2800}); }
   if (cur && cur.mode !== 'say') return close();
   menu(true);
 }
@@ -755,7 +755,7 @@ function greet() {
       acts:[['Show me', () => { menu(true); return true; }, 1], ['Later', () => {}]]});
   }
   const h = new Date().getHours();
-  if ((h >= 23 || h < 5) && onceToday('late')) return say({t:'It’s late.', d:'Sleep is when today’s revision sticks. A good night beats an hour of cramming.', mood:'sleepy', ttl:9000});
+  if ((h >= 23 || h < 5) && onceToday('late')) return say({t:'It’s getting late.', d:'Today’s revision sticks while you sleep, so a good night beats an hour of cramming.', mood:'sleepy', ttl:9000});
   if (!onceToday('greet')) return;
   const s = summary(), w = hasAim() && mem.week !== mondayOf() && thisWeek();
   if (s.st.n >= 2 && !s.st.on && h >= 18) return say({t:`Keep your ${s.st.n}-day streak going.`, d:'It ends at midnight, and one quick quiz is enough.', mood:'think', act:'wave', acts:[['Quick quiz', () => startQuiz('mix', 'today'), 1]]});
@@ -763,7 +763,7 @@ function greet() {
     mem.week = mondayOf(); keep();
     if (w.got < w.n && (new Date().getDay() + 6) % 7 < 3) return say({t:`New week: ${w.kind === 'papers' ? plural(w.n, 'past paper') + ' to do' : plural(w.n, 'topic') + ' to turn green'}.`, d:'They’re on the way to the grades you want.', mood:'happy', act:'wave', ttl:12000, acts:[['Show me', () => go('exams'), 1], ['Later', () => {}]]});
   }
-  say({t:pick(['Hello again!', 'Ready when you are.', 'Good to see you!']), mood:'hi', act:'wave', ttl:2600});
+  say({t:pick(['Hello!', 'Ready when you are.', 'It’s good to see you!']), mood:'hi', act:'wave', ttl:2600});
 }
 
 /* ---------- the small Pip in a quiz or flashcard session ---------- */
@@ -786,7 +786,7 @@ function popUp() {
    first answer, on a run or at halfway, and otherwise every fourth time */
 let since = 9, runC = 0;   // answers since it last said something · flashcards known in a row
 const now = L => { if (since < 3) { since++; return ''; } since = 0; return pick(L); };
-const big = m => { const s = !m.check && m.run >= 3 && (m.run === 3 || m.run % 5 === 0) ? `${m.run} in a row!` : m.of >= 8 && m.at === Math.ceil(m.of / 2) ? 'Halfway there!' : ''; if (s) since = 0; return s; };
+const big = m => { const s = !m.check && m.run >= 3 && (m.run === 3 || m.run % 5 === 0) ? `${m.run} in a row!` : m.of >= 8 && m.at === Math.ceil(m.of / 2) ? 'Halfway!' : ''; if (s) since = 0; return s; };
 function cheer(c, mood, text, ...acts) {
   if (!c || !buddyOn()) return;
   c.rig.feel(mood, 1900); acts.forEach(a => c.rig.do(a));
@@ -809,7 +809,7 @@ function react(e) {
   const m = e.detail || {};
   if (!buddyOn()) return;
   if (m.kind === 'quiz-answer') {
-    if (m.right && !m.check && m.run >= 5 && m.run % 5 === 0) cheer(coachQ, 'cheer', big(m), m.run >= 10 ? 'flip' : 'jump', 'sparkle');
+    if (m.right && !m.check && m.run >= 5 && m.run % 5 === 0) cheer(coachQ, 'cheer', big(m), m.run >= 10 ? 'flip' : 'jump');
     else if (m.right) cheer(coachQ, 'happy', big(m) || now(SAY.right), 'hop');
     else if (m.check) cheer(coachQ, 'think', now(SAY.check), 'nod');
     else cheer(coachQ, 'oops', now(SAY.wrong), 'wobble', 'sweat');
@@ -819,43 +819,43 @@ function react(e) {
     else if (m.soft) cheer(coachQ, 'think', '', 'nod');
     else cheer(coachQ, 'oops', now(SAY.wrong), 'wobble', 'sweat');
   } else if (m.kind === 'drill-end') {
-    if (m.n >= 5 && m.ok === m.n) tell({t:'All of them!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:4000});
-    else tell({t:m.ok / m.n >= .6 ? 'Good practice.' : 'The ones you missed come up again soon.', mood:m.ok / m.n >= .6 ? 'happy' : 'proud', act:m.ok / m.n >= .6 ? 'hop' : 'nod', prio:2, ttl:4000});
+    if (m.n >= 5 && m.ok === m.n) tell({t:'All of them!', mood:'cheer', act:'flip', prio:2, ttl:4000});
+    else tell({t:m.ok / m.n >= .6 ? 'That was good practice.' : 'The ones you missed come up again soon.', mood:m.ok / m.n >= .6 ? 'happy' : 'proud', act:m.ok / m.n >= .6 ? 'hop' : 'nod', prio:2, ttl:4000});
   } else if (m.kind === 'learn-pick') {
     if (m.right) cheer(coachS, 'happy', now(SAY.right), 'hop'); else cheer(coachS, 'oops', now(SAY.wrong), 'wobble', 'sweat');
   } else if (m.kind === 'card-rated') {
-    const r = {1:['oops', 'wobble', 'sweat'], 2:['think', 'nod'], 3:['happy', 'hop'], 4:['cheer', 'jump', 'sparkle']}[m.g];
+    const r = {1:['oops', 'wobble', 'sweat'], 2:['think', 'nod'], 3:['happy', 'hop'], 4:['cheer', 'jump']}[m.g];
     runC = m.g >= 3 ? runC + 1 : 0; if (r) cheer(coachS, r[0], (m.g > 1 && big({...m, run:runC})) || now(SAY[m.g]), ...r.slice(1));
   } else if (m.kind === 'quiz-end') {
     /* the score is on the page, so Pip only reacts to it */
     if (m.check) tell({t:'Thanks! Now I know where to start you.', mood:'happy', act:'hop', prio:2, ttl:4000});
-    else if (m.vs != null) tell(m.vs > 0 ? {t:'You beat them!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:4000} : m.vs ? {t:'They got this one. Rematch?', mood:'proud', act:'nod', prio:2, ttl:4000} : {t:'Dead level!', mood:'happy', act:'hop', prio:2, ttl:4000});
-    else if (m.n >= 5 && m.ok === m.n) tell({t:'Every answer right!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:4000});
-    else if (m.n >= 5) tell({t:m.ok / m.n >= .7 ? 'Nice round.' : 'The ones you missed come back sooner. That’s how they stick.', mood:m.ok / m.n >= .7 ? 'happy' : 'proud', act:m.ok / m.n >= .7 ? 'hop' : 'nod', prio:2, ttl:4000});
+    else if (m.vs != null) tell(m.vs > 0 ? {t:'You beat them!', mood:'cheer', act:'flip', prio:2, ttl:4000} : m.vs ? {t:'They got this one. Fancy a rematch?', mood:'proud', act:'nod', prio:2, ttl:4000} : {t:'It’s a draw!', mood:'happy', act:'hop', prio:2, ttl:4000});
+    else if (m.n >= 5 && m.ok === m.n) tell({t:'Every answer right!', mood:'cheer', act:'flip', prio:2, ttl:4000});
+    else if (m.n >= 5) tell({t:m.ok / m.n >= .7 ? 'That was a good round.' : 'The ones you missed come back sooner. That’s how they stick.', mood:m.ok / m.n >= .7 ? 'happy' : 'proud', act:m.ok / m.n >= .7 ? 'hop' : 'nod', prio:2, ttl:4000});
   } else if (m.kind === 'cards-done') {
-    if (m.n >= 5) tell(m.pct >= 80 ? {t:'Your memory’s in good shape.', mood:'happy', act:['hop', 'sparkle'], prio:2, ttl:4000} : {t:'The tricky ones come back soon. That’s how they stick.', mood:'smile', act:'nod', prio:2, ttl:4000});
+    if (m.n >= 5) tell(m.pct >= 80 ? {t:'Your memory’s in good shape.', mood:'happy', act:'hop', prio:2, ttl:4000} : {t:'The tricky ones come back soon. That’s how they stick.', mood:'smile', act:'nod', prio:2, ttl:4000});
   } else if (m.kind === 'match-done') {
-    if (m.best) tell({t:'Your fastest yet!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:4000});
+    if (m.best) tell({t:'Your fastest yet!', mood:'cheer', act:'flip', prio:2, ttl:4000});
     else if (!m.slips) tell({t:'Not one slip!', mood:'happy', act:'hop', prio:2, ttl:4000});
   } else if (m.kind === 'exam-marked') {
-    tell(m.pct >= 70 ? {t:'That’s a strong answer.', mood:'cheer', act:['jump', 'sparkle'], prio:2, ttl:4000}
+    tell(m.pct >= 70 ? {t:'That’s a strong answer.', mood:'cheer', act:'jump', prio:2, ttl:4000}
       : m.pct >= 40 ? {t:'Learn the points you missed, and next time they’re yours.', mood:'smile', act:'nod', prio:2, ttl:5000}
-      : {t:'Tricky one.', d:'Learn the points you missed, then try it again in a few days. It’ll go better.', mood:'proud', act:'nod', prio:2});
+      : {t:'That was a tricky one.', d:'Learn the points you missed, then try it again in a few days. It’ll go better.', mood:'proud', act:'nod', prio:2});
   } else if (m.kind === 'mock-done' && m.test) {
-    tell(m.pct >= 70 ? {t:'That’s a great mark!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:5000}
+    tell(m.pct >= 70 ? {t:'That’s a great mark!', mood:'cheer', act:'flip', prio:2, ttl:5000}
       : {t:'Thanks for telling me.', d:'The topics that went badly come up first in your plan now. Next time they’re yours.', mood:'proud', act:'hop', prio:2});
   } else if (m.kind === 'mock-done') {
-    tell(m.pct >= 70 ? {t:'A whole paper, and a strong one!', mood:'cheer', act:['flip', 'sparkle'], prio:2, ttl:5000}
+    tell(m.pct >= 70 ? {t:'A whole paper, and a strong one!', mood:'cheer', act:'flip', prio:2, ttl:5000}
       : {t:'You finished a whole paper.', d:'The topics to look at next are on the page. That’s exactly what mocks are for.', mood:'proud', act:'hop', prio:2});
   } else if (m.kind === 'focus') {
     lookUnder(m.brk ? 1500 : 250); if (m.brk && !cur && pos !== 'hide') rig.do('stretch');
   } else if (m.kind === 'focus-done') {
-    if (m.full) say({t:'Nice work. Have five minutes away from the screen.', mood:'cheer', act:['jump', 'sparkle'], prio:2, ttl:5000});
+    if (m.full) say({t:'Well done, now have five minutes away from the screen.', mood:'cheer', act:'jump', prio:2, ttl:5000});
   } else if (m.kind === 'goals-set') {
     mem.week = mondayOf(); keep();
-    say({t:'Now I know where we’re going.', d:'Each week has a few topics to get you there, and they come up first in your plan.', mood:'cheer', act:['jump', 'sparkle'], prio:2, ttl:7000});
+    say({t:'Now I know where we’re going.', d:'Each week has a few topics to get you there, and they come up first in your plan.', mood:'cheer', act:'jump', prio:2, ttl:7000});
   } else if (m.kind === 'day-done') {
-    say({t:'You did it!', d:'Go and enjoy the rest of your day.', mood:'cheer', act:['flip', 'sparkle'], prio:2});
+    say({t:'You did it!', d:'Go and enjoy the rest of your day.', mood:'cheer', act:'flip', prio:2});
   } else if (m.kind === 'ev-add' && m.t === 'test') {
     /* its notice offers the next step, so this is only a word */
     if (m.tp) say({t:m.n > 7 ? 'Plenty of time. We’ve got this.' : 'We’ve got this.', d:m.plan ? 'I’ve put its topics in your plan.' : m.n > 7 ? 'Its topics come up first in the week before.' : 'Its topics come first in your plan now.', mood:'happy', act:'hop', prio:1, ttl:4500});
@@ -868,12 +868,12 @@ function react(e) {
   } else if (m.kind === 'card-made') {
     /* your own cards: a nod for each one, and a word when there's a fair few */
     const n = S.my.length, at = [1, 10, 25, 50, 100, 250, 500].filter(x => n - m.add < x && n >= x).pop();
-    if (at && innerWidth < 900) rig.feel('cheer', 1700).do('hop').do('sparkle');   // on a phone, words would cover what you're writing
-    else if (at === 1 && n === 1) say({t:'Your first card!', d:'A few more and you’ve got a deck.', mood:'cheer', act:['hop', 'sparkle'], prio:1, ttl:3500});
-    else if (at) say({t:`That’s ${at === n ? n : 'over ' + at} cards of your own!`, mood:'cheer', act:['jump', 'sparkle'], prio:1, ttl:3500});
+    if (at && innerWidth < 900) rig.feel('cheer', 1700).do('hop');   // on a phone, words would cover what you're writing
+    else if (at === 1 && n === 1) say({t:'Your first card!', d:'A few more and you’ve got a deck.', mood:'cheer', act:'hop', prio:1, ttl:3500});
+    else if (at) say({t:`That’s ${at === n ? n : 'over ' + at} cards of your own!`, mood:'cheer', act:'jump', prio:1, ttl:3500});
     else if (!cur && pos !== 'hide') rig.feel('happy', 900).do('nod');
   } else if (m.kind === 'plan-tick') {
-    if (items().some(x => !x.done && !x.ask)) say({t:pick(['Nice one.', 'One down.', 'Good work.']), mood:'happy', act:'hop', prio:1, ttl:2600});   // the last one is 'day-done'
+    if (items().some(x => !x.done && !x.ask)) say({t:pick(['That’s another one done.', 'Good, that’s one off the list.']), mood:'happy', act:'hop', prio:1, ttl:2600});   // the last one is 'day-done'
   }
 }
 
@@ -891,7 +891,7 @@ export function renderBuddy() {
   else if (g.i > mem.stage) {
     mem.stage = g.i; keep();
     say({t:'I’ve grown up!', d:`I’m ${IS[g.st.id]} now. ${g.next ? 'Keep revising and I’ll keep growing.' : 'All that revising has made me wise.'}`,
-      mood:'cheer', act:['flip', 'sparkle'], prio:3, ttl:9000, acts:[['Have a look', () => { petView(true); return true; }, 1]]});
+      mood:'cheer', act:'flip', prio:3, ttl:9000, acts:[['Have a look', () => { petView(true); return true; }, 1]]});
   }
   if (!on) { close(true); if (away) vanish(); setPos('hide'); }
   place();
@@ -1010,15 +1010,15 @@ export function initBuddy() {
     if (!buddyOn() || setupScreen()) return false;
     const ks = msgs.map(([k]) => k), move = ks.includes('level') ? 'flip' : ks.some(k => k !== 'streak' && k !== 'rest') ? 'jump' : 'hop';
     /* in a session the toast says it, and the small Pip celebrates */
-    if (!canShow()) { const c = liveCoach(); if (c) c.rig.feel('cheer', 1700).do(move).do('sparkle'); return false; }
+    if (!canShow()) { const c = liveCoach(); if (c) c.rig.feel('cheer', 1700).do(move); return false; }
     const [first, ...more] = msgs.slice(0, 3).map(([, t]) => t), fit = ks.includes('level') && newOutfit();
     if (fit) more.push(`I’ve got a new outfit: ${OUTFITS[fit].name}! Tap me, then Dress me up.`);
-    return say({t:first, lines:more, mood:'cheer', act:[move, 'sparkle'], prio:3, ttl:8000});
+    return say({t:first, lines:more, mood:'cheer', act:move, prio:3, ttl:8000});
   });
   $('lSound').addEventListener('change', e => { S.prefs.sound = e.target.checked ? 'on' : 'off'; putPrefs(); sfx('right'); });
   $('lBuddy').addEventListener('change', e => {
     S.prefs.buddy = e.target.checked ? 'on' : 'off'; putPrefs(); renderBuddy();
-    if (e.target.checked) setTimeout(() => say({t:'Hello again!', d:'Tap me any time.', mood:'hi', act:'wave', ttl:5000}), 500);
+    if (e.target.checked) setTimeout(() => say({t:'Hello, I’m back!', d:'Tap me any time.', mood:'hi', act:'wave', ttl:5000}), 500);
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(greet, 900); });
   onEnter('today', () => setTimeout(greet, 900));

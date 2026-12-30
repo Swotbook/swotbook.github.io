@@ -86,7 +86,7 @@ const notesBody = () => `<div class="mk-scan">
       <label class="filebtn">${M.pics.length ? 'Add another photo' : 'Scan photos or choose a PDF'}<input type="file" id="mkPic" accept="image/*,application/pdf,.pdf" multiple ${M.busy ? 'disabled' : ''}></label>
       ${M.pics.length ? `<ul class="mk-pics">${M.pics.map((p, i) => `<li><img src="${p.url}" alt="Photo ${i + 1}"><button type="button" class="mk-rm" data-mkrm="${i}" aria-label="Remove photo ${i + 1}" ${M.busy ? 'disabled' : ''}>×</button></li>`).join('')}</ul>` : ''}
     </div>
-    <textarea id="mkText" rows="7" aria-label="Your notes" placeholder="Or paste your notes, a Quizlet or Anki set, or a friend’s deck link.&#10;Osmosis is water moving across a partially permeable membrane.&#10;Catalyst – speeds up a reaction" ${M.busy ? 'readonly' : ''}>${esc(M.text)}</textarea>
+    <textarea id="mkText" rows="7" aria-label="Your notes" placeholder="Or paste your notes, a Quizlet or Anki set, or a friend’s deck link.&#10;Osmosis is water moving across a partially permeable membrane.&#10;Catalyst: speeds up a reaction" ${M.busy ? 'readonly' : ''}>${esc(M.text)}</textarea>
     ${go(M.pics.length && !(claude() && imgMax > 0) ? 'Read photos and make cards' : 'Make cards')}`;
 /* with Claude: it looks the video up, or follows the transcript. Without: a box to write notes in while you watch */
 const videoBody = () => !M.v ? '' : claude() ? `
@@ -96,13 +96,13 @@ const videoBody = () => !M.v ? '' : claude() ? `
       <ol><li>Open the video on YouTube on a computer.</li><li>Under it, press <b>…more</b>, then <b>Show transcript</b>.</li><li>Select all of the transcript, copy it, and paste it here.</li></ol>
       <textarea id="mkText" rows="6" aria-label="The video’s transcript" placeholder="Paste the transcript here" ${M.busy ? 'readonly' : ''}>${esc(M.text)}</textarea></details>
     ${go('Make notes and cards')}` : `
-    <label class="mk-pad">Your notes<textarea id="mkText" rows="11" placeholder="Write while you watch.&#10;Enzyme – a biological catalyst&#10;Active site – where the substrate binds">${esc(M.text)}</textarea></label>
-    <p class="note">Lines like “Enzyme – a biological catalyst” become cards. <button type="button" class="ghost x" id="mkTime" ${videoTime() == null ? 'hidden' : ''}>Add the time</button></p>
+    <label class="mk-pad">Your notes<textarea id="mkText" rows="11" placeholder="Write while you watch.&#10;Enzyme: a biological catalyst&#10;Active site: where the substrate binds">${esc(M.text)}</textarea></label>
+    <p class="note">Lines like “Enzyme: a biological catalyst” become cards. <button type="button" class="ghost x" id="mkTime" ${videoTime() == null ? 'hidden' : ''}>Add the time</button></p>
     ${go('Make cards')}`;
 const out = () => {
   if (!M.cards) return '';
   const vid = M.mode === 'video', n = count(), some = M.cards.length, can = n || kept();
-  if (!some && !vid) return '<p class="note mk-none">No cards found in that. Notes work best as “term – meaning” lines, or sentences such as “Osmosis is the movement of water…”.</p>';
+  if (!some && !vid) return '<p class="note mk-none">No cards found in that. Notes work best as “term: meaning” lines, or sentences such as “Osmosis is the movement of water…”.</p>';
   return `<div class="panel mk-out">
     ${vid && M.notes ? `<div class="mk-nt"><div class="secthead"><h3>Notes</h3><button type="button" class="ghost x" id="mkNt">${M.edit ? 'Done' : 'Edit'}</button></div>
       ${M.v?.web ? `<p class="note">Written by Claude from what it found about this video, not from watching it. Check them against the video.${M.src.length ? ` Sources: ${M.src.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title || s.url.replace(/^https:\/\/(?:www\.)?([^/]+).*/, '$1'))}</a>`).join(', ')}` : ''}</p>` : ''}
@@ -111,7 +111,7 @@ const out = () => {
     <p class="note">${M.over ? `That’s ${M.over} cards, so here are the first ${MAX_CARDS}. Add these, then paste the rest. ` : ''}Untick any you don’t want, and fix any words. Short answers are easiest to remember.</p>
     <ol class="mk-list">${M.cards.map((c, i) => `<li class="${c.dup ? 'dup' : ''}"><input type="checkbox" data-mk="${i}" ${c.on ? 'checked' : ''} aria-label="Keep card ${i + 1}">
       <div><textarea class="mk-q" data-mkq="${i}" rows="1" maxlength="${MAX_Q}" aria-label="Card ${i + 1} question">${esc(c.q)}</textarea><textarea class="mk-a" data-mka="${i}" rows="1" maxlength="${MAX_A}" aria-label="Card ${i + 1} answer">${esc(c.a)}</textarea>${c.dup ? '<em>Already in this deck</em>' : ''}</div></li>`).join('')}</ol>`
-      : `<h3 class="mk-n">Save your notes</h3><p class="note">${M.only ? 'You can add cards to the deck whenever you like.' : 'There were no cards in those. “Enzyme – a biological catalyst” makes one. Save the notes, and you can add cards to the deck yourself.'}</p>`}
+      : `<h3 class="mk-n">Save your notes</h3><p class="note">${M.only ? 'You can add cards to the deck whenever you like.' : 'There were no cards in those. A line like “Enzyme: a biological catalyst” makes one. Save the notes, and you can add cards to the deck yourself.'}</p>`}
     ${where()}
     <div class="row mk-addbar"><button type="button" id="mkAdd" ${can ? '' : 'disabled'}>${esc(addText(n))}</button></div>
   </div>`;

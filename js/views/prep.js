@@ -13,7 +13,6 @@ import { go, setGuard, setNavFor, onEnter } from '../router.js';
 import { celebrate, notice } from '../xp.js';
 import { nowOf } from '../journey.js';
 import { graded } from './goals.js';
-import { confetti } from '../motion.js';
 import { sfx } from '../sound.js';
 import { startSession, startLearn } from './study.js';
 import { startQuiz, quizCards } from './quiz.js';
@@ -67,7 +66,7 @@ function steps(p, ids, c, n) {
 }
 /* how it's going, in a line: the new cards have to be met with a day to spare to go over them */
 function pace(c, n) {
-  if (!n) return 'A look over the ones you find hardest is all you need now. Good luck!';
+  if (!n) return 'A look over the ones you find hardest is all you need now, so good luck!';
   if (c.l === c.n) return 'You know them all. Keep up your reviews and you’re ready.';
   if (!c.nw) return `You’ve seen them all. ${c.due ? 'Review what’s due today to make them stick.' : 'Keep up your reviews to make them stick.'}`;
   const a = Math.ceil(c.nw / Math.max(1, n - 1)), left = `${c.nw} new one${c.nw === 1 ? '' : 's'} to learn`;
@@ -143,8 +142,8 @@ function save(btn) {
   if (bad) { $('prE').textContent = bad[0]; $(bad[1]).focus(); return; }
   const had = nowOf(p.k)?.g, first = !isMarked(resultOf(p.id)), r = record(p, F, s, m); change(p.id, {ask:undefined}); P.f = null; document.activeElement?.blur(); refresh(); sfx('tick');
   scrollTo({top:0, behavior:'instant'}); $('prT')?.focus({preventScroll:true});
-  const at = $('prBox').querySelector('.pp-r .big'), up = graded(p.k, had, at); celebrate(up);   // has your grade gone up?
-  if (first) { emit('mock-done', {pct:pct(r), paper:true, test:p.c === 'test'}); if (pct(r) >= 70 && at && !up.length) confetti(at, 24); }
+  celebrate(graded(p.k, had));   // has your grade gone up?
+  if (first) emit('mock-done', {pct:pct(r), paper:true, test:p.c === 'test'});
 }
 /* no mark yet: keep the topics, and ask again in a few days */
 function wait() {

@@ -20,7 +20,7 @@ import { unset, optionMenu } from './options.js';
 import { formulaeLink } from './formulae.js';
 import { logTime } from './today.js';
 import { renderDay } from './dayplan.js';
-import { confetti, reduced } from '../motion.js';
+import { reduced } from '../motion.js';
 import { xpNow, gain, notice } from '../xp.js';
 import { sfx } from '../sound.js';
 import { common } from '../local.js';
@@ -166,7 +166,7 @@ function tick() {
 /* time's up: pens down, until you choose to carry on */
 function pens(now) {
   if ($('mmIn')) $('mmIn').readOnly = !M.over; if (M.over) { $('mmPens').innerHTML = '<p class="note overnote">Writing on in overtime. Your result will show how far over you went.</p>'; return; }
-  $('mmPens').innerHTML = `<div class="pens" role="alert"><span>Time’s up. Pens down.</span><div class="row"><button type="button" id="mmMark">Mark my paper</button><button type="button" class="ghost" id="mmMore">Keep writing</button></div></div>`;
+  $('mmPens').innerHTML = `<div class="pens" role="alert"><span>Time’s up, so pens down.</span><div class="row"><button type="button" id="mmMark">Mark my paper</button><button type="button" class="ghost" id="mmMore">Keep writing</button></div></div>`;
   if (now) { $('mmMark').focus({preventScroll:true}); show(); }
 }
 /* make sure it's seen, even when writing further down the page */
@@ -274,7 +274,7 @@ export async function openResult(id, back) { const z = S.qz.find(x => x.id === i
 function showResult(z, b) {
   R = z; view = 'result'; drawResult(!!b); go('mock'); toTop(box()); $('mmBig').focus({preventScroll:true});
   if (!b) return;
-  const pct = Math.round(z.s / z.m * 100); gain(b, $('mmBig')); emit('mock-done', {pct}); if (pct >= 70) confetti($('mmBig'), 24);
+  gain(b, $('mmBig')); emit('mock-done', {pct:Math.round(z.s / z.m * 100)});
 }
 /* your answer to one of a paper's questions, if you got to it */
 const goAt = (z, i) => S.exq.find(a => a.q === z.q[i][0] && a.at === z.at)?.id;
@@ -317,7 +317,7 @@ export function initMock() {
       else if (d.pap != null) { setPaper(O.k, d.pap); renderSet(); }
       else if (x.id === 'mmStart') start();
       else if (x.id === 'mmGo') resumeMock();
-      else if (x.id === 'mmBin') { const was = M; stopAll(); M = null; keep(); renderSet(); sfx('off'); notice('Thrown away.', () => { M = was; keep(); if (view === 'set') renderSet(); }); }
+      else if (x.id === 'mmBin') { const was = M; stopAll(); M = null; keep(); renderSet(); sfx('off'); notice('That paper’s thrown away.', () => { M = was; keep(); if (view === 'set') renderSet(); }); }
     } else if (view === 'paper') {
       if (M.state === 'mark' && sheetClick(cur, x, 'mm', drawSheet, (me => () => view === 'paper' && M?.state === 'mark' && M.i === me)(M.i))) return;
       if (d.mi != null) move(+d.mi);

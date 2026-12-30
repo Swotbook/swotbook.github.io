@@ -208,7 +208,7 @@ export function initPage(o) {
     else if (b.id === 'dkLook' && pasted) { const x = pasted; pasted = null; X.make(id, {text:x.t, ...(x.cards.length > 1 ? {cards:x.cards} : {})}); }
     else if (b.dataset.edit) edit(b.dataset.edit);
     else if (b.id === 'edOk') endEdit();
-    else if (b.id === 'edDel') { const c = P.ed; P.ed = ''; const undo = deleteCard(c); renderPage(true); refresh(); sfx('off'); notice('Card deleted.', () => { undo(); refresh(); }); }
+    else if (b.id === 'edDel') { const c = P.ed; P.ed = ''; const undo = deleteCard(c); renderPage(true); refresh(); sfx('off'); notice('That card’s deleted.', () => { undo(); refresh(); }); }
     else if (b.id === 'dkShare') share();
     else if (b.id === 'dkLnk') sendDeck();
     else if (b.id === 'dkTxt') copy(deckText(id), $('dkSaid'), 'Copied. It pastes into Swotbook or Quizlet as cards.');
@@ -216,7 +216,7 @@ export function initPage(o) {
     else if (b.id === 'dkEdX') { P.head = false; renderPage(true); $('dkEdit')?.focus(); }
     else if (b.id === 'dkDel') {
       if (!P.sure && deck(id).cards.length) { P.sure = true; renderPage(true); $('dkDel').focus(); return; }
-      const n = topicLabel(id), undo = deleteDeck(id); leavePage(); X.gone(); refresh(); sfx('off'); notice(`Deleted ${n}.`, () => { undo(); refresh(); });
+      const n = topicLabel(id), undo = deleteDeck(id); leavePage(); X.gone(); refresh(); sfx('off'); notice(`You’ve deleted ${n}.`, () => { undo(); refresh(); });
     }
     else if (b.dataset.tab) { saveNotes(); keepEdit(); P.tab = b.dataset.tab; P.nt = false; renderPage(true); $('dkTabs').querySelector('[aria-pressed=true]')?.focus({preventScroll:true}); }
     else if (b.id === 'ntEdit') { P.nt = true; renderPage(true); const t = $('ntText'); t.focus(); t.setSelectionRange(0, 0); t.scrollTop = 0; }

@@ -59,7 +59,6 @@ const MOODS = {
   read:{o:.8, s:.05, sm:.62, bL:.3, bR:.3, bt:.2, bl:.35, hp:10, tp:.3, g:[0, 1], h:['book', 'book']},
 };
 for (const k in MOODS) MOODS[k] = {...BASE, ...MOODS[k]};
-export const PIP_MOODS = Object.keys(MOODS);
 const FACE = ['o', 's', 'cl', 'pu', 'sm', 'mo', 'rd', 'wd', 'bL', 'bR', 'bt', 'bl', 'tp', 'hp'];
 /* places a hand can go: which bone they move with, and where (the right hand's; the left mirrors it) */
 const HANDS = {
@@ -217,7 +216,7 @@ class Rig {
   /* the usual mood, to go back to */
   rest(m) { this.base = MOODS[m] ? m : 'idle'; if (!this.until && !this.asleep) this.mood = this.base; return this.touch(); }
   /* hop, jump, flip, wobble, shake, nod, wave, giggle, dizzy, startle, stretch, yawn, clap, glance, tilt, blink, tap, chin
-     or an effect: sparkle, heart, sweat, bang (!), ask (?), z */
+     or an effect: heart, sweat, bang (!), ask (?), z */
   do(a, o = {}) {
     if (reduced()) return this;
     const s = this.s, now = performance.now();
@@ -229,7 +228,7 @@ class Rig {
     else if (a === 'nod') { s.nod.v += 210; this.later(270, () => { s.nod.v += 190; }); }
     else if (a === 'wave') this.waveTo = now + (o.ms || 1500);
     else if (a === 'giggle') for (let i = 0; i < 3; i++) this.later(i * 290, () => { this.jump(4.5); s.ln.v += i % 2 ? -80 : 80; });
-    else if (a === 'dizzy') { this.dizzyTo = now + 2300; this.fx('stars'); }
+    else if (a === 'dizzy') this.dizzyTo = now + 2300;
     else if (a === 'startle') { this.jump(10); s.tv.v += 500; this.fx('bang'); }
     else if (a === 'stretch') { this.gest = {k:'stretch', to:now + 1300}; s.sq.t = -.08; }
     else if (a === 'yawn') { this.gest = {k:'yawn', to:now + 1900}; }
@@ -738,18 +737,13 @@ class Rig {
   fx(kind) {
     if (reduced() || !this.vis) return;
     const add = (d, life, f, delay = 0) => this.parts.push({...d, kind, t0:performance.now() + delay, life, f});
-    if (kind === 'sparkle') for (let i = 0; i < 5; i++) {
-      const a = (-168 + i * 39 + rnd(-10, 10)) * PI / 180, r = rnd(54, 66), x = 60 + cos(a) * r, y = 60 + sin(a) * r * .92, sc = rnd(.75, 1.2);
-      add({p:STAR, c:'#f5b301'}, 750, k => [x, y - 6 * k, sc * 1.15 * sin(PI * k), 100 * k, 1], i * 65);
-    }
-    else if (kind === 'heart') for (let i = 0; i < 3; i++) {
+    if (kind === 'heart') for (let i = 0; i < 3; i++) {
       const x = 60 + (i - 1) * 16 + rnd(-4, 4), w = rnd(.6, 1.2) * (i % 2 ? 1 : -1);
       add({p:HEART, c:'#ff5f7e'}, 1300, k => [x + 5 * w * sin(k * 7), 14 - 36 * k, min(1, k * 6) * (1 - .35 * k), 0, fade(k, .08, .7)], i * 200);
     }
     else if (kind === 'sweat') add({p:DROP, c:'#8ecbff'}, 1200, k => [96 + 2 * k, 34 + 16 * ease(k), min(1, k * 7), 0, fade(k, .05, .75)]);
     else if (kind === 'bang' || kind === 'ask') add({txt:kind === 'bang' ? '!' : '?', c:'#f5a000', size:23}, 1100, k => [99, 18, pop(k), 12 * (1 - min(1, k * 4)), fade(k, .02, .8)]);
     else if (kind === 'z') add({txt:'z', c:'#8a90a0', size:16}, 2400, k => [90 + 14 * k, 36 - 28 * k, .55 + .7 * k, 0, fade(k, .2, .6)]);
-    else if (kind === 'stars') for (let i = 0; i < 3; i++) add({p:STAR, c:'#f5b301'}, 2300, k => { const a = k * 15 + i * 2.094; return [60 + 30 * cos(a), 14 + 8 * sin(a), .7, 0, fade(k, .08, .85)]; });
     else if (kind === 'dust') for (let i = 0; i < 6; i++) { const d = i % 2 ? 1 : -1, v = rnd(14, 34) * d, r = rnd(3, 5.5); add({p:PUFF, c:'#b9bdc8'}, rnd(380, 560), k => [60 + d * 16 + v * ease(min(1, k * .6 + .3)), FOOT - 2 - r * .5 - 5 * k, r / 6 * (.6 + .7 * k), 0, .55 * (1 - k)]); }
     this.touch();
   }
@@ -767,7 +761,7 @@ class Rig {
 }
 const s_ = v => clamp(v, -30, 30) * .02;
 const smoothstep = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const STAR = 'M0-7C.8-2.2 2.2-.8 7 0 2.2 .8 .8 2.2 0 7-.8 2.2-2.2 .8-7 0-2.2-.8-.8-2.2 0-7Z', HEART = 'M0 5.5C-7 1-8-4.5-4.3-6.3-2.2-7.3-.6-6.2 0-4.8.6-6.2 2.2-7.3 4.3-6.3 8-4.5 7 1 0 5.5Z', DROP = 'M0-7C-2.4-3-4-.6-4 1.6A4 4 0 0 0 4 1.6C4-.6 2.4-3 0-7Z', PUFF = 'M-6 0A6 6 0 1 0 6 0 6 6 0 1 0-6 0Z';
+const HEART = 'M0 5.5C-7 1-8-4.5-4.3-6.3-2.2-7.3-.6-6.2 0-4.8.6-6.2 2.2-7.3 4.3-6.3 8-4.5 7 1 0 5.5Z', DROP = 'M0-7C-2.4-3-4-.6-4 1.6A4 4 0 0 0 4 1.6C4-.6 2.4-3 0-7Z', PUFF = 'M-6 0A6 6 0 1 0 6 0 6 6 0 1 0-6 0Z';
 /* pictures for browsers without 3D */
 const pics = {};
 function still(k, then) { let p = pics[k]; if (!p) { p = pics[k] = new Image(); p.src = new URL(`../img/pet-${k}.webp`, import.meta.url).href; } if (p.complete && p.naturalWidth) return p; p.addEventListener('load', then, {once:true}); return null; }

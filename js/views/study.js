@@ -7,7 +7,7 @@ import { SUBJ } from '../course.js';
 import { S, putSrs, putStats, refresh, topicLabel } from '../store.js';
 import { buildQueue, recap, queueSize, schedule, isNew, dayStat, ivl, short, brief, deck, newCards, learnNext, batch } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
-import { confetti, reduced, ring } from '../motion.js';
+import { reduced, ring } from '../motion.js';
 import { logTime } from './today.js';
 import { nextButton } from './dayplan.js';
 import { greenAsk } from './goals.js';
@@ -177,7 +177,6 @@ function rate(g, swiped) {
   ss.undo = {c, q:[...ss.q], step:{...ss.step}, rev:!see, srs:S.srs[c.id], d, day:S.stats.days[d], seen:new Set(ss.seen), n:ss.n, ok:ss.ok, miss:[...ss.miss]};
   if (!swiped) leave(g === 1 ? -1 : 1);
   ss.q.shift(); delete ss.step[c.id];
-  if (g >= 3) confetti(b, g === 4 ? 18 : 12);
   recordReview(c, g, b);
   if (!ss.seen.has(c.id)) { ss.seen.add(c.id); ss.n++; if (g >= 3) ss.ok++; }
   emit('card-rated', {g, at:ss.n, of:ss.of});

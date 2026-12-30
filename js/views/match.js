@@ -5,7 +5,7 @@ import { $, emit, esc, uid, T0 } from '../util.js';
 import { S, put, refresh, topicLabel } from '../store.js';
 import { poolFor, scIds, short, brief, shuffle } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
-import { reduced, confetti } from '../motion.js';
+import { reduced } from '../motion.js';
 import { xpNow, gain, matchLeft } from '../xp.js';
 import { sfx } from '../sound.js';
 import { show, lines } from '../maths.js';
@@ -75,10 +75,10 @@ function finish() {
   setTimeout(() => {
     if (!M?.ms) return;
     $('mtBox').innerHTML = `<div class="qcard mt-end"><p class="note">${best && old ? 'New best time' : best ? 'Your first time on this one' : `Best ${secs(old)}`}</p>
-      <h2 id="mtDone" tabindex="-1">${secs(M.ms)}</h2><p class="note">${M.slips ? `${M.slips} ${M.slips === 1 ? 'slip' : 'slips'}, ${M.slips * 2} seconds added.` : 'No slips.'}${x ? ` +${x} XP` : ''}</p>
+      <h2 id="mtDone" tabindex="-1">${secs(M.ms)}</h2><p class="note">${M.slips ? `${M.slips} ${M.slips === 1 ? 'slip' : 'slips'}, ${M.slips * 2} seconds added.` : 'You didn’t slip once.'}${x ? ` +${x} XP` : ''}</p>
       ${weak.length ? `<h3>Worth another look</h3><ul class="mt-weak">${weak.map(c => `<li><b>${show(c.q, c.k)}</b><span>${lines(short(c), c.k)}</span></li>`).join('')}</ul>` : ''}
       <div class="row"><button type="button" id="mtAgain">Play again</button><button type="button" class="ghost" id="mtBack">Done</button></div></div>`;
-    $('mtDone').focus({preventScroll:true}); if (best) { confetti($('mtDone'), 22); sfx('level'); } else sfx('goal');
+    $('mtDone').focus({preventScroll:true}); sfx(best ? 'level' : 'goal');
     gain(b, $('mtDone')); refresh(); emit('match-done', {best:best && !!old, slips:M.slips});
   }, reduced() ? 0 : 420);
 }

@@ -180,7 +180,7 @@ export default {
 ["Exam stress strengthens immunity (Kiecolt-Glaser).","Daily hassles lower blood pressure (Kanner).","Type A people rarely fall ill (Friedman)."],
 ["Cortisol, adrenaline, noradrenaline.","Commitment, challenge, control.","Alarm, resistance, exhaustion."],
 ["Self-report (BSRI, F-scale) and brain scans.","Drug trials (BZs) and biofeedback machines.","Interviews with family (SRRS) and reaction times."],
-["Relaxed, patient, easy-going → good health.","Quiet, unassertive, hides feelings → cancer.","Competitive, impatient, hostile → better immunity."],
+["Relaxed, patient, easy-going → good health.","Agreeable, unassertive, hides feelings → cancer.","Competitive, impatient, hostile → better immunity."],
 ["The 3 Cs: calm, confidence, courage.","The 3 Cs: cortisol, conflict, coping.","The 3 Cs: consistency, commitment, compromise."],
 ["Flooding, hypnosis, token economies.","Life changes, daily hassles, the SRRS.","Alarm, resistance, exhaustion."],
 ["Commitment, challenge, control.","Financial, medical, physical.","Mutual, societal, reciprocal."],

@@ -1,10 +1,10 @@
 /* Quick checks to run before putting anything live:
      node tools/check.mjs           everything, in a few seconds
-     node tools/check.mjs cards     only the parts named: code, cards, questions, practice, marking, release
+     node tools/check.mjs cards     only the parts named: code, look, cards, questions, practice, marking, release
    Nothing to install, and nothing leaves this computer. It reads all the code, every card, every exam question and every kind of
    practice question, marks a pile of answers, and says what's wrong. tools/test/walk.mjs is the one that needs a browser. */
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFile, execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
-import './nodom.mjs';
+import './nodom.mjs'; import { look } from './look.mjs';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const SUBJECTS = {ma:'maths', ph:'physics', ch:'chemistry', bi:'biology', ge:'geography', ps:'psychology'}, load = f => import(`../js/${f}.js`);
 const walk = dir => fs.readdirSync(path.join(ROOT, dir), {withFileTypes:true}).flatMap(d => d.isDirectory() ? walk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]);
@@ -26,6 +26,17 @@ const CHECKS = {
     const seen = new Set(); (function follow(f) { if (seen.has(f)) return; seen.add(f); for (const m of read(f).matchAll(/^(?:import|export)\b(?:[^;'"]*?\bfrom)?\s*['"](\.[^'"]+\.js)['"]/gm)) follow(path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1]))); })('js/maths.js');
     if (seen.has('js/typed.js')) say('code', 'js/maths.js leads to js/typed.js, which would then load first and stop the page');
     return `${files.length} files of code`;
+  },
+
+  /* nothing on it that makes a site look like nobody wrote it (tools/look.mjs), and the intro page's flashcards are real ones */
+  async look() {
+    const code = walk('js').filter(f => f.endsWith('.js') && !f.startsWith('js/lib/')), pages = ['index.html', 'privacy.html', '404.html', ...['supabase', 'move', 'Swotbook', 'revise'].flatMap(walk).filter(f => f.endsWith('.html'))];
+    const what = look({read, code, pages, say:m => say('look', m)}), { TRY } = await load('views/intro');
+    for (const [k, L] of Object.entries(TRY)) {
+      const all = new Set(); (function every(x) { if (Array.isArray(x)) { if (typeof x[0] === 'string') all.add(x.filter(v => typeof v === 'string').join('\n')); x.forEach(every); } else if (x && typeof x === 'object') { if (typeof x.q === 'string') all.add(Object.values(x).filter(v => typeof v === 'string').join('\n')); Object.values(x).forEach(every); } })(Object.values(await load(`data/cards-${SUBJECTS[k]}`)));
+      for (const [, q, a] of L) if (![...all].some(t => { const p = t.split('\n'); return p[0] === q && p.includes(a); })) say('look', `the intro page has a ${SUBJECTS[k]} card that isn’t in the decks: ${q}`);
+    }
+    return what;
   },
 
   /* three different wrong answers each, nothing asked twice in a topic, and every board's lists point at cards that are there */

@@ -4,7 +4,7 @@ import { $, esc, dayDiff, hrs, uid, T0, draw } from '../util.js';
 import { SUBJ, KEYS, topicRef, topicGroups } from '../course.js';
 import { S, put, refresh, label } from '../store.js';
 import { weekOf, nextExam, examList, weekTarget } from '../derive.js';
-import { forget, confetti, reduced } from '../motion.js';
+import { forget, reduced } from '../motion.js';
 import { renderXPHeader, xpNow, gain, notice } from '../xp.js';
 import { coming, upRow } from './calendar.js';
 import { openAdd } from './add.js';
@@ -51,10 +51,10 @@ export function renderToday() {
     <p class="note">${low ? `Least time so far: ${esc(SUBJ[low].name)}.` : 'What you do in Swotbook adds itself here. Log anything you do elsewhere.'}</p>${goalRow()}`);
 }
 
-/* homework ticked off: a check and a little burst, then the row leaves */
-export function tickDone(li, box) {
+/* homework ticked off: a check, then the row leaves */
+export function tickDone(li) {
   if (reduced()) { refresh(); return; }
-  li.classList.add('ticked'); confetti(box, 12);
+  li.classList.add('ticked');
   setTimeout(refresh, 520);
 }
 

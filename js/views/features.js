@@ -101,7 +101,7 @@ const LIST = () => [
   ['Make it yours', [
     ['Study buddy', 'Your buddy lives in the bottom corner, cheers you on and reacts to every answer. Tap it for a one-card quiz, what to do next, or how you’re doing. Pick it up and let go: it drops to the floor, by parachute from high up, and walks home.', 'buddy'],
     ['Choose your buddy', 'Pip the sprout, Biscuit the cat or Fig the dragon. Your buddy grows from a baby to wise as you revise, faster on a streak.', 'pet'],
-    ['Buddy outfits', 'Level up to unlock a graduation cap, glasses, headphones and more for your buddy.', 'wear'],
+    ['Buddy outfits', 'A graduation cap, glasses, headphones and more for your buddy to wear as you go up the levels.', 'wear'],
     ['Sounds', 'Little sounds that follow how you’re doing: runs of right answers climb, and so do your marks. Turn them off in Settings.', 'look'],
     ['Appearance', 'Dark mode, accent colour, heading font and text size.', 'look'],
     ['Targets and timers', 'Your daily XP goal, weekly hours, new cards a day and focus timer length.', 'goals'],

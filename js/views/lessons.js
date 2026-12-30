@@ -78,7 +78,7 @@ function save() {
 }
 function remove() {
   const was = S.prefs.les; F.new = false; draft = null; delete S.prefs.les; putPrefs(); shut(); refresh(); sfx('off');
-  notice('Lessons removed.', () => { S.prefs.les = was; putPrefs(); refresh(); });
+  notice('Your lessons are removed.', () => { S.prefs.les = was; putPrefs(); refresh(); });
 }
 const shut = () => popDown(dlg);
 

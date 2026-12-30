@@ -142,7 +142,7 @@ export default {
     ["How can you make a stationary sound wave?","Point a loudspeaker at a wall: the sound meets its own reflection."],
     ["Two polarising filters at right angles: what gets through?","None: the second blocks all that the first lets through."],
     ["How do you get two coherent sources from one lamp?","Shine it through a single slit, then a double slit."],
-    ["Two speakers play the same steady note. What do you hear as you walk past?","Loud, quiet, loud: the waves add, then cancel, then add again."],
+    ["Two speakers play the same steady note. What do you hear as you walk past?","Loud, faint, loud: the waves add, then cancel, then add again."],
     ["When does a wave spread out most at a gap?","When the gap is about one wavelength wide."],
     ["White light through a single slit: what do you see?","White centre, then spectra on each side with red furthest out."],
     ["Where does d sin θ = nλ come from?","Neighbouring slits have a path difference of d sin θ, which must be nλ."],

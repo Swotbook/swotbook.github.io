@@ -10,7 +10,6 @@ import { SCALE, rank, aimOf, setAim, hasAim, why, setWhy, gradesOf, nowOf, setGr
 import { paperName, pct, dayOf } from '../papers.js';
 import { allOver } from '../prep.js';
 import { celebrate, notice } from '../xp.js';
-import { confetti } from '../motion.js';
 import { go, popUp, popDown } from '../router.js';
 import { sfx } from '../sound.js';
 import { openPapers } from './questionbank.js';
@@ -100,7 +99,7 @@ export function openGoal(k) { if (!SUBJ[k]) return; F = {k, had:nowOf(k)?.g, was
 const close = () => popDown(dlg);
 /* however it was closed: if the grade you've added is better than the last one, that's worth a cheer. Putting right one you typed
    earlier today isn't */
-function closed() { const {k, had, was} = F || {}; F = null; if (k && nowOf(k)?.g !== had) celebrate(graded(k, was, document.querySelector(`[data-glk="${k}"] .gl-o`))); }
+function closed() { const {k, had, was} = F || {}; F = null; if (k && nowOf(k)?.g !== had) celebrate(graded(k, was)); }
 
 function next() {
   if (!F.i) {
@@ -111,21 +110,20 @@ function next() {
   for (const k of KEYS) { if ((F.aim[k] || '') !== aimOf(k)) setAim(k, F.aim[k]); const n = nowOf(k), g = F.now[k]; if (g && (F.got || g !== n?.g)) setGrade(k, g); else if (!g && n && !n.s && n.d === T0()) setGrade(k, ''); if (F.got) up.push(...graded(k, n?.g)); }
   if (F.why.trim() !== why()) setWhy(F.why);
   const {first} = F; F = null; close(); refresh(); if (up.length) celebrate(up); else sfx('goal'); if (document.body.dataset.tab !== 'exams') go('exams'); scrollTo({top:0, behavior:'instant'});
-  if (first) { const at = $('exGoals').querySelector('.gl-a,.gl-o'); if (at) confetti(at, 24); emit('goals-set'); }
+  if (first) emit('goals-set');
 }
 
 /* ---------- saying so ---------- */
 /* a topic you've just rated green: how this week's going, if you've set your goals */
-export function greened(id, at) {
+export function greened(id) {
   const w = hasAim() && thisWeek(); sfx('green'); if (!w || w.kind !== 'topics') return;
-  if (w.got === w.n) { celebrate([['topics', `That’s this week’s goal: ${w.n === 1 ? 'one topic' : w.n + ' topics'} turned green.`]]); if (at) confetti(at, 24); }
+  if (w.got === w.n) celebrate([['topics', `That’s this week’s goal: ${w.n === 1 ? 'one topic' : w.n + ' topics'} turned green.`]]);
   else if (w.got < w.n) notice(`${topicLabel(id)} is green. That’s ${w.got} of this week’s ${w.n}.`);
 }
 /* a grade has been added: was is the one you had before it. What to celebrate, if it's gone up (for celebrate() in js/xp.js) */
-export function graded(k, was, at) {
+export function graded(k, was) {
   const n = nowOf(k)?.g, a = aimOf(k); if (!was || !n || rank(n) <= rank(was)) return [];
   const hit = a && rank(n) >= rank(a) && rank(was) < rank(a), left = toGo(k), name = SUBJ[k].name;
-  if (at) confetti(at, hit ? 40 : 20);
   return [hit ? ['level', `You’ve got the grade you were aiming for in ${name}: ${/^[AEU]/.test(n) ? 'an' : 'a'} ${n}!`] : ['goal', `Up from ${was} to ${n} in ${name}.${left ? ` ${grades(left)} to go.` : ''}`]];
 }
 /* after a good round on one topic: is it green now? */
@@ -157,6 +155,6 @@ export function initGoals() {
     const b = e.target.closest('[data-goals],[data-goalsno],[data-glk],[data-green]'), D = b?.dataset; if (!b) return;
     if (D.goals != null) openGoals(D.goals === 'got' ? 1 : 0, D.goals === 'got'); else if (D.glk) openGoal(D.glk);
     else if (D.goalsno != null) { S.prefs.aims = 'no'; putPrefs(); refresh(); notice('OK. You can set them any time in Goals and exams.', () => { delete S.prefs.aims; putPrefs(); refresh(); }); }
-    else if (D.green) { const p = b.closest('.gr-ask'), id = D.green; rate({[id]:3}); refresh(); if (p) p.innerHTML = `<span class="dot r3"></span>${esc(topicLabel(id))} is green.`; greened(id, p); }
+    else if (D.green) { const p = b.closest('.gr-ask'), id = D.green; rate({[id]:3}); refresh(); if (p) p.innerHTML = `<span class="dot r3"></span>${esc(topicLabel(id))} is green.`; greened(id); }
   });
 }

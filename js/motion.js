@@ -44,25 +44,6 @@ export function enterPane(pane) {
   animateCounts(pane, true);
 }
 
-/* ---------- a burst of confetti from a point (or an element's centre) ---------- */
-const COLS = ['var(--ma)', 'var(--ph)', 'var(--ge)', 'var(--amb)', 'var(--acc)'];
-export function confetti(at, n = 14) {
-  if (reduced() || !at) return;
-  let x, y;
-  if (at.getBoundingClientRect) { const r = at.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; } else ({x, y} = at);
-  const box = document.createElement('div'); box.className = 'confetti'; box.style.left = x + 'px'; box.style.top = y + 'px';
-  document.body.appendChild(box);
-  for (let i = 0; i < n; i++) {
-    const s = document.createElement('i'), a = Math.PI * 2 * i / n + Math.random() * .5, d = 34 + Math.random() * 38;
-    s.style.background = COLS[i % COLS.length]; box.appendChild(s);
-    s.animate([
-      {transform:'translate(-50%,-50%) scale(1) rotate(0)', opacity:1},
-      {transform:`translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d + 18}px)) scale(.6) rotate(${Math.random() * 360}deg)`, opacity:0}
-    ], {duration:650 + Math.random() * 250, easing:'cubic-bezier(.2,.7,.3,1)', fill:'forwards'});
-  }
-  setTimeout(() => box.remove(), 1000);
-}
-
 /* ---------- sliding highlight behind the selected tab ---------- */
 export function moveTabIndicator(instant) {
   const row = document.querySelector('.navrow'), ind = row?.querySelector('.navind'), b = row?.querySelector('[aria-selected=true]');

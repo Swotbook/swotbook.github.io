@@ -7,7 +7,7 @@ import { $, iso, parseISO, addDays, today, T0 } from './util.js';
 import { SUBJ, KEYS, nextYear } from './course.js';
 import { S } from './store.js';
 import { allCards, learned } from './srs.js';
-import { confetti, reduced, ring, forget, animateCounts } from './motion.js';
+import { reduced, ring, forget, animateCounts } from './motion.js';
 import { sfx, cheer } from './sound.js';
 import { load, keep } from './local.js';
 import { reached } from './journey.js';
@@ -78,25 +78,7 @@ export function summary() {
 /* take this before saving something that earns XP, then hand it to gain() */
 export const xpNow = () => { const s = summary(); return {total:s.total, today:s.today, lv:s.lv, on:s.st.on, bank:s.st.bank}; };
 
-/* ---------- icons (24px, drawn in currentColor) ---------- */
-export const ICON = {
-  ok:'<path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="m6 12.5 4 4 8-9"/>',
-  cal:'<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g>',
-  streak:'<path fill="currentColor" d="M12 2.5c.9 3.6 5.6 6 5.6 11.6a5.6 5.6 0 0 1-11.2 0c0-3 1.5-4.9 3-6.1.1 2 .9 3.3 2.1 3.9-.6-3.4-.3-6.6.5-9.4z"/>',
-  goal:'<g fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></g><circle cx="12" cy="12" r="1.8" fill="currentColor"/>',
-  cards:'<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="8" width="13" height="13" rx="2"/><path d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"/></g>',
-  quiz:'<path fill="currentColor" d="M13.5 2 4.5 13.5h6.2L9.6 22l9.4-12.2h-6.4z"/>',
-  exam:'<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.5l1-4.6L16.2 4.7a2.2 2.2 0 0 1 3.1 3.1L8.1 19z"/><path d="M14.3 6.6l3.1 3.1"/></g>',
-  focus:'<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 2.2M9.5 2.8h5"/></g>',
-  topics:'<path fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12.6l4.4 4.4L19 7.4"/>',
-  hw:'<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4" width="15" height="17" rx="2"/><path d="M9 3v2.5h6V3M8.5 12.5l2.3 2.3 4.7-4.6"/></g>',
-  level:'<path fill="currentColor" d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5-4.9-4.6 6.6-.8z"/>',
-  rest:'<path fill="currentColor" d="M20.3 14.6A8.6 8.6 0 0 1 9.4 3.7a8.6 8.6 0 1 0 10.9 10.9z"/>',
-};
-export const icon = (k, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ''}</svg>`;
-
 /* ---------- badges ---------- */
-const COL = {streak:'var(--amb)', goal:'var(--ge)', cards:'var(--ma)', quiz:'var(--ch)', exam:'var(--ph)', focus:'var(--ps)', topics:'var(--bi)', hw:'hsl(205 70% 78%)'};
 /* [id, name, what it's for, kind, target, how far you are, how to show that] */
 const hours = v => Math.floor(v / 60) + 'h';
 const BADGES = [
@@ -149,13 +131,6 @@ export function badges(s = summary()) {
     return {id, name, what, kind, target, v:Math.min(v, target), got, show:show || (x => fmt(x))};
   });
 }
-/* a badge is a sticker with a scalloped edge */
-const SCALLOP = Array.from({length:16}, (_, i) => { const a = i / 16 * Math.PI * 2; return `<circle cx="${(26 * Math.cos(a)).toFixed(2)}" cy="${(26 * Math.sin(a)).toFixed(2)}" r="5.4"/>`; }).join('');
-export function sticker(b) {
-  const c = COL[b.kind] || 'var(--amb)';
-  return b.got ? `<svg class="stk" viewBox="-33 -33 66 66" aria-hidden="true"><g fill="${c}"><circle r="26.5"/>${SCALLOP}</g><circle r="21.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><g transform="scale(1.3) translate(-12 -12)" color="var(--deep)">${ICON[b.kind]}</g></svg>`
-    : `<svg class="stk off" viewBox="-33 -33 66 66" aria-hidden="true"><circle r="28" fill="none" stroke="hsl(221 25% 78%)" stroke-width="2" stroke-dasharray="4 4"/><g transform="scale(1.3) translate(-12 -12)" color="hsl(221 20% 72%)">${ICON[b.kind]}</g></svg>`;
-}
 
 /* ---------- celebrations ---------- */
 let tbox = null, speaker = null;
@@ -163,12 +138,10 @@ let tbox = null, speaker = null;
 export const setSpeaker = f => { speaker = f; };
 /* one at a time, so they don't pile up over the page. One with others waiting behind it goes sooner */
 const queue = []; let up = null;
-export function toast(text, kind = 'goal') { if (!tbox) return; queue.push([text, kind]); if (up) up.end(); else nextToast(); }
+export function toast(text) { if (!tbox) return; queue.push(text); if (up) up.end(); else nextToast(); }
 function nextToast() {
   if (!queue.length) return;
-  const [text, kind] = queue.shift(), t = document.createElement('div'), t0 = Date.now(); let tm = 0;
-  t.className = 'toast'; t.style.setProperty('--c', COL[kind] || 'var(--amb)');
-  t.innerHTML = `<span class="ti">${icon(kind)}</span><span></span>`; t.lastChild.textContent = text;
+  const t = document.createElement('div'), t0 = Date.now(); let tm = 0; t.className = 'toast'; t.textContent = queue.shift();
   tbox.append(t);
   const end = () => { if (t.classList.contains('out')) return; clearTimeout(tm); tm = setTimeout(() => { t.classList.add('out'); setTimeout(() => { t.remove(); up = null; nextToast(); }, 320); }, Math.max(0, (queue.length ? 2600 : 4600) - (Date.now() - t0))); };
   up = {end}; end();
@@ -176,8 +149,8 @@ function nextToast() {
 /* a short message about a change you made, with Undo when it can be taken back (or another button) */
 export function notice(text, undo, label = 'Undo') {
   if (!tbox) return;
-  const t = document.createElement('div'); t.className = 'toast notice'; t.style.setProperty('--c', 'var(--mint)');
-  t.innerHTML = `<span class="ti">${icon('ok')}</span><span></span>${undo ? `<button type="button" class="t-undo">${label}</button>` : ''}`; t.children[1].textContent = text;
+  const t = document.createElement('div'); t.className = 'toast notice';
+  t.innerHTML = `<span></span>${undo ? `<button type="button" class="t-undo">${label}</button>` : ''}`; t.firstChild.textContent = text;
   if (undo) t.querySelector('.t-undo').addEventListener('click', () => { if (label === 'Undo') sfx('back'); undo(); t.remove(); });
   [...tbox.querySelectorAll('.notice')].forEach(x => x.remove());   // one at a time
   tbox.append(t);
@@ -193,14 +166,13 @@ function floatXP(n, at) {
   el.animate([{transform:'translate(-50%,-20%) scale(.8)', opacity:0}, {transform:'translate(-50%,-110%) scale(1)', opacity:1, offset:.25}, {transform:'translate(-50%,-260%)', opacity:0}],
     {duration:1200, easing:'cubic-bezier(.2,.7,.3,1)', fill:'forwards'}).onfinish = () => el.remove();
 }
-const onScreen = el => { const r = el?.getBoundingClientRect(); return !!r && r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
 
 /* says what's worth celebrating, [[kind, words, 'badge' if it's one], …]: your study buddy does, or toasts while it's off or you're part way through something */
 export function celebrate(msgs) {
   if (!msgs.length) return;
   cheer(['level', 'badge', 'goal', 'streak'].find(s => msgs.some(([k, , b]) => (b || k) === s)) || 'goal');
   if (speaker?.(msgs)) return;
-  msgs.forEach(([k, t]) => toast(t, k));
+  msgs.forEach(([, t]) => toast(t));
 }
 /* call after saving something that earned XP, with xpNow() from just before, and the button pressed. more: anything else to celebrate */
 export function gain(b, at, more = []) {
@@ -209,11 +181,11 @@ export function gain(b, at, more = []) {
   if (n <= 0) return celebrate(more);
   floatXP(n, at);
   const g = goal(), msgs = [...more];
-  if (b.today < g && s.today >= g) { msgs.push(['goal', `Daily goal done: ${fmt(s.today)} XP today.`]); confetti(onScreen($('kRingSvg')) ? $('kRingSvg') : at, 24); }
-  if (s.lv > b.lv) msgs.push(['level', `Level ${s.lv}! ${fmt(s.total)} XP so far.`]);
+  if (b.today < g && s.today >= g) msgs.push(['goal', `Daily goal done: ${fmt(s.today)} XP today.`]);
+  if (s.lv > b.lv) msgs.push(['level', `You’re on level ${s.lv} now, with ${fmt(s.total)} XP.`]);
   if (!b.on && s.st.on) {
     const y = iso(addDays(today(), -1));
-    msgs.push(['streak', s.st.n === 1 ? 'Streak started. Revise tomorrow to make it 2 days.' : `${s.st.n} days in a row${s.st.rest.includes(y) ? ', with a rest day for yesterday' : ''}. See you tomorrow.`]);
+    msgs.push(['streak', s.st.n === 1 ? 'You’ve started a streak. Revise tomorrow to make it 2 days.' : `${s.st.n} days in a row${s.st.rest.includes(y) ? ', with a rest day for yesterday' : ''}. See you tomorrow.`]);
   }
   if (s.st.bank > b.bank) msgs.push(['rest', 'Rest day earned: if you miss a day, it keeps your streak going.']);
   if (seen) {
@@ -243,7 +215,6 @@ export function renderXPHeader(s = summary()) {
   $('kRing').setAttribute('aria-label', `${fmt(s.today)} XP today. Daily goal ${fmt(g)} XP${met ? ', done' : ''}.`);
   $('kStreak').textContent = st.n + (st.n === 1 ? ' day' : ' days');
   $('kStreakSub').textContent = st.on ? 'streak, safe today' : st.n ? 'streak: revise today' : 'start a streak today';
-  $('kStreakBox').classList.toggle('lit', st.on);
 }
 
 /* run once the course is loaded: badges already earned count as seen, so the first visit isn't a flood */
@@ -254,6 +225,6 @@ export function initXP() {
   if (!seen) {
     seen = new Set; const got = KEYS.length ? badges().filter(b => b.got) : [];
     got.forEach(b => seen.add(b.id)); saveSeen();
-    if (got.length) setTimeout(() => toast(`You’ve already earned ${got.length} badge${got.length === 1 ? '' : 's'} from your revision so far. See ${got.length === 1 ? 'it' : 'them'} in Progress.`, 'level'), 1200);
+    if (got.length) setTimeout(() => toast(`You’ve already earned ${got.length} badge${got.length === 1 ? '' : 's'} from your revision so far. See ${got.length === 1 ? 'it' : 'them'} in Progress.`), 1200);
   }
 }

@@ -51,7 +51,7 @@ export function lookPage(q, a, {head, foot}) {
     <div class="mgrid">
       <section><h4 aria-level="2">Your answer<small>${fmtDay(a.d)}${a.t >= 5 ? `, ${dur(a.t)}` : ''}</small></h4>
         ${text ? `<div class="yourans">${typed(a.a, q.k, V)}</div>` : `<p class="onp">${a.w ? 'You did this one on paper.' : 'You didn’t type anything for this one.'}</p>`}
-        ${a.f ? `<p class="aifb"><b>Claude’s feedback.</b> ${lines(a.f, q.k)}</p>` : ''}</section>
+        ${a.f ? `<p class="aifb"><b>Claude’s feedback:</b> ${lines(a.f, q.k)}</p>` : ''}</section>
       <section><h4 aria-level="2">Mark scheme</h4>
         ${T ? '' : '<p class="note">Your ticks weren’t kept for this one.</p>'}
         ${points(q.ms, q, T)}
@@ -59,7 +59,7 @@ export function lookPage(q, a, {head, foot}) {
         <div class="total"><span>Your mark</span><b>${a.s}</b><span>out of ${a.m}</span></div>
         ${missed(q, a).length ? cardButton(q, a) : ''}
         ${q.model ? `<details class="model" open><summary>Model answer</summary>${passage(q.model, q.k, V)}</details>` : ''}
-        ${q.tip ? `<p class="tip"><b>Examiner’s tip.</b> ${show(q.tip, q.k, V)}</p>` : ''}</section>
+        ${q.tip ? `<p class="tip"><b>Examiner’s tip:</b> ${show(q.tip, q.k, V)}</p>` : ''}</section>
     </div>
     <div class="row xfoot">${foot}</div></article>`;
 }

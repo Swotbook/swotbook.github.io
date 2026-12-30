@@ -15,13 +15,13 @@ for (const s of ['2root3', '2 root 3', 'root 12', 'root(12)', 'square root of 12
 /* rounded */
 const v = V(10.9513, 'BC =', 'cm');
 for (const s of ['11.0', '10.95', '10.9513', '11', '11.0 cm', '110 mm', '0.11m', 'BC = 11.0cm', '10.951']) ma(v, s, 'right');
-ma(V(10.73, '', 'cm'), '11', 'near', 'Give it to 3 significant figures.'); ma(V(10.73, '', 'cm'), '10.7', 'right'); ma(V(10.73, '', 'cm'), '10.9', 'near', /Very close/); ma(V(10.73, '', 'cm'), '12', 'wrong'); ma(V(10.73, '', 'cm'), '10.7 s', 'what', /Give it in cm/);
+ma(V(10.73, '', 'cm'), '11', 'near', 'Give it to 3 significant figures.'); ma(V(10.73, '', 'cm'), '10.7', 'right'); ma(V(10.73, '', 'cm'), '10.9', 'near', /very close/); ma(V(10.73, '', 'cm'), '12', 'wrong'); ma(V(10.73, '', 'cm'), '10.7 s', 'what', /Give it in cm/);
 ma(V(41.4096, 'θ =', '°', {dp:1}), '41.4', 'right'); ma(V(41.4096, 'θ =', '°', {dp:1}), '41.4°', 'right'); ma(V(41.4096, '', '°', {dp:1}), '41.4 degrees', 'right'); ma(V(41.4096, '', '°', {dp:1}), '41', 'near', 'Give it to 1 decimal place.'); ma(V(41.4096, '', '°', {dp:1}), '138.6', 'wrong'); ma(V(-2.5099, 'x ='), '-2.51', 'right'); ma(V(-2.5099, 'x ='), 'ln(11)/ln(5)-4', 'right'); ma(V(.05234), '0.0523', 'right'); ma(V(.05234), '.052', 'near'); ma(V(1.3793, '', '', {dp:4}), '1.3793', 'right'); ma(V(1.3793, '', '', {dp:4}), '1.379', 'near', 'Give it to 4 decimal places.'); ma(V(1234.4), '1230', 'right'); ma(V(1234.4), '1200', 'near'); ma(V(1234.4), '1,234', 'right');
 ma(V(407.14, '', '', {dp:0}), '407', 'right'); ma(V(407.6, '', '', {dp:0}), '407', 'near'); ma(V(407.6, '', '', {dp:0}), '410', 'near', 'Give it to the nearest whole number.');
 /* science */
 const w = Q(17432, '', 'W');
 for (const s of ['17400', '17400 W', '17.4 kW', '17,400', '1.74 × 10^4', '1.74x10^4', '1.74 x 10⁴', '1.74e4', '1.74E4W', '17432', '17000', '0.0174 MW', '17.4kW', '17500', '1.7e4']) ph(w, s, 'right');
-ph(w, '17.4', 'wrong', /factor of 1,000/); ph(w, '20000', 'near', /2 significant/); ph(w, '17800', 'near', /Very close/); ph(w, '-17400', 'wrong', 'Right size, wrong sign.'); ph(w, '17400 J', 'what', /Give it in W/); ph(w, '17400 volts', 'what');
+ph(w, '17.4', 'wrong', /factor of 1,000/); ph(w, '20000', 'near', /2 significant/); ph(w, '17800', 'near', /very close/); ph(w, '-17400', 'wrong', 'Right size, wrong sign.'); ph(w, '17400 J', 'what', /Give it in W/); ph(w, '17400 volts', 'what');
 const l = Q(4.86e-7, 'λ =', 'm');
 for (const s of ['4.86e-7', '4.86 x 10^-7', '4.86 x 10-7', '486 nm', '0.486 μm', '0.486um', '4.9 × 10⁻⁷ m', '4.86*10^-7', '4.86×10^(−7)', '.000000486']) ph(l, s, 'right');
 ph(l, '4.86e-9', 'wrong', /factor of 100\b/); ph(l, '4.86e7', 'wrong', /10¹⁴/);

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB" data-v="52">
+<html lang="en-GB" data-v="53">
 <head>
 <meta charset="utf-8">
 <!-- The only places this page may load anything from. Code from anywhere else, or written into the page, won't run (see "Keeping it safe" in README.md) -->
@@ -22,15 +22,15 @@
 <meta property="og:site_name" content="Swotbook">
 <meta property="og:locale" content="en_GB">
 <meta property="og:title" content="Swotbook: free A level revision planner">
-<meta property="og:description" content="Flashcards, exam-style questions with mark schemes and a plan for each day, for AQA, Edexcel and OCR. No account needed.">
+<meta property="og:description" content="Flashcards, exam-style questions with mark schemes and a plan for each day, for AQA, Edexcel and OCR. You don’t need an account.">
 <meta property="og:url" content="https://swotbook.github.io/">
 <meta property="og:image" content="https://swotbook.github.io/img/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Swotbook: revise for your A levels, one topic at a time. The study buddies Biscuit the cat, Pip the sprout and Fig the dragon stand side by side.">
+<meta property="og:image:alt" content="Swotbook: free A level flashcards and exam questions for AQA, Edexcel and OCR. The study buddies Biscuit the cat, Pip the sprout and Fig the dragon stand side by side.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Swotbook: free A level revision planner">
-<meta name="twitter:description" content="Flashcards, exam-style questions with mark schemes and a plan for each day, for AQA, Edexcel and OCR. No account needed.">
+<meta name="twitter:description" content="Flashcards, exam-style questions with mark schemes and a plan for each day, for AQA, Edexcel and OCR. You don’t need an account.">
 <meta name="twitter:image" content="https://swotbook.github.io/img/preview.jpg">
 <meta name="claude:search" content="Swotbook is a free A level revision planner for UK students taking Maths, Physics, Chemistry, Biology, Geography or Psychology with AQA, Edexcel or OCR. It makes a short plan for each day from flashcards that come back just before you’d forget them, timed exam-style questions and mini mocks marked against a mark scheme, and a revision calendar built around your exam dates. You can turn photos or PDFs of your notes into flashcards, rate your confidence topic by topic, and track homework and progress, with an animated study buddy called Pip.">
 <link rel="stylesheet" href="css/style.css">
@@ -154,7 +154,7 @@
   <button type="button" class="findbar" id="findBar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
   <nav class="nav" aria-label="Sections"><div class="navrow" role="tablist" aria-label="Sections">
     <span class="navind" aria-hidden="true"></span>
-    <button type="button" role="tab" data-go="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg><span class="full">Today</span></button>
+    <button type="button" role="tab" data-go="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 6H20M10.5 12H20M10.5 18H20M4 6l1.2 1.2L7.4 5M4 12l1.2 1.2 2.2-2.2M4 18l1.2 1.2 2.2-2.2"/></svg><span class="full">Today</span></button>
     <button type="button" role="tab" data-go="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7.5" width="13.5" height="13" rx="2"/><path d="M7.5 7.5V5.5a2 2 0 0 1 2-2H19a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-2.5"/></svg><span class="full">Flashcards</span><span class="short">Cards</span></button>
     <button type="button" role="tab" data-go="questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span class="full">Questions</span></button>
     <button type="button" role="tab" data-go="subjects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5zm0 0A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span class="full">Subjects</span></button>
@@ -168,7 +168,7 @@
   <div class="side-foot">
   <div class="kpis">
     <div class="kpi kring" id="kRing" role="img" aria-label="XP today"><span id="kRingSvg"></span><div><div class="big" id="kXP" data-count="kXP">0 XP</div><small id="kXPSub">of 100 today</small></div></div>
-    <div class="kpi kstreak" id="kStreakBox"><div class="big"><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.9 3.6 5.6 6 5.6 11.6a5.6 5.6 0 0 1-11.2 0c0-3 1.5-4.9 3-6.1.1 2 .9 3.3 2.1 3.9-.6-3.4-.3-6.6.5-9.4z"/></svg><span id="kStreak" data-count="kStreak">0 days</span></div><small id="kStreakSub">start a streak today</small></div>
+    <div class="kpi"><div class="big"><span id="kStreak" data-count="kStreak">0 days</span></div><small id="kStreakSub">start a streak today</small></div>
     <div class="kpi"><div class="big" id="kExam" data-count="kExam">–</div><small id="kExamSub">add your dates</small></div>
   </div>
   <div class="hacts">
@@ -190,79 +190,40 @@
 <!-- intro -->
 <header class="lp-top"><div class="lp-in">
 <a class="lp-brand" href="#" data-jump="top"><img src="img/logo.png" alt="" width="30" height="30"><span>Swotbook</span></a>
-<nav class="lp-links" aria-label="On this page"><a href="#lp-features" data-jump="lp-features">Features</a><a href="#lp-how" data-jump="lp-how">How it works</a><a href="#lp-faq" data-jump="lp-faq">FAQ</a></nav>
 <div class="lp-acts"><button type="button" class="ghost" data-acc="signin">Sign in</button><button type="button" data-start>Get started</button></div>
 </div></header><div class="lp">
 <section class="lp-hero"><div class="lp-in">
 <div class="lp-copy">
-<p class="lp-eye">Free A level revision</p>
-<h1 tabindex="-1">Revise for your A levels, one topic at a time.</h1>
-<p class="lp-lede">Flashcards that come back just before you’d forget them, exam-style questions with mark schemes, and a revision calendar that plans itself. All built around your exam board’s specification.</p>
-<div class="lp-btns"><button type="button" class="big-btn" id="wStart" data-start>Get started, it’s free</button><a class="lp-more" href="#lp-how" data-jump="lp-how">See how it works</a></div>
-<ul class="lp-ticks"><li><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>No adverts</li><li><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>No account needed</li><li><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Works offline</li></ul>
+<h1 tabindex="-1">Free A level flashcards and exam questions</h1>
+<p class="lp-lede">There are over 3,000 flashcards and 650 exam-style questions for Maths, Physics, Chemistry, Biology, Geography and Psychology, sorted by exam board and topic. Swotbook keeps track of what you know and plans what to revise next.</p>
+<div class="lp-btns"><button type="button" class="big-btn" id="wStart" data-start>Get started</button><span>You don’t need an account.</span></div>
 </div>
-<div class="lp-shot" aria-hidden="true">
-<div class="lpa">
-<div class="lpa-bar"><i></i><i></i><i></i></div>
-<div class="lpa-app">
-<div class="lpa-side"><b class="lpa-brand"><img src="img/logo.png" alt="" width="18" height="18">Swotbook</b>
-<span class="on"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>Today</span><span><svg class="" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7.5" width="13.5" height="13" rx="2"/><path d="M7.5 7.5V5.5a2 2 0 0 1 2-2H19a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-2.5"/></svg>Flashcards</span><span><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Questions</span><span><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5zm0 0A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Subjects</span><span><svg class="" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</span>
-<span class="lpa-streak"><b>6</b> day streak</span></div>
-<div class="lpa-main">
-<p class="lpa-eye">Good evening</p>
-<p class="lpa-h">Today</p>
-<div class="lpa-tiles"><div><b>24</b><span>cards to review</span></div><div><b>42</b><span>days to Chemistry Paper 1</span></div><div class="lpa-goal"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="on" cx="18" cy="18" r="15" pathLength="100" stroke-dasharray="70 100"/></svg><span>Daily goal</span></div></div>
-<div class="lpa-q"><span class="lpa-chip"><i style="--c:var(--ma)"></i>Maths · Further differentiation</span>
-<p>What is the derivative of sin 3x?</p>
-<div class="lpa-opts"><span>−cos 3x</span><span class="ok">3 cos 3x <svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span>cos 3x</span></div></div>
-</div>
-</div>
-</div>
-<div class="lpa-pip"><span class="lpa-say">Nice! 3 in a row</span><span class="pip-slot" data-pip="happy" data-fidgets="hop,glance,blink"></span></div>
+<div class="lp-try" style="--c:var(--ma)">
+<div class="lp-try-t"><p>Try one of the flashcards</p><span class="pip-slot" data-pip="smile" data-fidgets="glance,blink,tilt" aria-hidden="true"></span></div>
+<div class="flip"><div class="fcard"><div class="qcard face front"><div class="chip"><span class="sw"></span><span>Maths · Trig identities and equations</span></div><p class="q">Solve <m-x role="img" aria-label="sin x equals 0.5"><m-k><m-k>sin <m-i>x</m-i></m-k> <m-k>= 0.5</m-k></m-k></m-x> for <m-x role="img" aria-label="0 is at most x is less than 360°"><m-k><m-k>0</m-k> <m-k>≤ <m-i>x</m-i></m-k></m-k> <m-k><m-k>&lt; 360°</m-k><m-p>.</m-p></m-k></m-x></p><div class="row sgo"><button type="button" data-try="show">Show answer</button></div></div><div class="qcard face back" inert><div class="chip"><span class="sw"></span><span>Maths · Trig identities and equations</span></div><p class="qback">Solve <m-x role="img" aria-label="sin x equals 0.5"><m-k><m-k>sin <m-i>x</m-i></m-k> <m-k>= 0.5</m-k></m-k></m-x> for <m-x role="img" aria-label="0 is at most x is less than 360°"><m-k><m-k>0</m-k> <m-k>≤ <m-i>x</m-i></m-k></m-k> <m-k><m-k>&lt; 360°</m-k><m-p>.</m-p></m-k></m-x></p><p class="a short" id="tryA">30° and 150°</p><div class="row sgo"><button type="button" data-try="next" aria-describedby="tryA">Next card</button></div></div></div></div>
+<div class="lp-try-s" role="group" aria-label="Subject"><button type="button" data-try="ma" aria-pressed="true">Maths</button><button type="button" data-try="ph" aria-pressed="false">Physics</button><button type="button" data-try="ch" aria-pressed="false">Chemistry</button><button type="button" data-try="bi" aria-pressed="false">Biology</button><button type="button" data-try="ge" aria-pressed="false">Geography</button><button type="button" data-try="ps" aria-pressed="false">Psychology</button></div>
 </div>
 </div></section>
-<section class="lp-strip" aria-label="What’s included"><div class="lp-in">
-<dl class="lp-nums"><div><dt>Flashcards ready to go</dt><dd>3,000+</dd></div><div><dt>Exam-style questions</dt><dd>650+</dd></div><div><dt>Subjects</dt><dd>6</dd></div><div><dt>Exam boards</dt><dd>3</dd></div></dl>
-<p class="lp-subj"><span><i style="--c:var(--ma)"></i>Maths</span><span><i style="--c:var(--ph)"></i>Physics</span><span><i style="--c:var(--ch)"></i>Chemistry</span><span><i style="--c:var(--bi)"></i>Biology</span><span><i style="--c:var(--ge)"></i>Geography</span><span><i style="--c:var(--ps)"></i>Psychology</span><span class="lp-boards">AQA · Edexcel · OCR specifications</span></p>
+<section class="lp-sec" id="lp-subjects"><div class="lp-in lp-two">
+<div><h2>Subjects and exam boards</h2><p>Each course follows that board’s specification, topic by topic. If you take something else, such as History or Economics, you can add it and make your own decks for it.</p></div>
+<ul class="lp-subj"><li style="--c:var(--ma)"><b><i class="sw"></i>Maths</b><span><a href="revise/aqa-a-level-maths/" aria-label="AQA A level Maths">AQA</a></span><span><a href="revise/edexcel-a-level-maths/" aria-label="Edexcel A level Maths">Edexcel</a></span><span><a href="revise/ocr-a-level-maths/" aria-label="OCR A A level Maths">OCR A</a></span></li><li style="--c:var(--ph)"><b><i class="sw"></i>Physics</b><span><a href="revise/aqa-a-level-physics/" aria-label="AQA A level Physics">AQA</a></span><span><a href="revise/edexcel-a-level-physics/" aria-label="Edexcel A level Physics">Edexcel</a></span><span><a href="revise/ocr-a-level-physics/" aria-label="OCR A A level Physics">OCR A</a></span></li><li style="--c:var(--ch)"><b><i class="sw"></i>Chemistry</b><span><a href="revise/aqa-a-level-chemistry/" aria-label="AQA A level Chemistry">AQA</a></span><span><a href="revise/edexcel-a-level-chemistry/" aria-label="Edexcel A level Chemistry">Edexcel</a></span><span><a href="revise/ocr-a-level-chemistry/" aria-label="OCR A A level Chemistry">OCR A</a></span></li><li style="--c:var(--bi)"><b><i class="sw"></i>Biology</b><span><a href="revise/aqa-a-level-biology/" aria-label="AQA A level Biology">AQA</a></span><span><a href="revise/edexcel-a-level-biology-a/" aria-label="Edexcel A A level Biology">Edexcel A</a><br><a href="revise/edexcel-a-level-biology-b/" aria-label="Edexcel B A level Biology">Edexcel B</a></span><span><a href="revise/ocr-a-level-biology/" aria-label="OCR A A level Biology">OCR A</a></span></li><li style="--c:var(--ge)"><b><i class="sw"></i>Geography</b><span><a href="revise/aqa-a-level-geography/" aria-label="AQA A level Geography">AQA</a></span><span><a href="revise/edexcel-a-level-geography/" aria-label="Edexcel A level Geography">Edexcel</a></span><span><a href="revise/ocr-a-level-geography/" aria-label="OCR A level Geography">OCR</a></span></li><li style="--c:var(--ps)"><b><i class="sw"></i>Psychology</b><span><a href="revise/aqa-a-level-psychology/" aria-label="AQA A level Psychology">AQA</a></span><span><a href="revise/edexcel-a-level-psychology/" aria-label="Edexcel A level Psychology">Edexcel</a></span><span><a href="revise/ocr-a-level-psychology/" aria-label="OCR A level Psychology">OCR</a></span></li></ul>
 </div></section>
-<section class="lp-sec" id="lp-features"><div class="lp-in">
-<p class="lp-eye">Features</p>
-<h2>Everything you need to revise, in one place</h2>
-<div class="lp-grid"><div class="lp-feat"><span class="lp-fi"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7.5" width="13.5" height="13" rx="2"/><path d="M7.5 7.5V5.5a2 2 0 0 1 2-2H19a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-2.5"/></svg></span><h3>Flashcards that time themselves</h3><p>A deck for every topic, each card coming back just before you’d forget it. Make your own decks, or start from over 3,000 cards already written for your specs.</p></div><div class="lp-feat"><span class="lp-fi"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><h3>Exam-style questions</h3><p>Over 650 timed questions in the style of the papers, with mark schemes. Maths and the sciences have endless quick practice too, with every step worked out.</p></div><div class="lp-feat"><span class="lp-fi"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5zm0 0A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span><h3>A route to your grades</h3><p>Say what you’re aiming for. See where you are now, topic by topic, and what to work on each week to get there.</p></div><div class="lp-feat"><span class="lp-fi"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><h3>A plan that fits around school</h3><p>It works around your exams, mocks and busy days. Add your timetable, and each day’s lessons get a quick recap that evening.</p></div><div class="lp-feat"><span class="lp-fi"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6.2L9.6 22l9.4-12.2h-6.4z"/></svg></span><h3>Quick quizzes and streaks</h3><p>Ten-question rounds, XP, levels and a daily goal. Then send a friend the same questions and see if they can beat you.</p></div><div class="lp-feat"><span class="lp-fi"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.5-2h4.8l1.5 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg></span><h3>Your own decks in seconds</h3><p>Type cards, paste them in, photograph your notes, or start from a YouTube video. They work for any subject, even one that isn’t listed.</p></div></div>
+<section class="lp-sec" id="lp-features"><div class="lp-in lp-two">
+<h2>What you can do with it</h2>
+<dl class="lp-does"><div><dt>Flashcards</dt><dd>Each card comes back just before you’d forget it, so your time goes on the ones you don’t know yet. Use the ready-made decks, or make your own by typing them, pasting them in, photographing your notes or starting from a YouTube video.</dd></div><div><dt>Exam questions</dt><dd>They’re written in the style of the papers, with a mark scheme and a model answer for each one. Maths, Physics, Chemistry and Biology also have quick practice with new numbers every time and the working shown.</dd></div><div><dt>A plan for each day</dt><dd>Add your exam dates, your school timetable and the days you’re busy. Swotbook then picks what to revise each evening, starting with your weakest topics.</dd></div><div><dt>Grades to aim for</dt><dd>Say what you’re hoping for in each subject. You’ll see where you are now, and which topics to work on each week to get there.</dd></div><div><dt>Quizzes</dt><dd>They’re ten questions long and made from your flashcards. You can send a friend the same ten and see who does better.</dd></div></dl>
 </div></section>
-<section class="lp-sec lp-bud" id="lp-buddy"><div class="lp-in"><div class="lp-pets">
-<div class="lp-pets-t"><p class="lp-eye">Your study buddy</p><h2>Someone in your corner</h2>
-<p>Pick Pip the sprout, Biscuit the cat or Fig the dragon. Your buddy cheers your right answers, grows up as you revise and wins outfits when you level up.</p></div>
-<div class="lp-pets-r"><button type="button" class="lp-pet" data-lpet aria-label="Pip: say hello"><span class="pip-slot" data-pip="smile" data-pet="pip" data-stage="4" data-fidgets="wave,glance,hop"></span><b>Pip</b></button><button type="button" class="lp-pet" data-lpet aria-label="Biscuit: say hello"><span class="pip-slot" data-pip="idle" data-pet="cat" data-stage="3" data-fidgets="tilt,glance,shake,yawn"></span><b>Biscuit</b></button><button type="button" class="lp-pet" data-lpet aria-label="Fig: say hello"><span class="pip-slot" data-pip="smile" data-pet="dragon" data-stage="3" data-wear="phones" data-fidgets="glance,hop,tilt"></span><b>Fig</b></button></div>
-</div></div></section>
-<section class="lp-sec lp-how" id="lp-how"><div class="lp-in">
-<p class="lp-eye">How it works</p>
-<h2>Up and running in a minute</h2>
-<ol class="lp-steps">
-<li><h3>Pick your subjects</h3><p>Choose each subject’s exam board, or add one of your own. Then use the ready-made decks or make yours: you can mix them however you like.</p></li>
-<li><h3>See where you stand</h3><p>Rate your topics, or take a two-minute check quiz that rates them for you.</p></li>
-<li><h3>Revise a little every day</h3><p>Today shows what’s due and suggests what to do next. Ten minutes still counts.</p></li>
-</ol>
+<section class="lp-sec" id="lp-buddy"><div class="lp-in lp-two">
+<div><h2>Pick a study buddy</h2><p>Pip the sprout, Biscuit the cat or Fig the dragon sits in the corner while you revise. Your buddy reacts to your answers and grows up as you put the work in, and you can turn it off in Settings.</p></div>
+<div class="lp-pets"><button type="button" class="lp-pet" data-lpet aria-label="Pip: say hello"><span class="pip-slot" data-pip="smile" data-pet="pip" data-stage="4" data-fidgets="wave,glance,hop"></span><b>Pip</b></button><button type="button" class="lp-pet" data-lpet aria-label="Biscuit: say hello"><span class="pip-slot" data-pip="idle" data-pet="cat" data-stage="3" data-fidgets="tilt,glance,shake,yawn"></span><b>Biscuit</b></button><button type="button" class="lp-pet" data-lpet aria-label="Fig: say hello"><span class="pip-slot" data-pip="smile" data-pet="dragon" data-stage="3" data-wear="phones" data-fidgets="glance,hop,tilt"></span><b>Fig</b></button></div>
 </div></section>
-<section class="lp-sec lp-sync"><div class="lp-in"><div class="lp-card">
-<span class="lp-fi"><svg class="lp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg></span>
-<div><h2>Your progress, on every device</h2>
-<p>Create a free account to back up your progress and carry on from your phone, laptop or a school computer. Or don’t: Swotbook works without one.</p></div>
-<div class="lp-btns"><button type="button" data-acc="signup">Create a free account</button><button type="button" class="ghost" data-acc="signin">Sign in</button></div>
-</div></div></section>
-<section class="lp-sec" id="lp-faq"><div class="lp-in lp-faq">
-<div><p class="lp-eye">Questions</p><h2>Things people ask</h2></div>
-<div class="lp-qs"><details><summary>Is Swotbook free?</summary><div class="lp-a"><p>Yes. Every feature is free, with no adverts.</p></div></details><details><summary>Do I need an account?</summary><div class="lp-a"><p>No. Without one, your progress saves in this browser on this device. A free account backs it up and lets you carry on from your phone, laptop or a school computer.</p></div></details><details><summary>Which subjects and exam boards does it cover?</summary><div class="lp-a"><ul><li><b>Maths</b>: <a href="revise/edexcel-a-level-maths/">Edexcel</a>, <a href="revise/aqa-a-level-maths/">AQA</a>, <a href="revise/ocr-a-level-maths/">OCR A</a></li><li><b>Physics</b>: <a href="revise/aqa-a-level-physics/">AQA</a>, <a href="revise/edexcel-a-level-physics/">Edexcel</a>, <a href="revise/ocr-a-level-physics/">OCR A</a></li><li><b>Chemistry</b>: <a href="revise/aqa-a-level-chemistry/">AQA</a>, <a href="revise/edexcel-a-level-chemistry/">Edexcel</a>, <a href="revise/ocr-a-level-chemistry/">OCR A</a></li><li><b>Biology</b>: <a href="revise/aqa-a-level-biology/">AQA</a>, <a href="revise/edexcel-a-level-biology-a/">Edexcel A (SNAB)</a>, <a href="revise/edexcel-a-level-biology-b/">Edexcel B</a>, <a href="revise/ocr-a-level-biology/">OCR A</a></li><li><b>Geography</b>: <a href="revise/edexcel-a-level-geography/">Edexcel</a>, <a href="revise/aqa-a-level-geography/">AQA</a>, <a href="revise/ocr-a-level-geography/">OCR</a></li><li><b>Psychology</b>: <a href="revise/aqa-a-level-psychology/">AQA</a>, <a href="revise/edexcel-a-level-psychology/">Edexcel</a>, <a href="revise/ocr-a-level-psychology/">OCR</a></li></ul><p>Each course follows that board’s specification, topic by topic. Taking something else, such as History or Economics? Add it yourself and make your own decks for it. The quizzes, calendar and progress work just the same.</p></div></details><details><summary>Are the exam questions from real past papers?</summary><div class="lp-a"><p>No. They’re written in the style of the papers, with mark schemes in the same style. Each subject also links to your board’s past papers.</p></div></details><details><summary>Does it work offline?</summary><div class="lp-a"><p>Yes. Once it has loaded, it keeps working without the internet. You can also add it to your phone’s home screen like an app.</p></div></details><details><summary>Is Swotbook made by an exam board?</summary><div class="lp-a"><p>No. Swotbook is independent and isn’t affiliated with or endorsed by AQA, Pearson Edexcel or OCR. Board names are only used to show which specification a course follows.</p></div></details></div>
-</div></section>
-<section class="lp-end"><div class="lp-in">
-<h2>Your next exam is closer than it looks.</h2>
-<p>Pick your subjects and start your first review in under a minute.</p>
-<button type="button" class="big-btn" data-start>Get started, it’s free</button>
+<section class="lp-sec" id="lp-faq"><div class="lp-in lp-two">
+<h2>Questions</h2>
+<dl class="lp-does"><div><dt>Is it free?</dt><dd>Yes, all of it is free and there are no adverts.</dd></div><div><dt>Do I need an account?</dt><dd>No, your progress saves on the device you’re using. If you <button type="button" class="lk" data-acc="signup">create a free account</button>, it’s backed up too, and you can carry on from your phone, your laptop or a school computer.</dd></div><div><dt>Are the exam questions from real past papers?</dt><dd>No, they’re written for Swotbook in the same style. Each subject also has links to your board’s past papers.</dd></div><div><dt>Does it work without the internet?</dt><dd>Yes, once you’ve opened it for the first time. You can add it to your phone’s home screen like an app as well.</dd></div><div><dt>Who makes it?</dt><dd>A student makes it, not a company or an exam board. It isn’t affiliated with or endorsed by AQA, Pearson Edexcel or OCR, and their names are only used to show which specification a course follows.</dd></div></dl>
 </div></section>
 <footer class="lp-foot"><div class="lp-in">
 <span class="lp-brand"><img src="img/logo.png" alt="" width="24" height="24"><span>Swotbook</span></span>
-<p>Free A level revision. Not affiliated with any exam board.</p>
-<nav aria-label="Footer"><a href="#lp-features" data-jump="lp-features">Features</a><a href="#lp-faq" data-jump="lp-faq">FAQ</a><a href="privacy.html#contact" data-feedback>Send a message</a><a href="revise/">All subjects</a><a href="privacy.html">Privacy</a></nav>
+<p>Free A level revision, made by a student.</p>
+<nav aria-label="Footer"><a href="revise/">All subjects</a><a href="privacy.html">Privacy</a><a href="privacy.html#contact" data-feedback>Send a message</a></nav>
 </div></footer>
 </div>
 <!-- end of intro -->
@@ -495,7 +456,7 @@
   <section id="pgBy"><h2>By subject</h2>
   <div class="panel pg-by"><table class="pg-t"><thead><tr><th>Subject</th><th>Topics</th><th>Flashcards</th><th>Exam questions</th><th>This week</th></tr></thead><tbody id="subjAll"></tbody></table><p class="pg-rest" id="subjRest"></p></div></section>
   <h2>Badges <span class="h2n" id="bdgCount"></span></h2>
-  <ul class="badges" id="badges"></ul>
+  <ul class="panel pg-l badges" id="badges"></ul>
   <p class="after"><button type="button" class="ghost x" id="bdgAll" aria-expanded="false" aria-controls="badges">Show all</button></p>
   <div class="pg-2 pg-hist">
     <section><h2>Recent sessions</h2>
@@ -514,7 +475,7 @@
     <div class="lrow"><span class="lab" id="lAccentL">Accent colour</span><div class="swatches" role="group" aria-labelledby="lAccentL" id="lAccent"></div></div>
     <div class="lrow"><span class="lab" id="lFontL">Headings</span><div class="seg" role="group" aria-labelledby="lFontL" id="lFont"><button type="button" data-v="serif" style="font-family:'Source Serif 4',Georgia,serif">Serif</button><button type="button" data-v="inter" style="font-family:Inter,system-ui,sans-serif">Inter</button><button type="button" data-v="grotesk" style="font-family:'Space Grotesk',Inter,sans-serif">Grotesk</button></div></div>
     <div class="lrow"><span class="lab" id="lSizeL">Text size</span><div class="seg" role="group" aria-labelledby="lSizeL" id="lSize"><button type="button" data-v="s">Smaller</button><button type="button" data-v="m">Default</button><button type="button" data-v="l">Larger</button><button type="button" data-v="xl">Largest</button></div></div>
-    <div class="lrow"><span class="lab">Motion</span><label class="lchk"><input type="checkbox" id="lMotion"> Animations and confetti</label></div>
+    <div class="lrow"><span class="lab">Motion</span><label class="lchk"><input type="checkbox" id="lMotion"> Animations</label></div>
     <div class="lrow"><span class="lab">Study buddy</span><label class="lchk"><input type="checkbox" id="lBuddy" checked> Your buddy lives in the corner and cheers you on</label></div>
     <div class="lrow"><span class="lab">Sounds</span><label class="lchk"><input type="checkbox" id="lSound" checked> Little sounds for answers, timers, levels and your buddy</label></div>
     <div class="row" style="margin-top:12px"><button type="button" class="ghost x" id="lReset">Back to the default look</button></div>

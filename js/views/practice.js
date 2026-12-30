@@ -8,8 +8,7 @@ import { SUBJ, KEYS, topicRef, topicGroups } from '../course.js';
 import { S, put, refresh, topicLabel } from '../store.js';
 import { deck } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
-import { confetti } from '../motion.js';
-import { xpNow, gain, drillXP, icon, fmt, notice } from '../xp.js';
+import { xpNow, gain, drillXP, fmt, notice } from '../xp.js';
 import { questionsFor, nextIn, loadBank, bankReady } from '../questions.js';
 import { reportLine } from './report.js';
 import { canPractise, hasPractice, practiceReady, loadPractice, kindsFor, kindBy, make, mark, reading, answerOf, past, stateOf, pickKind, pickTopic, taught } from '../practice.js';
@@ -74,7 +73,7 @@ function check() {
   if (r.st === 'right') return over(A.miss || A.hint ? 1 : 2);
   if (r.st === 'wrong') { A.miss++; A.run = 0; if (A.miss > 1 || alone(A.q) && A.q.a[0].o.length < 3) { A.say = r.say; return over(0); } }
   emit('drill-answer', {right:false, soft:r.st !== 'wrong', run:0, ...at});
-  A.say = (r.st === 'wrong' ? `<b>Not quite.</b> ` : '') + show(r.say || 'Have another go.', A.q.k); A.st = r.st;
+  A.say = (r.st === 'wrong' ? `<b>That’s not it.</b> ` : '') + show(r.say || 'Have another go.', A.q.k); A.st = r.st;
   if (alone(A.q)) { A.out.push(+A.X[0]); A.X[0] = ''; }
   marks(r.at);
 }
@@ -93,7 +92,7 @@ function next(like) {
   if (like && A.L.length >= A.n) A.n = A.L.length + 1;
   if (A.L.length < A.n) { ask(like); render(); toTop(); sfx('next'); return; }
   A.z.fin = true; put('z-' + A.z.id, A.z); A.end = true; spend(); refresh(); render(); toTop();
-  const n = A.L.length, ok = A.L.filter(x => x.v).length; if (n >= SET && A.L.every(x => x.v === 2)) confetti($('qzScore'), 26);
+  const n = A.L.length, ok = A.L.filter(x => x.v).length;
   emit('drill-end', {ok, n});
 }
 function toTop() { const y = $('ptBox').getBoundingClientRect().top + scrollY - topOffset() - 12; if (y < scrollY) window.scrollTo({top:Math.max(0, y)}); }
@@ -138,7 +137,7 @@ function render() {
   const box = $('ptBox'), q = A.q, k = A.end ? A.z.k : q.k; box.style.setProperty('--c', `var(--${k})`);
   if (A.end) { box.innerHTML = result(); pad(); land(box.querySelector('.dp-next') || $('ptMore')); return; }
   const done = A.v != null, last = A.L.length >= A.n, one = alone(q), help_ = !done && !one && q.a.some(typed);
-  box.innerHTML = `<div class="sbar qzbar"><button type="button" class="ghost x sbx" id="ptEnd" aria-label="End practice">${CROSS}<span>End practice</span></button>${dots()}<span class="qzrun${A.run >= 3 ? ' hot' : ''}" ${A.run >= 2 ? '' : 'hidden'}>${icon('streak')}${A.run}<span class="w"> in a row</span></span></div>
+  box.innerHTML = `<div class="sbar qzbar"><button type="button" class="ghost x sbx" id="ptEnd" aria-label="End practice">${CROSS}<span>End practice</span></button>${dots()}<span class="qzrun${A.run >= 3 ? ' hot' : ''}" ${A.run >= 2 ? '' : 'hidden'}>${A.run} in a row</span></div>
     <div class="qcard qz pt${done ? ' done' : ''}" tabindex="-1">
       <div class="chip"><span class="sw" style="--c:var(--${k})"></span><span>${esc(SUBJ[k]?.name || '')} · ${esc(topicLabel(A.topic))}</span></div>
       <div class="pt-q" id="ptQ">${lines(q.q, k)}</div>${q.tb ? table(q.tb) : ''}${q.d ? `<p class="pt-d">${show(q.d, k)}</p>` : ''}
@@ -156,7 +155,7 @@ function render() {
 }
 /* where the keyboard goes next. On a touch screen that's the card itself: after typing, a button would get a ring round it */
 function land(b) { (touch.matches ? $('ptBox').querySelector('.qcard') : b)?.focus({preventScroll:true}); }
-const verdict = () => A.v === 2 ? `<b>Right.</b> +${drillXP(2)} XP${A.run >= 3 ? `, ${A.run} in a row` : ''}` : A.v ? `<b>Got it.</b> +${drillXP(1)} XP` : A.shown ? '' : `<b>Not this time.</b> ${A.say ? show(A.say, A.q.k) : ''}`;
+const verdict = () => A.v === 2 ? `<b>Right.</b> +${drillXP(2)} XP${A.run >= 3 ? `, ${A.run} in a row` : ''}` : A.v ? `<b>You got there.</b> +${drillXP(1)} XP` : A.shown ? '' : `<b>Not this time.</b> ${A.say ? show(A.say, A.q.k) : ''}`;
 /* a go that wasn't right: which boxes, and what about them. Nothing is redrawn, so the cursor stays where it is */
 function marks(at) {
   const q = A.q; $('ptSay').innerHTML = A.say; $('ptSay').className = 'pt-say ' + A.st;

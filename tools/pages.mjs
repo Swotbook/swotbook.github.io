@@ -73,7 +73,7 @@ ${data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g
 <body class="doc">
 <header class="lp-top"><div class="lp-in"><a class="lp-brand" href="${up}"><img src="${up}img/logo.png" alt="" width="30" height="30"><span>Swotbook</span></a><div class="lp-acts"><a class="btn" href="${up}">Open the app</a></div></div></header>
 `;
-const foot = up => `<footer class="lp-foot"><div class="lp-in"><span class="lp-brand"><img src="${up}img/logo.png" alt="" width="24" height="24"><span>Swotbook</span></span><p>Free A level revision. Not affiliated with any exam board.</p><nav aria-label="Footer"><a href="${up}revise/">All subjects</a><a href="${up}privacy.html">Privacy</a><a href="${up}privacy.html#contact">Send a message</a></nav></div></footer>
+const foot = up => `<footer class="lp-foot"><div class="lp-in"><span class="lp-brand"><img src="${up}img/logo.png" alt="" width="24" height="24"><span>Swotbook</span></span><p>Free A level revision, made by a student. Swotbook isn’t affiliated with any exam board.</p><nav aria-label="Footer"><a href="${up}revise/">All subjects</a><a href="${up}privacy.html">Privacy</a><a href="${up}privacy.html#contact">Send a message</a></nav></div></footer>
 </body>
 </html>
 `;
@@ -81,7 +81,7 @@ const trail = L => ({'@type':'BreadcrumbList', itemListElement:L.map(([name, url
 
 function coursePage(c, all) {
   const {k, b, B, full, slug, first, q} = c, up = '../../', url = `revise/${slug}/`, go = `<a class="btn" href="${up}#take=${k}-${b}">Start revising</a>`, name = CATALOGUE[k].name;
-  const desc = `Free ${full} (${B.code}) revision: ${many(c.cards, 'flashcard')} and ${many(c.qs, 'exam-style question')} with mark schemes, set out topic by topic. No account needed.`;
+  const desc = `Free ${full} (${B.code}) revision: ${many(c.cards, 'flashcard')} and ${many(c.qs, 'exam-style question')} with mark schemes, sorted into ${c.topics} topics. You don’t need an account.`;
   const said = x => plain(show(x, k)).replace(/\s+/g, ' ').trim(), V = q && around(q.q, k), same = all.filter(x => x.k === k && x !== c), mine = all.filter(x => x.board === c.board && x.k !== k);
   const data = {'@context':'https://schema.org', '@graph':[trail([['Swotbook', ''], ['All subjects', 'revise/'], [full, url]]),
     {'@type':'Quiz', name:`${full} flashcards`, about:{'@type':'Thing', name:`A level ${name}`}, educationalLevel:'A level', inLanguage:'en-GB', hasPart:first.map(x => ({'@type':'Question', eduQuestionType:'Flashcard', text:said(x.q), acceptedAnswer:{'@type':'Answer', text:said(x.s || x.a)}}))}]};
@@ -89,9 +89,8 @@ function coursePage(c, all) {
   return head({title:`${full} revision: flashcards and exam questions`, desc, url, up, data}) + `<main class="lp-in doc-in rv" style="--c:var(--${k})">
 <p class="rv-crumb"><a href="../">All subjects</a></p>
 <h1><span class="sw"></span>${esc(full)} revision</h1>
-<p class="lp-lede">Flashcards that come back just before you’d forget them, exam-style questions with mark schemes, and a plan for each day. All set out topic by topic, the way specification ${esc(B.code)} is.</p>
-<p class="rv-go">${go}<span>Free. You don’t need an account.</span></p>
-<dl class="lp-nums rv-nums"><div><dt>Flashcards</dt><dd>${nb(c.cards)}</dd></div><div><dt>Exam-style questions</dt><dd>${nb(c.qs)}</dd></div><div><dt>Topics</dt><dd>${c.topics}</dd></div></dl>
+<p class="lp-lede">There are ${many(c.cards, 'flashcard')} and ${many(c.qs, 'exam-style question')} for this course, sorted into ${c.topics} topics that follow specification ${esc(B.code)}. Each flashcard comes back just before you’d forget it, and every question has a mark scheme and a model answer.</p>
+<p class="rv-go">${go}<span>It’s free, and you don’t need an account.</span></p>
 
 <h2>Try some flashcards</h2>
 <p>Say the answer to yourself, then tap to check.</p>
@@ -113,7 +112,7 @@ ${B.sum ? `<p>${esc(B.sum)}</p>` : ''}
 <h2>Every topic</h2>
 ${c.groups.map(g => `<h3>${esc(g.p)}</h3>${g.d ? `<p class="note">${esc(g.d)}</p>` : ''}
 <ul class="rv-t">${g.t.map(topic).join('')}</ul>`).join('\n')}
-<p class="rv-go">${go}<span>Free. You don’t need an account.</span></p>
+<p class="rv-go">${go}<span>It’s free, and you don’t need an account.</span></p>
 
 <h2>More subjects</h2>
 <p>${same.length ? `A level ${esc(name)} with another board: ${same.map(x => `<a href="../${x.slug}/">${esc(x.full)}</a>`).join(', ')}. ` : ''}Also from ${esc(c.board)}: ${mine.map(x => `<a href="../${x.slug}/">${esc(x.full.replace(/^\w+ A level /, ''))}</a>`).join(', ')}.</p>

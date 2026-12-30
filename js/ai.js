@@ -31,10 +31,15 @@ export function aiMsg(e) {
     image_rejected:'That photo couldn’t be used. Try a JPEG or PNG.',
     images_unavailable:'Photos can’t be sent from here. Paste the text instead.',
     unread:'Claude couldn’t make out an answer in that. Try again in good light, with the whole page in the photo.'
-  }[c] || 'Couldn’t reach Claude just now. Try again.';
+  }[c] || 'Couldn’t reach Claude just now, so try again in a minute.';
 }
 const need = async () => { const s = await ai(); if (!s) throw {code:'not_granted'}; return s; };
-const one = s => String(s ?? '').replace(/\s+/g, ' ').trim();
+/* how it should write, and the same made sure of: no long dashes and no emojis. A range keeps a short dash, and arrows stay */
+const VOICE = 'Write in plain, ordinary sentences, without em dashes or emojis.';
+export const tidy = s => String(s ?? '').replace(/[\u{1F000}-\u{1FAFF}\u2705\u274C\u274E\u2728\u2B50\u2B55\u26A1\u2753-\u2757][\uFE0F\u200D]*[ \t]?/gu, '')
+  .replace(/^([ \t]*)—[ \t]*/gm, '$1- ').replace(/(\d)[ \t]*—[ \t]*(?=\d)/g, '$1–').replace(/\*\*[ \t]*—[ \t]*/g, '**: ').replace(/[ \t]*—[ \t]*/g, ', ');
+const said = onText => onText && (o => onText({...o, text:tidy(o.text)}));
+const one = s => tidy(s).replace(/\s+/g, ' ').trim();
 
 /* three wrong answers as they came back, or nothing if they aren't usable */
 const wrongs = (w, a) => { const L = Array.isArray(w) ? [...new Set(w.map(one))].filter(x => x && x.toLowerCase() !== a.toLowerCase()).slice(0, 3) : []; return L.length === 3 ? {w:L} : {}; };
@@ -51,7 +56,7 @@ export async function makeCards({subject, board, topic, spec, notes, images, sig
   const s = await need(), pics = images?.length ? [...images] : null;
   const prompt = `You are making flashcards for a UK A level student ${topic ? `revising ${subject}${board ? ` (${board})` : ''}, topic: "${topic}"` : `who takes ${subject}`}.
 ${spec ? `The specification says this topic covers: ${spec.slice(0, 1500)}\n` : ''}
-From the student's ${pics ? (notes ? 'notes and photos' : 'photos') : 'notes'} below, write up to 25 flashcards that test the facts, definitions, equations, processes and explanations an examiner would expect. Stick to what the material covers; if something in it is wrong, write the card correctly. ${CARD} ${PLAIN} and no markdown.
+From the student's ${pics ? (notes ? 'notes and photos' : 'photos') : 'notes'} below, write up to 25 flashcards that test the facts, definitions, equations, processes and explanations an examiner would expect. Stick to what the material covers; if something in it is wrong, write the card correctly. ${CARD} ${PLAIN} and no markdown. ${VOICE}
 Reply with only JSON: {"title": "a name for this set of cards, two to six words", "cards": ${SHAPE}}.${pics ? `\nThe attached photo${pics.length > 1 ? 's show' : ' shows'} the student's notes or a page they are revising from.` : ''}${notes ? `\n\nNotes:\n"""\n${notes.slice(0, NOTES_MAX)}\n"""` : ''}`;
   const r = await s.json(prompt, pics ? {signal, images:pics} : {signal});
   return {title:Array.isArray(r) ? '' : one(r?.title).slice(0, 60), cards:cardsFrom(Array.isArray(r) ? r : r?.cards)};
@@ -63,7 +68,7 @@ Reply with only JSON: {"title": "a name for this set of cards, two to six words"
 export const TRANSCRIPT_MAX = 120000;
 export async function videoNotes({id, name, subjects, text, timed, signal}) {
   const s = await need(), url = 'https://www.youtube.com/watch?v=' + id;
-  const NOTES = `notes: revision notes on it at A level standard, short enough to revise from: the key ideas, definitions, equations, steps and examples an examiner would expect. Plain text: each heading on its own line starting "# ", each point on its own line starting "- ", **two asterisks** around key terms, and no other markdown. ${PLAIN}.`;
+  const NOTES = `notes: revision notes on it at A level standard, short enough to revise from: the key ideas, definitions, equations, steps and examples an examiner would expect. Plain text: each heading on its own line starting "# ", each point on its own line starting "- ", **two asterisks** around key terms, and no other markdown. ${PLAIN}. ${VOICE}`;
   const CARDS = `cards: up to 20 flashcards that test what the notes say. ${CARD} No markdown in the cards.`;
   const prompt = text ? `Below is the transcript of a YouTube video that a UK A level student (who takes ${subjects}) is revising from.${name ? ` It's called "${name}".` : ''}${timed ? ' Each line starts with the time it was said.' : ''}
 Write:
@@ -81,7 +86,7 @@ If you can, write:
 - ${NOTES} Cover what that video teaches, and nothing it doesn't.
 - ${CARDS}
 Reply with only JSON: {"found": true, "title": "the video's title", "by": "its channel", "notes": "the notes", "cards": ${SHAPE}, "sources": [{"title": "page title", "url": "https://…"}]}, with up to four pages you used in sources.`;
-  const r = await s.json(prompt, text ? {signal} : {signal, webSearch:true}), notes = String(r?.notes ?? '').replace(/\r\n?/g, '\n').trim();
+  const r = await s.json(prompt, text ? {signal} : {signal, webSearch:true}), notes = tidy(r?.notes).replace(/\r\n?/g, '\n').trim();
   return {found:!!r?.found && !!notes, title:one(r?.title).slice(0, 80), by:one(r?.by).slice(0, 60), notes, cards:cardsFrom(r?.cards),
     sources:(Array.isArray(r?.sources) ? r.sources : []).map(x => ({title:one(x?.title).slice(0, 80), url:String(x?.url ?? '')})).filter(x => /^https:\/\/[^\s"'<>]+$/.test(x.url)).slice(0, 4)};
 }
@@ -91,7 +96,7 @@ export async function suggestAnswer({subject, deck, q, onText, signal}) {
   const s = await need();
   const prompt = `A UK A level student is writing a flashcard for ${subject ? `${subject}, in a deck called "${deck}"` : `a deck called "${deck}"`}.
 Question: ${q.slice(0, 500)}
-Write the answer that goes on the back: correct at A level, as short as it can be and still earn the mark (under 25 words, a few words where that's enough). Reply with only the answer: no lead-in, no quotation marks, no markdown, no LaTeX; write symbols in Unicode.`;
+Write the answer that goes on the back: correct at A level, as short as it can be and still earn the mark (under 25 words, a few words where that's enough). Reply with only the answer: no lead-in, no quotation marks, no markdown, no LaTeX; write symbols in Unicode. ${VOICE}`;
   return one((await s(prompt, {onText:({text}) => onText(one(text)), signal})).text);
 }
 
@@ -111,8 +116,8 @@ export async function explain({subject, topic, q, a, typed, onText, signal}) {
 Question: ${q}
 Answer: ${a}
 ${typed?.trim() ? `What they wrote from memory: ${typed.trim().slice(0, 1000)}\n` : ''}
-In under 120 words, explain the answer in plain words: why it is right, and a way to remember it. ${typed?.trim() ? 'If what they wrote misses something or gets something wrong, say what, kindly. ' : ''}End with one mistake students often make in the exam on this. Plain text only: no headings, no markdown, no LaTeX; write symbols in Unicode.`;
-  return (await s(prompt, {onText, signal})).text;
+In under 120 words, explain the answer in plain words: why it is right, and a way to remember it. ${typed?.trim() ? 'If what they wrote misses something or gets something wrong, say what, kindly. ' : ''}End with one mistake students often make in the exam on this. ${VOICE} Plain text only: no headings, no markdown, no LaTeX; write symbols in Unicode.`;
+  return tidy((await s(prompt, {onText:said(onText), signal})).text);
 }
 
 /* marks an exam answer against the question's mark scheme: {points:[{i, ok, why}], level?, mark?, feedback}. images: photos
@@ -136,8 +141,10 @@ They typed this part of it:` : ''}` : 'Student\'s answer:'}${pics && !answer.tri
 ${answer.slice(0, 6000)}
 """`}
 
-Reply with only JSON: {${pics ? '"read": "what they wrote, copied out line by line as plain text, with powers as x^2, roots as sqrt(x) and fractions as a/b, any diagram described in [square brackets], and no LaTeX", ' : ''}"points": [{"i": 0, "ok": true, "why": "short reason, under 20 words"}, ...one for every point], ${lv ? '"level": the level index, or -1 if nothing is creditworthy, "mark": the mark within that level, ' : ''}"feedback": "two or three sentences, to the student, on what would have earned more marks"}.`;
-  return s.json(prompt, pics ? {signal, images:pics} : {signal});
+Reply with only JSON: {${pics ? '"read": "what they wrote, copied out line by line as plain text, with powers as x^2, roots as sqrt(x) and fractions as a/b, any diagram described in [square brackets], and no LaTeX", ' : ''}"points": [{"i": 0, "ok": true, "why": "short reason, under 20 words"}, ...one for every point], ${lv ? '"level": the level index, or -1 if nothing is creditworthy, "mark": the mark within that level, ' : ''}"feedback": "two or three sentences, to the student, on what would have earned more marks"}. ${VOICE}`;
+  const r = await s.json(prompt, pics ? {signal, images:pics} : {signal});
+  if (r && typeof r === 'object') { if (Array.isArray(r.points)) r.points.forEach(p => { if (typeof p?.why === 'string') p.why = tidy(p.why); }); if (typeof r.feedback === 'string') r.feedback = tidy(r.feedback); }
+  return r;
 }
 
 /* Pip's "Ask me a question": a short, friendly answer, streamed into onText */
@@ -145,6 +152,6 @@ export async function askPip({question, subjects, onText, signal, name = 'Pip', 
   const s = await need();
   const prompt = `You are ${name} (a little ${kind}), the friendly study buddy in Swotbook, a revision app for UK A level students. This student takes ${subjects || 'A levels'}.
 They asked: """${question.slice(0, 600)}"""
-Answer in under 90 words, warmly and plainly, the way a good tutor talks to a 17-year-old. Be accurate; if it's about exam content, give the exact point an examiner would credit. If the question isn't about studying, answer briefly and kindly, then steer back to revision. Plain text only: no headings, no markdown, no LaTeX; write symbols in Unicode.`;
-  return (await s(prompt, {onText, signal})).text;
+Answer in under 90 words, warmly and plainly, the way a good tutor talks to a 17-year-old. Be accurate; if it's about exam content, give the exact point an examiner would credit. If the question isn't about studying, answer briefly and kindly, then steer back to revision. ${VOICE} Plain text only: no headings, no markdown, no LaTeX; write symbols in Unicode.`;
+  return tidy((await s(prompt, {onText:said(onText), signal})).text);
 }

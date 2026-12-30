@@ -147,7 +147,7 @@ const rounds = (g, v) => { if (!g.fig) return false; const [, , u] = digits(g.fi
 const left = n => new Set(parts(n).flatMap(x => x.o === 'f' ? [x.f === 'sqrt' || x.f === 'cbrt' ? 'root' : x.f] : x.o === '^' ? (p => p > 0 && Math.abs(p - Math.round(p)) < 1e-9 ? [] : ['root'])(value(x.b)) : []));
 const unfinished = (n, s) => { const want = left(read(s)); return [...left(n)].some(x => !want.has(x) && !(x === 'root' && want.has('exp'))); };
 const figs = n => `${n} significant figure${n === 1 ? '' : 's'}`;
-const EARLY = 'Very close. Keep every figure in your calculator until the end, then round.';
+const EARLY = 'That’s very close. Keep every figure in your calculator until the end, then round.';
 function judge(b, g) {
   const v = g.v;
   if (b.ok) return b.ok(v) ? RIGHT : WRONG;
@@ -195,7 +195,7 @@ function expression(text, b) {
 }
 function judgeE(b, g) {
   const m = read(b.s, {vars:b.vars}), r = compare(g.n, m, b.vars);
-  if (r === 1 || b.c && r === 'c') return b.c && !g.c ? near('That’s right, apart from the constant. Add + c.') : loose(g.n) && !loose(m) ? near('That’s equal. Now multiply it out and tidy it up.') : RIGHT;
+  if (r === 1 || b.c && r === 'c') return b.c && !g.c ? near('That’s right, apart from the constant. Add + c.') : loose(g.n) && !loose(m) ? near('That’s equal, so now multiply it out and tidy it up.') : RIGHT;
   return r === -1 ? {st:'wrong', say:'Check your signs: every one is the wrong way round.'} : WRONG;
 }
 

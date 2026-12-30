@@ -22,8 +22,7 @@ import { beatEnd, beatButton, canSend, readyLink, sendBeat, right as rights } fr
 import { openPicker } from './welcome.js';
 import { deck, allCards, isNew, isDue, schedule, rr, buildQueue, shuffle, poolFor, scIds, short, brief as ans, joins, forNow } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
-import { confetti } from '../motion.js';
-import { xpNow, gain, quizXP, roundXP, icon, fmt } from '../xp.js';
+import { xpNow, gain, quizXP, roundXP, fmt } from '../xp.js';
 import { startSession } from './study.js';
 import { openTopic } from './subjects.js';
 import { nextButton } from './dayplan.js';
@@ -170,7 +169,6 @@ function next() {
   if (Q.check && S.prefs.diag !== 'done') { S.prefs.diag = 'done'; putPrefs(); }
   Q.end = true; spend(); refresh(); render(); toTop();
   gain(b, $('qzScore'));
-  if (n >= 5 && Q.ok === n || vs > 0) confetti($('qzScore'), 26);
   emit('quiz-end', {ok:Q.ok, n, check:Q.check, vs});
 }
 
@@ -218,7 +216,7 @@ function render() {
   const it = Q.list[Q.i], c = it.c, done = Q.picked != null, n = Q.list.length, right = done && Q.picked === it.right, them = Q.beat && rights(Q.beat.marks), col = `var(--${c.k || 'tint'})`;
   box.style.setProperty('--c', col);
   box.innerHTML = `<div class="sbar qzbar"><button type="button" class="ghost x sbx" id="qzEnd" aria-label="End ${Q.check ? 'check' : 'quiz'}">${CROSS}<span>End ${Q.check ? 'check' : 'quiz'}</span></button><span class="note sn qzn">${Q.i + 1} of ${n}${Q.beat ? `<span class="qzto"> · ${them} to beat</span>` : ''}</span>
-      <span class="qzrun${Q.run >= 3 ? ' hot' : ''}" ${Q.run >= 2 ? '' : 'hidden'}>${icon('streak')}${Q.run}<span class="w"> in a row</span></span><div class="prog"><i style="--k:${(Q.i + (done ? 1 : 0)) / n}"></i></div></div>
+      <span class="qzrun${Q.run >= 3 ? ' hot' : ''}" ${Q.run >= 2 ? '' : 'hidden'}>${Q.run} in a row</span><div class="prog"><i style="--k:${(Q.i + (done ? 1 : 0)) / n}"></i></div></div>
     <div class="qcard qz">
       <div class="chip"><span class="sw" style="--c:${col}"></span><span>${place(c)}</span></div>
       <p class="q" id="qzQ">${show(c.q, c.k)}</p>
@@ -236,7 +234,7 @@ const place = c => { const s = SUBJ[c.k]?.name || CATALOGUE[c.k]?.name || '', t 
 /* what the check did with the topic */
 function checkFB(c, right) {
   const v = Q.rated[c.topic], t = esc(topicLabel(c.topic));
-  if (Q.picked < 0) return `<b>That’s fine.</b> The answer is ticked. ${v === 0 ? `${t} is left unrated for now.` : ''}`;
+  if (Q.picked < 0) return `The right answer is ticked. ${v === 0 ? `${t} is left unrated for now.` : ''}`;
   if (right) return `<b>Right.</b> ${v === 2 ? `${t} is rated amber.` : ''}`;
   return `<b>Not this one.</b> The right answer is ticked. ${v === 1 ? `${t} is rated red, so its cards come up first.` : ''}`;
 }

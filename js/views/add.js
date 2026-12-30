@@ -26,8 +26,8 @@ const KIND = {
   hw:{n:'Homework', l:'What do you have to do?', ph:'e.g. Worksheet 5, questions 1 to 10', need:'Say what it is first.', f:['k!', 'l', 'w'], add:'Add homework', edit:'Change homework', when:'Due'},
   test:{n:'Class test', l:'Name (optional)', f:['k!', 'w', 'tp', 'l'], add:'Add a class test', edit:'Change this test', when:'When is it?'},
   mock:{n:'Mock exam', l:'Name (optional)', f:['k', 'w', 'a', 'tp', 'l'], add:'Add a mock', edit:'Change this mock', when:'When is it?'},
-  due:{n:'Deadline', l:'What’s due?', f:['k', 'l', 'w', 'a'], add:'Add a deadline', edit:'Change this deadline', when:'Due'},
-  busy:{n:'Busy', l:'What’s on? (optional)', f:['l', 's', 'r'], add:'Add a busy day', edit:'Change this'},
+  due:{n:'Deadline', l:'What’s the deadline for?', f:['k', 'l', 'w', 'a'], add:'Add a deadline', edit:'Change this deadline', when:'Due'},
+  busy:{n:'Busy', l:'What are you doing? (optional)', f:['l', 's', 'r'], add:'Add a busy day', edit:'Change this'},
   hol:{n:'School holiday', l:'Name (optional)', f:['l', 's'], add:'Add a holiday', edit:'Change this holiday'},
   other:{n:'Other', l:'What is it?', f:['l', 'k', 's', 'a', 'r'], add:'Add to your calendar', edit:'Change this'},
 };
@@ -123,7 +123,7 @@ function draw() {
 }
 function repeat() {
   const n = $('adRepN'); if (!n) return;
-  n.textContent = F.rep ? `Every ${parseISO(F.d || T0()).toLocaleDateString('en-GB', {weekday:'long'})}. Set Until to stop it, or leave it empty to keep it going.` : 'Leave Until empty for one day.';
+  n.textContent = F.rep ? `This repeats every ${parseISO(F.d || T0()).toLocaleDateString('en-GB', {weekday:'long'})}. Set Until to stop it, or leave it empty to keep it going.` : 'Leave Until empty for one day.';
 }
 /* what's chosen, shown without drawing the form again, so what you're typing and where you've scrolled to stay put */
 const press = (el, sel, on) => el.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', on(b.dataset)));
@@ -176,7 +176,7 @@ export function remove(id) {
   const h = S.hw.find(x => x.id === id);
   if (h) {
     const i = S.hw.indexOf(h); S.hw = S.hw.filter(x => x !== h); put('h-' + id, null); refresh(); sfx('off'); told.forEach(f => f(h.due));
-    notice('Homework deleted.', () => { S.hw = [...S.hw.slice(0, i), h, ...S.hw.slice(i)]; put('h-' + id, h); refresh(); }); return;
+    notice('That homework’s deleted.', () => { S.hw = [...S.hw.slice(0, i), h, ...S.hw.slice(i)]; put('h-' + id, h); refresh(); }); return;
   }
   const v = S.ev.find(x => x.id === id); if (!v) return;
   const plan = JSON.stringify(S.prefs.plan || null); S.ev = S.ev.filter(x => x !== v); put('e-' + id, null);

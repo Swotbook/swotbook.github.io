@@ -115,8 +115,6 @@ export const letters = n => new Set(parts(n).filter(x => x.o === 'v').map(x => x
 const ten = n => n.o === '*' && !n.near && n.a.o === 'n' && !n.a.c && n.b.o === '^' && (x => x.o === 'n' && x.v === 10)(n.b.a);
 /* is it a plain number: 12, −0.5, 3.2 × 10⁴? Then its text says how precisely it was given */
 export function figure(n) { while (n?.o === '()') n = n.a; if (n?.o === 'neg') return figure(n.a); if (n?.o === 'n' && !n.c) return n.s; if (n && ten(n)) return n.a.s; return null; }
-/* significant figures in "0.0520" (3), "1200" (2 to 4: so the most), "3.0e8" (2) */
-export const sigs = s => { const d = String(s).replace(/[eE].*/, '').replace('.', '').replace(/^0+/, ''); return d.length || 1; };
 
 /* a tree written out again, so you can see how what you typed was read. It's plain text that show() in js/maths.js sets */
 const UP = s => /^[-\d+xyntk]+$/.test(s) ? [...s].map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ˣʸⁿᵗᵏ'['0123456789+-xyntk'.indexOf(c)]).join('') : `^(${s})`;

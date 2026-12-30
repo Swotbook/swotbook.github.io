@@ -10,7 +10,7 @@ import { applyCourse } from '../setup.js';
 import { reduced } from '../motion.js';
 import { configured, cloud, onCloud } from '../sync/cloud.js';
 import { mountPips } from '../pip.js';
-import { intro, top, acts, ico } from './intro.js';
+import { intro, top, acts, ico, side, TRY } from './intro.js';
 import { unset, optionMenu } from './options.js';
 import { knownSubject, ownSubject, absorb } from '../decks.js';
 import { openCards, OTHERS } from './flashcards.js';
@@ -127,7 +127,8 @@ export function initWelcome() {
     if (j) { e.preventDefault(); const to = j.dataset.jump === 'top' ? null : $(j.dataset.jump); if (to) to.scrollIntoView({behavior:reduced() ? 'auto' : 'smooth'}); else window.scrollTo({top:0, behavior:reduced() ? 'auto' : 'smooth'}); return; }
     const t = e.target.closest('button'); if (!t) return;
     /* the buddies on the intro page: tap one and it shows off */
-    if (t.dataset.lpet != null) { const r = t.querySelector('.pip-slot')?._rig, a = [['jump', 'sparkle'], ['wave'], ['flip', 'sparkle'], ['giggle', 'heart']], n = t._n = (t._n ?? Math.floor(Math.random() * 4)) + 1; if (r) { r.feel(n % 4 === 1 ? 'hi' : 'cheer', 1700); a[n % 4].forEach(x => r.do(x)); } return; }
+    if (t.dataset.lpet != null) { const r = t.querySelector('.pip-slot')?._rig, a = [['jump'], ['wave'], ['flip'], ['giggle', 'heart']], n = t._n = (t._n ?? Math.floor(Math.random() * 4)) + 1; if (r) { r.feel(n % 4 === 1 ? 'hi' : 'cheer', 1700); a[n % 4].forEach(x => r.do(x)); } return; }
+    if (t.dataset.try) return tryCard(t.dataset.try);
     if (t.dataset.start != null) { step = 'pick'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h2').focus(); return; }
     if (t.id === 'wBack2') { step = 'pick'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h2').focus(); return; }
     if (t.id === 'wBack') { step = 'intro'; renderWelcome(); window.scrollTo({top:0}); $('wlc').querySelector('h1').focus(); return; }
@@ -159,3 +160,18 @@ async function save(from) {
   if (!arrive()) go(editing ? back : 'today');
 }
 const keepFocus = sel => $('wlc').querySelector(sel)?.focus();
+
+/* the flashcard on the intro page. what: 'show' turns it over, 'next' brings the next one, or a subject's cards */
+let tryK = 'ma', tryI = 0;
+function tryCard(what) {
+  const box = $('wlc').querySelector('.lp-try'), flip = box.querySelector('.flip'), [front, back] = box.querySelectorAll('.face'), pip = box.querySelector('.pip-slot')._rig;
+  const over = on => { flip.classList.toggle('flipped', on); front.inert = on; back.inert = !on; };
+  if (what === 'show') { over(true); back.querySelector('button').focus({preventScroll:true}); sfx('flip'); pip?.feel('happy', 1700).do('hop'); return; }
+  const was = flip.classList.contains('flipped');
+  if (what === 'next') tryI = (tryI + 1) % TRY[tryK].length;
+  else { if (what === tryK && !was) return; tryK = what; tryI = 0; box.querySelectorAll('.lp-try-s button').forEach(b => b.setAttribute('aria-pressed', b.dataset.try === what)); }
+  /* the old answer stays on the back until it's out of sight */
+  const put = () => { back.innerHTML = side(tryK, tryI, true); }, half = parseFloat(getComputedStyle(flip.firstElementChild).transitionDuration) * 500;
+  box.style.setProperty('--c', `var(--${tryK})`); front.innerHTML = side(tryK, tryI); over(false); if (was && half > 1) setTimeout(put, half); else put();
+  if (what === 'next') { front.querySelector('button').focus({preventScroll:true}); sfx('next'); } pip?.do('glance');
+}

@@ -38,7 +38,7 @@ function renderBox() {
   B.innerHTML = `<p style="margin:0 0 4px"><b>Back up your progress</b> and use Swotbook on your phone, laptop or a school computer, with a free account.</p>
     <p class="note" style="margin:0 0 12px">Without one, your progress stays in this browser on this device.</p>
     <div class="row"><button type="button" data-acc="signup">Create a free account</button><button type="button" class="ghost" data-acc="signin">Sign in</button></div>
-    ${cloud.state === 'offline' ? '<p class="note">You’re offline. Signing in needs an internet connection.</p>' : ''}`;
+    ${cloud.state === 'offline' ? '<p class="note">You’re offline, and signing in needs an internet connection.</p>' : ''}`;
 }
 export function renderCloud() { renderPill(); renderBox(); }
 

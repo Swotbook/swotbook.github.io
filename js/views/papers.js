@@ -14,7 +14,6 @@ import { plural } from './deckpage.js';
 import { xpNow, gain, celebrate, notice } from '../xp.js';
 import { nowOf } from '../journey.js';
 import { graded, boundsLink } from './goals.js';
-import { confetti } from '../motion.js';
 import { sfx } from '../sound.js';
 
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
@@ -99,7 +98,7 @@ export function paperTop(p) {
       <div class="row">${r && !f ? `<button type="button" class="ghost" data-pc="again">Do it again</button><button type="button" class="ghost" data-pc="edit" data-v="${esc(r.id)}">Change</button>` : len && !waiting(p) ? `<button type="button" data-pc="time">Time yourself, ${long(len)}</button>` : ''}${find && (f || !r) ? `<a class="pill" href="${esc(find)}" target="_blank" rel="noopener">Find the paper ↗</a>` : ''}</div>`}</div>`;
 }
 export function paperBody(p) {
-  if (p.e && timing(p)) return `<p class="note pp-tip">Work through it as if it’s the real thing: no notes, no phone. Finish early if you’re done, and your time is kept.</p>`;
+  if (p.e && timing(p)) return `<p class="note pp-tip">Work through it as if it’s the real thing, with your notes and phone put away. If you finish early, your time is kept.</p>`;
   if (formOn(p)) return form(p);
   const L = mine(p), r = L[0];
   return topics(p, r) + (L.length > 1 ? `<div class="secthead qg-h"><h3>Each time you’ve done it</h3></div><ul class="dk-list qb-rows">${L.map(s => `<li><button type="button" class="dkrow" data-pc="edit" data-v="${esc(s.id)}"><span class="dk-t">${dayOf(s.date)}</span><span class="dk-m">${+s.score}/${+s.outOf} · <b>${pct(s)}%</b></span>${CHEV}</button></li>`).join('')}</ul>` : '');
@@ -128,8 +127,8 @@ function save(p, btn) {
   const first = !was || !(was.outOf > 0);
   p.f = null; p.err = ''; p.pick = undefined; if (!p.e) { p.id = r.id; p.fresh = false; }
   refresh(); X.redraw(); scrollTo({top:0, behavior:'instant'}); $('qgTitle')?.focus({preventScroll:true});
-  const at = $('p-questions').querySelector('.pp-r .big'), up = graded(k, had, at);   // has your grade gone up?
-  if (!first) celebrate(up); else { gain(b, at || btn, up); emit('mock-done', {pct:pct(r), paper:true}); if (pct(r) >= 70 && at && !up.length) confetti(at, 24); }
+  const at = $('p-questions').querySelector('.pp-r .big'), up = graded(k, had);   // has your grade gone up?
+  if (!first) celebrate(up); else { gain(b, at || btn, up); emit('mock-done', {pct:pct(r), paper:true}); }
 }
 const change = (r, o) => { const n = {...r, ...o}; S.sess = S.sess.map(x => x === r ? n : x); put('s-' + n.id, n); return n; };
 

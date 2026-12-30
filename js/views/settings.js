@@ -79,7 +79,7 @@ export function initSettings() {
     if (!$('bkText').value.trim()) return $('bkFile').click();   // nothing pasted: choose a file
     let o = null; try { o = JSON.parse($('bkText').value); } catch (e) {}
     if (!Array.isArray(o?.hw) || !Array.isArray(o?.sess)) { $('bkMsg').textContent = 'That isn’t a Swotbook backup, or part of it is missing.'; return; }
-    const undo = restore(o); $('bkText').value = ''; $('bkMsg').textContent = ''; notice('Backup restored.', undo);
+    const undo = restore(o); $('bkText').value = ''; $('bkMsg').textContent = ''; notice('Your backup’s restored.', undo);
   };
   $('bkLoad').addEventListener('click', load);
 }

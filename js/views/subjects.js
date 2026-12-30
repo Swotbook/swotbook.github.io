@@ -67,7 +67,7 @@ export function renderSubjects() {
 
 function blurtPanel(cs) {
   if (!blurt || blurt.topic !== lTopic) return '';
-  if (blurt.stage === 'write') return `<div class="panel blurt" style="margin-top:14px"><h4 style="color:var(--ink)">Write everything you remember</h4><p class="note" style="margin:0 0 10px">No notes. Definitions, equations, examples, case study facts.</p><textarea id="bText" aria-label="Everything you remember about it" placeholder="Start typing…">${esc(blurt.text)}</textarea><div class="row" style="margin-top:10px"><button type="button" id="bCheck">Check against key points</button><button type="button" class="ghost" id="bCancel">Cancel</button></div></div>`;
+  if (blurt.stage === 'write') return `<div class="panel blurt" style="margin-top:14px"><h4 style="color:var(--ink)">Write everything you remember</h4><p class="note" style="margin:0 0 10px">Put your notes away and write down definitions, equations, examples and case study facts.</p><textarea id="bText" aria-label="Everything you remember about it" placeholder="Start typing…">${esc(blurt.text)}</textarea><div class="row" style="margin-top:10px"><button type="button" id="bCheck">Check against key points</button><button type="button" class="ghost" id="bCancel">Cancel</button></div></div>`;
   if (blurt.stage === 'check') return `<div class="panel blurt" style="margin-top:14px"><h4 style="color:var(--ink)">Tick each point you got</h4><p class="yours">${typed(blurt.text, lSubj) || '(nothing written)'}</p><ul class="clist chk">${cs.map((c, i) => `<li><label><input type="checkbox" data-bi="${i}"><span><b>${show(c.q, c.k)}</b><br>${show(short(c), c.k)}</span></label></li>`).join('')}</ul><div class="row" style="margin-top:12px"><button type="button" id="bDone">Finish</button></div></div>`;
   return `<div class="panel blurt" style="margin-top:14px"><h4 style="color:var(--ink)">You recalled ${blurt.got} of ${blurt.of}</h4><p class="note" style="margin:0">${blurt.of - blurt.got ? `The ${blurt.of - blurt.got} you missed are now in today's review.` : 'Everything. Those cards stay on their schedule.'}</p><div class="row" style="margin-top:12px"><button type="button" class="ghost x" id="bCancel">Close</button></div></div>`;
 }
@@ -109,7 +109,6 @@ export function renderDetail() {
 
 export function openTopic(id) { if (!topicRef(id)) return; lTopic = id; lSubj = topicRef(id).k; showYearOf(id); blurt = null; renderSubjects(); renderDetail(); }
 export function openSubject(k) { lSubj = k; lTopic = firstTopic(k); blurt = null; renderSubjects(); renderDetail(); }
-export const currentTopic = () => lTopic;
 const redraw = () => { refresh(); renderDetail(); };
 
 export function initSubjects() {
@@ -125,7 +124,7 @@ export function initSubjects() {
   D.addEventListener('input', e => { if (e.target.id === 'bText' && blurt) blurt.text = e.target.value; });
   D.addEventListener('click', e => {
     const t = e.target, id = t.id, cf = t.closest('[data-cf]');
-    if (cf) { const v = +cf.dataset.cf, was = S.conf[lTopic]; rate({[lTopic]:v}); redraw(); if (v === 3 && was !== 3) greened(lTopic, D.querySelector('[data-cf="3"]')); else sfx('tap'); }
+    if (cf) { const v = +cf.dataset.cf, was = S.conf[lTopic]; rate({[lTopic]:v}); redraw(); if (v === 3 && was !== 3) greened(lTopic); else sfx('tap'); }
     else if (t.dataset.step) deckSteps(lTopic, 'subjects')[+t.dataset.step]?.[1]();
     else if (id === 'tQuizT') startQuiz('t:' + lTopic, 'subjects');
     else if (id === 'tFocus') startFocus(lSubj, lTopic);

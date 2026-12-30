@@ -154,7 +154,7 @@ function saveQuestion(p) {
 function deleteQuestion(qid) {
   const i = S.myq.findIndex(x => x.id === qid), q = S.myq[i], marks = S.exq.filter(a => a.q === 'u:' + qid); if (!q) return;
   S.myq = S.myq.filter(x => x !== q); S.exq = S.exq.filter(a => a.q !== 'u:' + qid); putMany([['q-' + qid, null], ...marks.map(a => ['x-' + a.id, null])]); refresh(); sfx('off');
-  notice(marks.length ? 'Question and its marks deleted.' : 'Question deleted.', () => { S.myq.splice(i, 0, q); S.exq.push(...marks); putMany([['q-' + qid, q], ...marks.map(a => ['x-' + a.id, a])]); refresh(); });
+  notice(marks.length ? 'That question and its marks are deleted.' : 'That question’s deleted.', () => { S.myq.splice(i, 0, q); S.exq.push(...marks); putMany([['q-' + qid, q], ...marks.map(a => ['x-' + a.id, a])]); refresh(); });
 }
 
 /* ---------- drawing it ---------- */

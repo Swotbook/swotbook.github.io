@@ -10,7 +10,7 @@ import { go, setGuard, setNavFor } from '../router.js';
 import { questionsFor, findQuestion, topicOf, placeOf, loadBank, bankLost, LOST, timeFor, dur, clock, marksOf, suggest, scoreOf, levelAt, attemptsOf, ago, WEAK } from '../questions.js';
 import { marksKept, missedBlock, lookPage, makeCard } from './lookback.js';
 import { baselineIn } from '../paper.js';
-import { confetti, reduced } from '../motion.js';
+import { reduced } from '../motion.js';
 import { logTime } from './today.js';
 import { openTopic } from './subjects.js';
 import { nextButton } from './dayplan.js';
@@ -141,10 +141,10 @@ export function markSheet(o, p, note) {
           <p class="note mnote">${lv ? 'Tick what your answer covered, then choose the level that fits it best.' : o.ai ? '' : o.paper ? 'Tick each point you made.' : text ? 'Ticked points are where your answer seems to match. Check every point the way an examiner would: you decide.' : 'Did it on paper? Tick each point you made.'}${!lv && total > q.m ? ` Up to ${plural(q.m, 'mark')} from these.` : ''}</p>
           <ul class="ms" style="--n:${Math.max(...q.ms.map(x => String(x[0]).length))}">${q.ms.map((x, i) => `<li class="${o.sugg[i] ? 'spot' : ''}"><label><input type="checkbox" data-pt="${i}" ${o.ticks[i] ? 'checked' : ''}><span class="code">${esc(x[0])}</span><span>${lines(x[1], q.k, V)}${o.ai?.why[i] ? `<small class="aiwhy">Claude: ${show(o.ai.why[i], q.k)}</small>` : ''}</span>${o.sugg[i] ? '<em>spotted</em>' : ''}</label></li>`).join('')}</ul>
           ${lv ? levels(o, p) : ''}
-          ${o.ai?.feedback ? `<p class="aifb"><b>Claude’s feedback.</b> ${lines(o.ai.feedback, q.k)}</p>` : ''}
+          ${o.ai?.feedback ? `<p class="aifb"><b>Claude’s feedback:</b> ${lines(o.ai.feedback, q.k)}</p>` : ''}
           <div class="total"><span>Your mark</span><b id="${p}Score">${scoreNow(o)}</b><span>out of ${q.m}</span></div>
           ${q.model ? `<details class="model"><summary>Model answer</summary>${passage(q.model, q.k, V)}</details>` : ''}
-          ${q.tip ? `<p class="tip"><b>Examiner’s tip.</b> ${show(q.tip, q.k, V)}</p>` : ''}
+          ${q.tip ? `<p class="tip"><b>Examiner’s tip:</b> ${show(q.tip, q.k, V)}</p>` : ''}
         </section>
       </div>`;
 }
@@ -254,7 +254,6 @@ function render() {
       ${on}<div class="row">${next ? `<button type="button" class="${home || go1 ? 'ghost' : ''}" data-xq="${esc(next.id)}">${home ? 'Another question' : 'Next question'}</button>` : ''}<button type="button" class="${(next && !home) || go1 ? 'ghost' : ''}" id="xBack">${backLabel()}</button></div>
       <p class="xmore">${a.s / a.m < WEAK ? 'This question comes round again in a few days. ' : ''}<button type="button" class="lk" data-look="${esc(a.id)}">See your answer and the mark scheme</button></p>
     </article>`;
-    if (pct >= 80 && !X.cheered) { X.cheered = true; confetti($('xBig'), 16); }
   }
 }
 const range = (a, b) => Array.from({length:b - a + 1}, (_, i) => a + i);
@@ -285,7 +284,7 @@ function tick() {
 function pens() {
   if ($('xIn')) $('xIn').readOnly = !X.over;
   $('xPens').innerHTML = X.over ? '<p class="note overnote">Writing on in overtime. Your result will show how far over you went.</p>'
-    : `<div class="pens" role="alert"><span>Time’s up. Pens down.</span><div class="row"><button type="button" id="xMark">Mark my answer</button><button type="button" class="ghost" id="xMore">Keep writing</button></div></div>`;
+    : `<div class="pens" role="alert"><span>Time’s up, so pens down.</span><div class="row"><button type="button" id="xMark">Mark my answer</button><button type="button" class="ghost" id="xMore">Keep writing</button></div></div>`;
 }
 function timeUp() {
   X.up = true; if ($('xIn')) X.text = $('xIn').value; pens(); sfx('bell');
@@ -377,7 +376,7 @@ export function initExam() {
     else if (b.dataset.mkcard != null) makeCard(X.q, X.look && X.state === 'look' ? X.look : X.saved, () => { if (X?.state === 'done' || X?.state === 'look') { const y = scrollY; render(); window.scrollTo(0, y); } });
     else if (b.id === 'xMarkB') { X.state = 'done'; render(); toTop(); }
     else if (X.state === 'mark' && sheetClick(X, b, 'x', redraw, stillOn(X))) return;
-    else if (b.dataset.xcf) { const id = X.q.topic, v = +b.dataset.xcf, was = S.conf[id]; rate({[id]:v}); refresh(); render(); if (v === 3 && was !== 3) greened(id, box.querySelector('[data-xcf="3"]')); else sfx('tap'); }
+    else if (b.dataset.xcf) { const id = X.q.topic, v = +b.dataset.xcf, was = S.conf[id]; rate({[id]:v}); refresh(); render(); if (v === 3 && was !== 3) greened(id); else sfx('tap'); }
     else if (b.id === 'xStart') begin();
     else if (b.id === 'xOn') carryOn();
     else if (b.id === 'xBack' || b.id === 'xQuit' || b.id === 'xExit') leave();

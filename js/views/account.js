@@ -60,7 +60,7 @@ function why(e, f) {
   if (/password easy|password.*(weak|guess|pwned)/i.test(m)) return 'That password would be easy to guess. Try three random words, like a colour, an animal and a food.';
   if (/password/i.test(m) && /least|short|characters/i.test(m)) return `Choose a longer password: at least ${MIN} characters.`;
   if (/same.*password|different from the old/i.test(m)) return 'That’s your current password. Choose a new one.';
-  if (!navigator.onLine) return 'You’re offline. This needs an internet connection.';
+  if (!navigator.onLine) return 'You’re offline, and this needs an internet connection.';
   if (e?.status >= 500 || /internet|network|fetch|load failed|offline|timed? ?out/i.test(m)) return 'Couldn’t reach your account just now. Check your internet, then try again in a minute.';
   return m;
 }
@@ -185,9 +185,9 @@ async function submit(e) {
     else if (f === 'signup') {
       await check(pw, em);
       const r = await inLine(() => signUp(em, pw), btn);
-      if (r.confirm) { sentTo = em; mode = 'sent'; } else { await settle(); mode = 'account'; msg = more ? 'Account created. Your progress is backing up now.' : 'Account created. Your progress backs up as you go.'; sfx('goal'); }
+      if (r.confirm) { sentTo = em; mode = 'sent'; } else { await settle(); mode = 'account'; msg = more ? 'Your account’s ready, and your progress is backing up now.' : 'Your account’s ready, and your progress backs up as you go.'; sfx('goal'); }
     } else if (f === 'magic') { await signIn(em); sentTo = em; mode = 'sent'; }
-    else if (f === 'pass') { const np = $('aNew').value; await check(np, cloud.email); await setPassword(np, $('aNow')?.value); mode = 'account'; msg = 'Password changed. Any other device you’re signed in on will ask you to sign in again.'; }
+    else if (f === 'pass') { const np = $('aNew').value; await check(np, cloud.email); await setPassword(np, $('aNow')?.value); mode = 'account'; msg = 'Your password’s changed. Any other device you’re signed in on will ask you to sign in again.'; }
     else if (f === 'delete') { wiping = $('aWipe').checked; await deleteAccount(pw, wiping); mode = 'gone'; sfx('pause'); }
   } catch (err) { if (err === STOPPED) return; msg = esc(why(err, f)); bad = true; }
   busy = waiting = false; render();
@@ -213,7 +213,7 @@ async function leave(how, btn) {
     if (how === 'clear' && await flush()) mode = 'lose';
     else {
       await signOut({everywhere:how === 'all', clear:how === 'clear' || how === 'lose'});
-      mode = 'signin'; msg = how === 'all' ? 'Signed out here, and on your other devices.' : 'Signed out. Your progress is still on this device.'; sfx('pause');
+      mode = 'signin'; msg = how === 'all' ? 'You’re signed out here, and on your other devices.' : 'You’re signed out. Your progress is still on this device.'; sfx('pause');
     }
   } catch (err) { msg = esc(why(err)); bad = true; }
   busy = false; render(); focusFirst();

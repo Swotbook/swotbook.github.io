@@ -13,7 +13,6 @@ import { S, refresh, setStatus, topicLabel, putPrefs, put } from '../store.js';
 import { deck, isDue } from '../srs.js';
 import { weekSums } from '../derive.js';
 import { clock } from '../questions.js';
-import { confetti, reduced } from '../motion.js';
 import { go } from '../router.js';
 import { openTopic } from './subjects.js';
 import { openPapers } from './questionbank.js';
@@ -124,13 +123,12 @@ function finish(full) {
   if (fresh()) { run(); refresh(); } if (!F) return;
   const f = F, mins = full ? f.mins : Math.round(elapsed() / 60000);
   F = null; saveF(); run(); emit('focus');
-  if (f.brk) { refresh(); if (full) { chime(); emit('break-done'); if (!$('p-today').hidden) return; notice('Break’s over.', () => go('today'), 'Back to Today'); } return; }
+  if (f.brk) { refresh(); if (full) { chime(); emit('break-done'); if (!$('p-today').hidden) return; notice('Your break’s over.', () => go('today'), 'Back to Today'); } return; }
   const b = xpNow(), ok = !!log(f, mins);
   if (ok) { setStatus(`Logged ${mins} min of ${SUBJ[f.k].name}.`); if (full) chime(); else sfx('done'); }
   done = {k:f.k, topic:f.topic, pp:f.pp, mins:ok ? mins : 0, len:f.mins, full, at:Date.now()};
   refresh();
   const h = $('nextBox')?.querySelector('h3');
-  if (full && ok && h && h.getClientRects().length && !reduced()) confetti(h, 16);
   gain(b, h?.getClientRects().length ? h : $('focusPill'));
   if (!ok) return;
   emit('focus-done', {mins, full, paper:!!f.pp});
@@ -162,7 +160,7 @@ function tick() {
   if (!pill.hidden) {
     pill.style.setProperty('--c', `var(--${F.k})`); pill.classList.toggle('paused', !!F.paused);
     pill.querySelector('b').textContent = txt; pill.querySelector('span').textContent = F.paused ? 'Paused' : what;
-    pill.setAttribute('aria-label', F.brk ? `Break: ${txt} left. Open Today.` : `Focus timer${F.paused ? ', paused' : ''}: ${txt} left on ${what}. ${F.pp ? 'Open it.' : 'Open Today.'}`);
+    pill.setAttribute('aria-label', F.brk ? `Break: ${txt} left. Goes to Today.` : `Focus timer${F.paused ? ', paused' : ''}: ${txt} left on ${what}. ${F.pp ? 'Goes to the paper.' : 'Goes to Today.'}`);
   }
   title ||= document.title;
   document.title = (F.paused ? 'Paused' : txt) + ' · Swotbook';

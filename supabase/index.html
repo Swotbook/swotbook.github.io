@@ -14,8 +14,8 @@
 <script type="module" src="page.js"></script>
 <style>
 .doc-in ol{margin:0 0 26px;padding:0;list-style:none;counter-reset:n}
-.doc-in ol>li{position:relative;margin:0;padding:18px 0 6px 48px;border-top:1px solid var(--line);counter-increment:n}
-.doc-in ol>li::before{content:counter(n);position:absolute;left:0;top:18px;display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;font-weight:600;font-size:15px}
+.doc-in ol>li{position:relative;margin:0;padding:18px 0 6px 34px;border-top:1px solid var(--line);counter-increment:n}
+.doc-in ol>li::before{content:counter(n);position:absolute;left:2px;top:18px;font-weight:600}
 .doc-in .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .doc-now{padding:14px 18px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);font-weight:600}
 .doc-now[data-is=yes]{background:var(--mint)}.doc-now[data-is=yes]::before{content:'✓';margin-right:10px;color:var(--acc-ink)}
@@ -58,6 +58,6 @@ a.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)
 <p>The rest of the setup is in <a href="https://github.com/Swotbook/swotbook.github.io/blob/claude/laughing-curie-b3pgzm/supabase/SETUP.md">SETUP.md</a>.</p>
 <noscript><p>This page needs JavaScript. You can copy everything in <a href="schema.sql">schema.sql</a> instead.</p></noscript>
 </main>
-<footer class="lp-foot"><div class="lp-in"><span class="lp-brand"><img src="../img/logo.png" alt="" width="24" height="24"><span>Swotbook</span></span><p>Free A level revision. Not affiliated with any exam board.</p></div></footer>
+<footer class="lp-foot"><div class="lp-in"><span class="lp-brand"><img src="../img/logo.png" alt="" width="24" height="24"><span>Swotbook</span></span><p>Free A level revision, made by a student. Swotbook isn’t affiliated with any exam board.</p></div></footer>
 </body>
 </html>

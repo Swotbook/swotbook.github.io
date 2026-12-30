@@ -47,7 +47,7 @@ export function initHomework() {
   $('hwList').addEventListener('change', e => {
     const li = e.target.closest('li'), h = li && S.hw.find(x => x.id === li.dataset.id); if (!h) return;
     const b = xpNow(); h.done = e.target.checked; if (h.done) sfx('tick'); if (h.done) h.dd = T0(); else delete h.dd;
-    put('h-' + h.id, h); gain(b, e.target); if (h.done) tickDone(li, e.target); else refresh();
+    put('h-' + h.id, h); gain(b, e.target); if (h.done) tickDone(li); else refresh();
   });
   $('hwList').addEventListener('click', e => { const b = e.target.closest('.hw-t'); if (b) openAdd({id:b.closest('li').dataset.id}); });
   $('hwSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; $('hwSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderHw(); });
