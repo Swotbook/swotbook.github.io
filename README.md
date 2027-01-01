@@ -119,6 +119,7 @@ Everything pushed to the branch GitHub Pages uses is on the site within a few mi
 3. Run `node tools/check.mjs`. In a few seconds it reads all the code, every card and every exam question, makes and marks 10,000 practice questions, and marks 2,000 answers typed the way students type them. It also finds anything that makes a site look like nobody wrote it (frosted glass, purple gradients, emojis, long dashes, two-word sentences: the list is in `tools/look.mjs`). It should say **All good**.
 4. If you have [Playwright](https://playwright.dev), run `node tools/test/walk.mjs` too. It uses the app the way a student would, on a phone, a small phone and a laptop, with and without the internet, and says if any words or buttons are cut off. It takes a minute or two, and never touches the real site.
 5. Commit and push all of it together.
+6. A few minutes later, run `node tools/live.mjs`. It looks at the live site the way a visitor does: every file is there and none has changed, every page opens, accounts work, a stranger can't read anybody's progress, and a new student can get started, with and without the internet. It only reads, and it isn't counted as a visit. Run it once a week too, because Supabase puts a free project to sleep after a week when nobody uses it.
 
 If a file changes and step 2 is missed, people who have been before keep the old version.
 
