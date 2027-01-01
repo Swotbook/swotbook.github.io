@@ -12,7 +12,7 @@ if (!check && !version) { console.error('Which version? For example: node tools/
 const walk = dir => fs.readdirSync(at(dir), {withFileTypes:true}).flatMap(d => d.isDirectory() ? walk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]).sort();
 /* only kept once it's been used: what one subject needs, the sign-in library, the fonts for other alphabets, the pets' pictures */
 const later = [/^js\/data\/(cards|questions|wrong|practice)-/, /^js\/(data\/)?weak\.js$/, /^js\/lib\//, /^fonts\/.*latin-ext/, /^fonts\/(space-grotesk|source-serif-4-greek)/, /^img\/pet-/];
-const all = ['index.html', 'manifest.json', 'css/style.css', 'img/logo.png', ...walk('fonts').filter(f => f.endsWith('.woff2')), ...walk('img').filter(f => /\/pet-/.test(f)), ...walk('js').filter(f => f.endsWith('.js') && f !== 'js/page.js' && (!f.startsWith('js/lib/') || f === 'js/lib/supabase.js')), ...walk('js/lib').filter(f => /\/(pdf|photo)\//.test(f))];
+const all = ['index.html', 'manifest.json', ...walk('css'), 'img/logo.png', ...walk('fonts').filter(f => f.endsWith('.woff2')), ...walk('img').filter(f => /\/pet-/.test(f)), ...walk('js').filter(f => f.endsWith('.js') && f !== 'js/page.js' && (!f.startsWith('js/lib/') || f === 'js/lib/supabase.js')), ...walk('js/lib').filter(f => /\/(pdf|photo)\//.test(f))];
 const isLater = f => later.some(r => r.test(f));
 
 /* the code the page starts with: main.js and everything it imports, in the order it's needed */

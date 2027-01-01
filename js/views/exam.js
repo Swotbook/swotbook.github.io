@@ -15,6 +15,7 @@ import { logTime } from './today.js';
 import { openTopic } from './subjects.js';
 import { nextButton } from './dayplan.js';
 import { formulaeLink } from './formulae.js';
+import { calcLink } from './openers.js';
 import { xpNow, gain, notice } from '../xp.js';
 import { reportLine, questionWords } from './report.js';
 import { markAnswer, aiMsg, imgMax } from '../ai.js';
@@ -199,7 +200,7 @@ const place = () => { const list = questionsFor(X.q.topic), i = list.findIndex(x
 function render() {
   const q = X.q, {n, of, next} = place(), box = $('xBox');
   box.style.setProperty('--c', `var(--${q.k})`);
-  const chip = `<p class="xchip"><span class="sw"></span><span><span class="wd">${esc(SUBJ[q.k].name)} · </span>${esc(placeOf(q))}\u00a0· <span class="wd">question </span>${n} of ${of}${q.src ? '\u00a0· ' + esc(q.src) : ''}</span>${X.state === 'write' ? formulaeLink(q.topic) : ''}</p>`;
+  const chip = `<p class="xchip"><span class="sw"></span><span><span class="wd">${esc(SUBJ[q.k].name)} · </span>${esc(placeOf(q))}\u00a0· <span class="wd">question </span>${n} of ${of}${q.src ? '\u00a0· ' + esc(q.src) : ''}</span>${X.state === 'write' ? `<span class="xtools">${formulaeLink(q.topic)}${calcLink(q.k)}</span>` : ''}</p>`;
   const qhead = questionHead(n, q.m), qbody = questionBody(q);
   awake(X.state === 'write' && X.paper);
 

@@ -20,6 +20,7 @@ import { openQuestion } from './exam.js';
 import { ofYear } from './years.js';
 import { choices } from './quiz.js';
 import { formulaeLink } from './formulae.js';
+import { calcLink } from './openers.js';
 import { sfx } from '../sound.js';
 
 const SET = 5, TABS_BACK = ['today', 'questions', 'subjects', 'prep', 'plan', 'cards', 'progress', 'exams'];   // where it can go back to
@@ -146,7 +147,7 @@ function render() {
       <p class="pt-say" id="ptSay" role="status">${done ? verdict() : ''}</p>
       ${!done ? `<p class="pt-hint" id="ptHint" ${A.hint ? '' : 'hidden'}><b>Hint</b> ${show(q.s[0], k)}</p>` : A.v ? `<details class="pt-work"><summary>See the working</summary>${steps()}</details>` : `<div class="pt-work on"><h3>How to do it</h3>${steps()}</div>`}
       <div class="qzfoot">${done ? `<span class="row">${A.v < 2 ? `<button type="button" class="${A.v ? 'ghost' : ''}" id="ptLike">Try one like it</button>` : ''}<button type="button" class="${A.v ? '' : 'ghost'}" id="ptNext" aria-describedby="ptSay">${last ? 'See results' : 'Next'}</button></span>`
-        : `${one ? '' : '<button type="button" id="ptCheck">Check</button>'}<span class="pt-help"><button type="button" class="lk" id="ptHintB" ${A.hint ? 'hidden' : ''}>Hint</button><button type="button" class="lk" id="ptShow">Show me how</button>${formulaeLink(A.topic)}</span>`}</div>
+        : `${one ? '' : '<button type="button" id="ptCheck">Check</button>'}<span class="pt-help"><button type="button" class="lk" id="ptHintB" ${A.hint ? 'hidden' : ''}>Hint</button><button type="button" class="lk" id="ptShow">Show me how</button>${formulaeLink(A.topic)}${calcLink(topicRef(A.topic).k)}</span>`}</div>
     </div>${done ? reportLine(`k:${k}:${q.kind}:${q.seed}`, [q.q, 'Answer: ' + q.a.map(b => (b.l ? b.l + ' ' : '') + answerOf(b)).join(', '), 'Working: ' + q.s.join(' / ')].join('\n')) : ''}`;
   /* labels down the side line up */
   const T = [...box.querySelectorAll('.pt-ans.tall .pt-row > .pt-b:first-child > .pt-l')]; if (T.length > 1) { const w = Math.min(innerWidth < 340 ? 124 : 190, Math.max(...T.map(x => x.offsetWidth))); T.forEach(x => { x.style.minWidth = w + 'px'; }); }

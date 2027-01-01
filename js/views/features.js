@@ -11,6 +11,7 @@ import { openQuestions, openPapers } from './questionbank.js';
 import { openMock } from './mock.js';
 import { practiceTopics, quickStart } from './practice.js';
 import { hasPractice } from '../practice.js';
+import { openCalculator } from './openers.js';
 import { openFormulae, hasFormulae, formulaeReady, loadFormulae, findFormulae, formula } from './formulae.js';
 import { startSession } from './study.js';
 import { suggestions, startFocus, focusMins } from './focus.js';
@@ -74,6 +75,7 @@ const LIST = () => [
   ['Practise for the exam', [
     ['Quick practice', 'Short questions with new numbers each time, for Maths, Physics, Chemistry and Biology. Type your answer and it’s marked straight away, with the working to follow if you’re stuck.', 'drill', () => KEYS.some(k => hasPractice(k) && practiceTopics(k).length)],
     ['Formula sheet', 'All the formulae for Maths and the sciences, with the ones your exam gives you marked. Open it from any question, and make flashcards of the ones to learn.', 'formulae', () => KEYS.some(hasFormulae)],
+    ['Calculator', 'A scientific calculator like the one you take into the exam: proper fractions and roots, SHIFT and ALPHA, statistics, distributions, equations, tables and integrals. Open it from any question, and it can put its answer in yours.', 'calc'],
     ['Exam questions', 'Timed questions on every topic, in the style of the real papers, marked point by point against a mark scheme. It picks the next one for you.', 'questions'],
     ['Look back at an answer', 'Every answer you’ve given, with the points you got and missed. Turn the ones you missed into a flashcard with one tap.', 'questions'],
     ['Answer on paper', 'The question and the clock stay on the screen while you write on paper, as in the exam. Maths starts that way, and you can choose it for any subject.', 'questions'],
@@ -138,6 +140,7 @@ const AT = {
   log: () => { go('today'); $('logBox').open = true; reveal($('logBox'), $('sSubj')); },
   drill: () => quickStart(),
   formulae: () => openFormulae(),
+  calc: () => openCalculator(),
   mock: () => openMock(),
   retry: () => openQuestions({st:'retry'}),
   papers: () => openPapers(),

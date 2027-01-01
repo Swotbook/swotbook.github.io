@@ -40,12 +40,12 @@ export function setOver(closers) {
 const leaveFocus = () => { inFocus = false; go(at(), false); };
 /* A pop-up is a step of its own on top of all that, so Back closes it and leaves the page under it as it was. Open one
    with popUp and close it with popDown: what's left of the click may open another page, which has to wait for this step
-   to go. Esc closes one by itself */
+   to go. Esc closes one by itself. beside: the page behind stays usable (the calculator), and it closes when you go to another page */
 const ups = [], heard = new WeakSet();
-export function popUp(d) {
+export function popUp(d, beside) {
   if (d.open) return;
   if (!heard.has(d)) { heard.add(d); d.addEventListener('close', () => { if (!d.open) { soft('shut'); stepOff(d); } }); }
-  d.showModal(); sfx('sheet'); if (window.claude) return;
+  if (beside) { d.show(); d.dataset.beside = ''; } else d.showModal(); sfx('sheet'); if (window.claude) return;
   const under = now || history.state || {over:over.length, base:over.length};
   ups.push({d, under}); add({...under, up:ups.length});
 }
@@ -65,6 +65,7 @@ export const moved = () => !first;   // you've already picked a tab, before the 
 export function go(t, push) {
   t = OLD[t] || t;
   t = gate(guards.reduce((x, g) => g(x), TABS.includes(t) ? t : 'today'));
+  if (t !== document.body.dataset.tab) document.querySelectorAll('dialog[open][data-beside]').forEach(popDown);
   const still = first && t === 'welcome' && $('p-welcome').offsetHeight > 0;   // the intro page was already there, and you may have started reading
   document.body.classList.toggle('setup', t === 'welcome');
   document.body.classList.toggle('focusing', FOCUS.includes(t));   // phones: just the work, no header or tab bar

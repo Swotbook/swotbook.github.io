@@ -31,7 +31,7 @@ const CHECKS = {
   /* nothing on it that makes a site look like nobody wrote it (tools/look.mjs), and the intro page's flashcards are real ones */
   async look() {
     const code = walk('js').filter(f => f.endsWith('.js') && !f.startsWith('js/lib/')), pages = ['index.html', 'privacy.html', '404.html', ...['supabase', 'move', 'Swotbook', 'revise'].flatMap(walk).filter(f => f.endsWith('.html'))];
-    const what = look({read, code, pages, say:m => say('look', m)}), { TRY } = await load('views/intro');
+    const what = look({read, code, sheets:walk('css'), pages, say:m => say('look', m)}), { TRY } = await load('views/intro');
     for (const [k, L] of Object.entries(TRY)) {
       const all = new Set(); (function every(x) { if (Array.isArray(x)) { if (typeof x[0] === 'string') all.add(x.filter(v => typeof v === 'string').join('\n')); x.forEach(every); } else if (x && typeof x === 'object') { if (typeof x.q === 'string') all.add(Object.values(x).filter(v => typeof v === 'string').join('\n')); Object.values(x).forEach(every); } })(Object.values(await load(`data/cards-${SUBJECTS[k]}`)));
       for (const [, q, a] of L) if (![...all].some(t => { const p = t.split('\n'); return p[0] === q && p.includes(a); })) say('look', `the intro page has a ${SUBJECTS[k]} card that isn’t in the decks: ${q}`);
@@ -96,7 +96,7 @@ const CHECKS = {
 
   /* answers and sums the way students really type them (tools/test/), which have caught the marker out before */
   async marking() {
-    const files = ['practice', 'numbers', 'own', 'answers', 'typing'], said = await Promise.all(files.map(f => new Promise(done => execFile(process.execPath, [path.join(ROOT, `tools/test/${f}.mjs`)], {maxBuffer:1e8}, (e, out, err) => {
+    const files = ['practice', 'numbers', 'own', 'answers', 'typing', 'calculator', 'keys'], said = await Promise.all(files.map(f => new Promise(done => execFile(process.execPath, [path.join(ROOT, `tools/test/${f}.mjs`)], {maxBuffer:1e8}, (e, out, err) => {
       if (e) for (const l of out.split('\n').filter(l => l.startsWith('WRONG')).slice(0, 20).concat(/WRONG/.test(out) ? [] : [err.slice(0, 300)])) say('marking', `${f}: ${l.replace(/^WRONG,? /, '')}`); done(parseInt(/(\d+) (?:checks|lines|points), /.exec(out)?.[1]) || 0);
     }))));
     return `${said.reduce((a, b) => a + b).toLocaleString('en-GB')} typed answers and sums`;

@@ -51,7 +51,7 @@ const PAIR = /(?:^|[\u0001\n]|[.!?]\s)\s*[“‘"']?([A-Z][^\s.!?\u0001\u0002]*\
 
 /* read(f) gives a file's text, code the app's own files of code, pages the web pages. Says each thing it finds. (Viruses really do
    have no cell wall and no ribosomes, so the decks may say so) */
-export function look({read, code, pages, say}) {
+export function look({read, code, sheets, pages, say}) {
   let n = 0; const check = (f, line, t, fact) => { n++; for (const [r, what] of WORDS) if (r.test(t) && !(fact && /advert|no this/.test(what))) say(`${f}:${line} has ${what}: ${t.slice(Math.max(0, t.search(r) - 40), t.search(r) + 60).replace(/\s+/g, ' ').trim()}`);
     /* a flashcard's answer can be two words long. A sentence the site says to you isn't */
     const p = !fact && PAIR.exec(t); if (p) say(`${f}:${line} has a two-word sentence: ${p[1]}`); };
@@ -62,14 +62,16 @@ export function look({read, code, pages, say}) {
   }
   for (const f of pages) said(read(f)).forEach((x, i) => check(f, i ? 'a label' : 1, i ? x : x.replace(/[ \t]+/g, ' '), f.startsWith('revise/')));
 
-  const css = read('css/style.css').replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')), where = i => `css/style.css:${css.slice(0, i).split('\n').length}`;
-  for (const [r, what] of [[/backdrop-filter/g, 'frosted glass'], [/animation[^;}]*\binfinite\b/g, 'something that never stops moving'], [/@keyframes\s+(?:pulse|glow|shimmer|blink|float)\w*/g, 'a pulse or a glow'], [/background-clip:\s*text/g, 'text filled with a gradient']])
+  for (const sheet of sheets) {
+  const css = read(sheet).replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')), where = i => `${sheet}:${css.slice(0, i).split('\n').length}`;
+  for (const [r, what] of [[/backdrop-filter/g, 'frosted glass'], [/animation[^;}]*\binfinite\b/g, 'something that never stops moving'], [/@keyframes\s+(?:pulse|glow|shimmer|blink|float)\w*/g, 'a pulse or a glow'], [/background-clip:\s*text/g, 'text filled with a gradient'], [/hanging-punctuation\s*:/g, 'hanging-punctuation, which prints over the brackets in sums on iPhones']])
     for (const m of css.matchAll(r)) say(`${where(m.index)} has ${what}`);
   /* a gradient here is only ever stripes, a fade at an edge or a line that fills up. One made of purple isn't any of those */
   const hue = h => { const [r, g, b] = [0, 2, 4].map(i => parseInt((h.length < 6 ? h.replace(/./g, '$&$&') : h).slice(i, i + 2), 16) / 255), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo; return {h:d ? (hi === r ? (g - b) / d + 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60 % 360 : 0, l:(hi + lo) / 2, s:d}; };
   for (const m of css.matchAll(/gradient\([^;}]*/g)) for (const [, h] of m[0].matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) { const c = hue(h); if (c.s > .15 && c.h > 240 && c.h < 320) say(`${where(m.index)} has a purple gradient`); }
   /* the page, the cards and the boxes are white or grey. (The colours you can pick for yourself in Settings are up to you) */
   const root = /:root\s*\{[^}]*\}/.exec(css); for (const [, name, h] of (root?.[0] || '').matchAll(/--(bg|card2?|field|side|rule2?):#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) { const c = hue(h); if (c.l > .85 && c.s > .015 && c.h > 20 && c.h < 75) say(`${where(root.index)} --${name} is cream`); }
-  for (const f of [...code, 'css/style.css', 'index.html']) if (!f.startsWith('js/data/')) read(f).split('\n').forEach((l, i) => { const m = /confetti|sparkle/i.exec(l.replace(/https?:\S+/g, '')); if (m) say(`${f}:${i + 1} has ${m[0]}`); });
+  }
+  for (const f of [...code, ...sheets, 'index.html']) if (!f.startsWith('js/data/')) read(f).split('\n').forEach((l, i) => { const m = /confetti|sparkle/i.exec(l.replace(/https?:\S+/g, '')); if (m) say(`${f}:${i + 1} has ${m[0]}`); });
   return `${n.toLocaleString('en-GB')} pieces of text, and the styles`;
 }

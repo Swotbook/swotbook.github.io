@@ -1,0 +1,157 @@
+/* The calculator (js/views/calculator.js): a real-looking one, with a body, a glass over the screen and keys that go down. It looks the
+   same in light and dark, as the one in your bag does. Downloaded the first time it's opened. */
+.calc{--body:#26304a;--edge:#131929;--fn:#3b4666;--num:#e9ebef;--amber:#f2b84b;--alpha:#86dcb4;--l:11px;--h:clamp(21px,3.35dvh,29px);--n:clamp(26px,4.05dvh,36px);
+  position:fixed;z-index:70;inset:auto 0 0;height:auto;align-content:start;width:100%;max-width:460px;margin:0 auto;padding:8px 0 max(7px,env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr) 44px;border:0;border-radius:18px 18px 0 0;background:linear-gradient(#2c3755,var(--body) 22%);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255 / .16),0 -10px 40px rgb(0 0 0 / .32);user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden;overscroll-behavior:contain}
+.calc[open]{display:grid}
+.calc:focus{outline:none}
+.cl-said{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.calc button{min-height:0;border:0;filter:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+
+/* close and fold, beside the screen on a phone. On a laptop they're in a strip along the top that moves it */
+.cl-bar{grid-area:1/2;display:flex;flex-direction:column-reverse;justify-content:flex-end;align-items:center;gap:6px;padding:2px 6px 0 0}
+.cl-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.calc .cl-i{width:38px;height:38px;padding:0;border-radius:9px;background:none;color:#cfd5e4}
+.cl-i svg{display:block;width:21px;height:21px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){.calc .cl-i:hover{background:rgb(255 255 255 / .1);filter:none}}
+
+/* the screen, under its glass */
+.cl-glass{grid-area:1/1;margin:0 4px 0 10px;padding:5px;border-radius:10px;background:#0e121d;box-shadow:inset 0 1px 3px #000,0 1px 0 rgb(255 255 255 / .12)}
+.cl-lcd{position:relative;display:flex;flex-direction:column;height:94px;border-radius:5px;background:#d2dbcd;color:#131a12;box-shadow:inset 0 3px 7px rgb(0 0 0 / .32),inset 0 0 0 1px rgb(0 0 0 / .28);overflow:hidden;cursor:text}
+.cl-lcd:focus-visible{outline:2px solid #b8f5d0;outline-offset:1px}
+.lc-top{display:flex;align-items:center;gap:7px;height:18px;flex:none;padding:3px 7px 0 9px;font:600 10.5px/1 Inter,sans-serif}
+.lc-top .off{opacity:.1}
+.lc-top em{font-style:italic;font-weight:500;opacity:.7}
+.lc-top .lc-say{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-weight:500}
+.calc .lc-top button{position:relative;height:15px;padding:0 5px;border-radius:3px;background:#131a12;color:#d2dbcd;font:600 10px/15px Inter,sans-serif}
+.lc-top button::after{content:'';position:absolute;inset:-8px -8px -12px}      /* easier to tap */
+.calc .cl-use{position:absolute;left:8px;bottom:7px;height:23px;padding:0 9px;border:1.5px solid #131a12;border-radius:5px;background:none;color:#131a12;font:600 12px/1 Inter,sans-serif;white-space:nowrap}
+.calc .cl-use::after{content:'';position:absolute;inset:-9px}
+.lc-main{flex:1;min-height:0;display:flex;flex-direction:column;font:400 21px/1.25 'STIX Two Text',serif;text-shadow:.5px 1.5px 0 rgb(0 0 0 / .1)}
+.is-sum{justify-content:space-between}
+.lc-in,.lc-out,.lc-v,.lc-e{overflow:auto hidden;white-space:nowrap;scrollbar-width:none}
+.lc-in::-webkit-scrollbar,.lc-out::-webkit-scrollbar,.lc-v::-webkit-scrollbar,.lc-e::-webkit-scrollbar,.lc-g::-webkit-scrollbar,.lc-l::-webkit-scrollbar,.lc-s::-webkit-scrollbar,.lc-f::-webkit-scrollbar{display:none}
+.lc-in{flex:none;padding:1px 12px 0 10px}
+.s1 .is-sum{font-size:17px}.s1 .lc-out{font-size:19px}.s2 .is-sum{overflow-y:auto;scrollbar-width:none;font-size:14.5px}.s2 .lc-out{font-size:16px}
+.lc-out{display:flex;align-items:flex-end;flex:none;min-height:32px;margin-left:84px;padding:0 12px 4px 0;font-size:24px;line-height:1.2;text-align:right}.lc-out>div{margin-left:auto}
+.lc-out small{display:block;font:500 11px/1.3 Inter,sans-serif}
+.lc-pair{margin-left:1em}.lc-pair:first-child{margin-left:0}
+.lc-n{flex:none;margin:0;padding:0 12px;font:500 11.5px/1.3 Inter,sans-serif;text-shadow:none}
+.lc-n.bad{padding:3px 10px 4px}
+.lc-err{display:flex;flex-direction:column;gap:2px;padding:0 10px 8px;font:500 12.5px/1.3 Inter,sans-serif;text-shadow:none}
+.lc-err strong{font-size:14px;font-weight:600}
+
+/* ---------- a sum, set out as it's written ---------- */
+.cr,.ct{display:inline-block;white-space:nowrap}
+:is(.lc-in,.lc-v,.lc-e) .ct{margin:0 .05em}              /* where you type, so the cursor fits between two numbers */
+.c0{min-width:.62em;height:1.02em;border:1.2px dotted currentColor;border-radius:1px;vertical-align:-.12em}
+.lc-main>.lc-in>.c0,.lc-e>.c0,.lc-v>.c0{min-width:0;border:0}
+.c0 .cc{margin:0 auto;display:block}
+.cc{display:inline-block;width:max(1px,.07em);height:1.06em;margin:0 -.035em;background:currentColor;vertical-align:-.16em}
+:is(.cr,.lc-in) .co{margin:0 .2em}.co strong{font-weight:600;font-size:.86em}
+:is(.cr,.lc-in) .cj{margin-right:.25em}.ck{font-style:italic;padding-right:.05em}.ck sub,.cd{font-size:.66em;line-height:1;vertical-align:-.3em;font-style:normal}
+.cg{margin-left:.15em;font-size:.72em}
+.cb{display:inline-block;font-weight:400;padding:0 .03em}
+.cb.h2{margin:0 .03em;transform:scale(1.1,1.7)}.cb.h3{margin:0 .06em;transform:scale(1.2,2.5)}.cb.h4{margin:0 .08em;transform:scale(1.25,3.4)}
+.ct sup{font-size:.66em;line-height:1;vertical-align:.52em}
+.cf,:is(.cr,.lc-in) .ct.cf{margin:0 .1em}
+.cf{display:inline-grid;grid-auto-rows:1fr;vertical-align:middle;font-size:.88em;line-height:1.14;text-align:center}
+.cf>:first-child{align-self:end;padding:0 .2em .03em}
+.cf>:last-child{align-self:start;padding:.05em .2em 0;border-top:1.5px solid currentColor}
+.cf .cf{font-size:.9em}
+.cf>.c0{justify-self:center;padding:0}.cf>.c0:first-child{margin-bottom:.16em}.cf>.c0:last-child{margin-top:.2em;border:1.2px dotted currentColor}
+.cf:has(>.c0:last-child){position:relative}.cf:has(>.c0:last-child)::after{content:'';position:absolute;left:0;right:0;top:calc(50% - .5px);border-top:1.5px solid currentColor}
+.cm>.cr{margin-right:.08em}
+.cq{display:inline-block;position:relative;padding-left:.58em}
+.cq>.cr{min-height:1.05em;padding:.06em .1em 0 .06em;border-top:1.5px solid currentColor;line-height:1.14}
+.cq>.c0{border:1.2px dotted currentColor;margin:.1em 0 0 .08em;padding:0}
+.cv{position:absolute;left:0;bottom:.06em;width:.62em;height:calc(100% - .04em);overflow:visible;fill:none;stroke:currentColor;stroke-width:1.5px}
+.cv path{vector-effect:non-scaling-stroke}
+.cx>small{display:inline-block;margin-right:-.5em;font-size:.56em;line-height:1;vertical-align:.86em}.cx>.u2{vertical-align:1.3em}.cx>.u3{vertical-align:1.6em}.cx>.u4{vertical-align:2em}
+.cpw{font-size:.7em;line-height:1.05;vertical-align:.58em}
+.cpw .cpw,.cpw .cf{font-size:.86em}
+/* on something tall, a power goes up to its top */
+.cpw.u2{vertical-align:1.1em}.cpw.u3{vertical-align:1.75em}.cpw.u4{vertical-align:2.4em}
+.ch.u2 sup{vertical-align:1.1em}.ch.u3 sup{vertical-align:1.75em}.ch.u4 sup{vertical-align:2.4em}
+.ce u,.ci u{text-decoration:none}.ce .cpw{display:inline-block;vertical-align:.5em}
+:is(.cr,.lc-in) .ca{margin:0 .1em;padding:0 .14em;border:solid currentColor;border-width:0 1.5px}
+.ci em{font-style:normal}
+.cy{display:inline-flex;align-items:center;vertical-align:middle;margin-right:.14em}.cy>em{font-size:1.75em;line-height:1.1}
+.cz{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:.62em;margin-left:.17em;font-size:.6em;line-height:1.05}.cz>:last-child{margin-left:-.12em}
+.cu{font-size:.74em}.cwh{display:inline-block;margin-left:.16em;padding:.3em 0 0 .24em;border-left:1.5px solid currentColor;font-size:.66em;vertical-align:-.62em}
+.cs{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1}.cs>em{font-size:1.3em;line-height:.95}.cs>.cr,.cs>span{font-size:.56em;line-height:1.1}
+
+/* ---------- lists, boxes and tables on the screen ---------- */
+.calc.long .cl-lcd{height:min(176px,27dvh)}.calc.long .cl-use{display:none}
+.lc-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0;padding:2px 10px 4px;font:600 13px/1.2 Inter,sans-serif;text-shadow:none}
+.lc-h small{font-size:11px;font-weight:500;opacity:.72}
+.lc-l,.lc-f,.lc-s,.lc-g{flex:1;min-height:0;margin:0;padding:0 6px 5px;overflow:hidden auto;scrollbar-width:none;overscroll-behavior:contain;list-style:none}
+.calc .lc-l button,.calc .lc-s button{display:flex;align-items:baseline;gap:8px;width:100%;padding:5px 7px;border-radius:4px;background:none;color:inherit;text-align:left;font:400 16px/1.25 'STIX Two Text',serif;white-space:normal}
+.lc-l b{font:600 12px/1 Inter,sans-serif;min-width:.8em}
+.lc-l span{flex:1}.lc-l small,.lc-l button>small{font:500 11px/1.2 Inter,sans-serif;text-align:right}
+.calc .lc-l .on,.calc .lc-s .on{background:#131a12;color:#dfe7da;text-shadow:none}
+.lc-l.two{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:2px 6px}.calc .lc-l.two button{display:grid;grid-template-columns:auto 1fr;align-content:center;gap:0 7px;height:100%;padding:3px 7px 4px;line-height:1.15}.lc-l.two small{grid-column:2;text-align:left;opacity:.85}
+.lc-l [aria-current] span::after{content:' ✓'}
+.lc-s button span{flex:1}.lc-s button b{font-weight:400;font-size:18px;text-align:right}
+.lc-r{display:flex;align-items:center;gap:8px;min-height:30px;padding:2px 7px;border-radius:4px;font-size:16px}
+.lc-r>span{flex:none}.lc-v{flex:1;min-width:0;padding:2px 4px;text-align:left;font-size:18px}
+.lc-r.on{background:rgb(0 0 0 / .1);box-shadow:inset 0 0 0 1px rgb(0 0 0 / .4)}
+.lc-v small{font:500 11.5px/1.2 Inter,sans-serif;opacity:.8;text-shadow:none}.lc-v .was{margin-left:6px}
+.lc-g{padding:0 8px;overflow:auto}
+.lc-g table{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;line-height:1.2}
+.lc-g thead th,.lc-g thead td{position:sticky;top:0;z-index:1;box-shadow:0 -6px 0 #d2dbcd;border-bottom:1px solid rgb(0 0 0 / .5);background:#d2dbcd}
+.lc-g th{padding:1px 7px;font-weight:400;text-align:right}.lc-g tbody th{width:1.6em;font:500 11px/1 Inter,sans-serif;opacity:.75}
+.lc-g td{height:23px;padding:1px 7px;border:solid rgb(0 0 0 / .2);border-width:0 1px 1px 0;text-align:right;white-space:nowrap}.lc-g tr>:first-child{border-left:1px solid rgb(0 0 0 / .2)}.lc-g tbody th{border:solid rgb(0 0 0 / .2);border-width:0 1px 1px}
+.lc-g thead td{width:1.6em}.lc-g thead tr>*,.lc-g thead tr>:first-child{border-right:0;border-left:0}
+.lc-g .on{background:rgb(0 0 0 / .13);box-shadow:inset 0 0 0 1.5px #131a12}
+.lc-e{flex:none;min-height:27px;padding:2px 12px;text-align:right;font-size:18px;border-top:1px solid rgb(0 0 0 / .35)}
+.lc-q{margin:0;padding:0 10px 4px;font-size:16px;line-height:1.2}
+.lc-b{display:flex;gap:6px;flex:none;margin:0;padding:3px 8px 6px;text-shadow:none}
+.calc .lc-b button{flex:1;height:26px;padding:0 8px;border-radius:5px;background:#131a12;color:#dfe7da;font:500 13px/1 Inter,sans-serif}.calc .lc-b button i{font-family:'STIX Two Text',serif;font-size:15px}
+
+/* ---------- the keys ---------- */
+.cl-keys{grid-column:1/3;display:grid;gap:3px;padding:5px 10px 2px}
+.k-row{display:grid;gap:3px 6px}.six{grid-template-columns:repeat(6,1fr)}.five{grid-template-columns:repeat(5,1fr)}
+.k-row.k-top{grid-template-columns:1fr auto 1fr;align-items:end;gap:10px}.k-top>div:not(.k-pad){display:grid;grid-template-columns:1fr 1fr;gap:3px 6px}
+.calc .k{display:flex;flex-direction:column;min-width:0;padding:0;background:none;color:#fff;border-radius:7px;white-space:nowrap}
+.k-t{display:flex;justify-content:space-between;align-items:flex-end;height:var(--l);padding:0 2px 1px;font:600 9.5px/1 Inter,sans-serif;pointer-events:none}
+.ks{color:var(--amber)}.ka{color:var(--alpha)}
+.k i{font-family:'STIX Two Text',serif;font-size:1.12em}.k u{text-decoration:none}.k sup{font-size:.68em;line-height:0;vertical-align:.5em}.k sub{font-size:.68em;line-height:0;vertical-align:-.3em}
+.cap{display:flex;align-items:center;justify-content:center;height:var(--h);border-radius:7px;background:var(--fn);font:500 15px/1 Inter,sans-serif;box-shadow:inset 0 1px 0 rgb(255 255 255 / .2),inset 0 -3px 5px rgb(0 0 0 / .12),0 2px 0 var(--edge),0 3px 5px rgb(0 0 0 / .4);pointer-events:none}
+.cap>span{flex:none;display:block;line-height:1.2}.k-sw{width:.95em;height:.6em;margin:0 .12em;fill:none;stroke:currentColor;stroke-width:1.6;vertical-align:.02em}
+.num .cap,.red .cap,.go .cap{height:var(--n);font-size:20px}
+.num .cap{background:var(--num);color:#151a26;box-shadow:inset 0 1px 0 #fff,inset 0 -3px 5px rgb(20 26 40 / .1),0 2px 0 #8b93a5,0 4px 6px rgb(0 0 0 / .38)}
+.k-ten .cap{font-size:15px}.k-Ans .cap{font-size:16px}.op .cap{font-size:23px;font-weight:400}
+.red .cap{background:#c2503d;font-size:16px;box-shadow:inset 0 1px 0 rgb(255 255 255 / .3),inset 0 -3px 5px rgb(0 0 0 / .12),0 2px 0 #6d281c,0 4px 6px rgb(0 0 0 / .38)}
+.go .cap{background:#b8f5d0;color:#10291b;font-size:24px;font-weight:400;box-shadow:inset 0 1px 0 #e9fff2,inset 0 -3px 5px rgb(16 41 27 / .1),0 2px 0 #5f957a,0 4px 6px rgb(0 0 0 / .38)}
+.k-shift .cap,.k-alpha .cap,.k-menu .cap,.k-deg .cap,.k-optn .cap,.k-calc .cap,.k-sto .cap,.k-eng .cap,.k-sd .cap{font-size:12.5px;font-weight:600}
+.k-shift .cap{color:var(--amber)}.k-alpha .cap{color:var(--alpha)}
+.shift .k-shift .cap{background:var(--amber);color:#221803}.alpha .k-alpha .cap{background:var(--alpha);color:#0d2419}
+.k.dn .cap{transform:translateY(2px);box-shadow:inset 0 1px 0 rgb(255 255 255 / .12),0 0 0 var(--edge),0 1px 2px rgb(0 0 0 / .45)}
+.k:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.bx{display:inline-block;width:.52em;height:.62em;margin:0 .06em;border:1.2px solid currentColor;border-radius:1px}.k sup .bx,.k sub .bx{width:.6em;height:.7em}
+.fr{display:inline-flex;flex-direction:column;align-items:center;gap:2px;font-size:.78em}.fr .bx:first-child::after{content:'';position:absolute}.fr{position:relative}.fr::after{content:'';position:absolute;left:-2px;right:-2px;top:calc(50% - .6px);border-top:1.3px solid currentColor}.fr .bx{margin:1px 0}
+/* after SHIFT or ALPHA, each key shows what it would do now */
+.shift .k:not(:has(.ks:empty)) .ks,.alpha .k:not(:has(.ka:empty)) .ka{text-decoration:underline;text-underline-offset:2px}
+.shift .k:has(.ks:empty):not(.k-shift,.k-alpha) .cap,.alpha .k:has(.ka:empty):not(.k-shift,.k-alpha) .cap{opacity:.45}
+
+.k-mx{display:block;width:15px;height:10px;margin-bottom:-1px;fill:none;stroke:currentColor;stroke-width:1.25}
+
+/* the arrows, on one round pad */
+.k-pad{position:relative;width:calc(var(--h)*2 + 28px);height:calc(var(--h)*2 + 20px);margin:0 auto;border-radius:50%;background:#c9cdd6;box-shadow:inset 0 1px 0 #fff,inset 0 -4px 8px rgb(20 26 40 / .18),0 2px 0 #7c8396,0 4px 7px rgb(0 0 0 / .4)}
+.calc .k-pad button{position:absolute;padding:0;background:none;color:#29324a}
+.k-pad svg{display:block;width:17px;height:17px;margin:auto;fill:currentColor}
+.k-up,.k-down{left:25%;right:25%;height:42%}.k-up{top:0}.k-down{bottom:0}.k-left,.k-right{top:22%;bottom:22%;width:38%}.k-left{left:0}.k-right{right:0}
+.calc .k-pad .dn{color:#7a8296}
+
+/* folded down to its screen on a phone, so the question can be read */
+.calc.slim .cl-keys{display:none}.calc.slim [data-slim] svg{transform:rotate(180deg)}.calc.slim{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+@media(max-width:759px),(max-height:559px){body.calc-on{padding-bottom:calc(var(--calc,0px) + 12px)}}
+@media(min-width:1000px){body.calc-side.focusing{padding-right:352px}}
+@media(max-width:350px){.cl-keys{padding:5px 6px 2px}.k-row{gap:3px 4px}.cap{font-size:13.5px}.k-t{font-size:8.5px}}
+/* a phone on its side: the screen beside the keys */
+@media(max-height:559px) and (min-width:560px){.calc{--l:10px;--h:clamp(14px,5.2dvh,24px);--n:clamp(17px,6.4dvh,28px);max-width:760px;grid-template:auto 1fr/minmax(0,5fr) 44px minmax(0,7fr)}.calc .cl-lcd,.calc.long .cl-lcd{height:min(176px,46dvh)}.cl-keys{grid-area:1/3/3/4;padding-left:4px}.calc.slim{max-width:460px;grid-template:auto/minmax(0,1fr) 44px}}
+/* a laptop: a window you can move by its top */
+@media(min-width:760px) and (min-height:560px){.calc{--l:13px;--h:clamp(23px,3.5vh,30px);--n:clamp(28px,4.3vh,36px);inset:auto;width:340px;max-width:none;margin:0;padding:0 0 14px;grid-template-columns:minmax(0,1fr);border-radius:18px 18px 28px 28px;box-shadow:inset 0 1px 0 rgb(255 255 255 / .16),inset 0 -3px 6px rgb(0 0 0 / .25),0 18px 50px rgb(0 0 0 / .34),0 2px 8px rgb(0 0 0 / .2)}
+  .cl-bar{grid-area:auto;flex-direction:row;height:36px;padding:0 6px 0 14px;cursor:grab}.cl-bar:active{cursor:grabbing}.cl-t{position:static;flex:1;width:auto;height:auto;clip-path:none;font:500 13px/1 Inter,sans-serif;color:#b9c1d6}.calc .cl-i{width:32px;height:32px}
+  .cl-glass{grid-area:auto;margin:0 10px;padding:6px}.cl-lcd{height:112px}.calc.long .cl-lcd{height:188px}.cl-keys{grid-column:1;padding:6px 10px 2px}.k-t{font-size:10px}}
+@media print{.calc{display:none}}
