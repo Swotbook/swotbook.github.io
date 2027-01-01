@@ -6,12 +6,12 @@
    Requests to Supabase (your data) are never kept here.
    The list is written by tools/release.mjs, which has to be run whenever any of these files changes. */
 /* list */
-const CACHE = 'revision-v55-f02aea';
+const CACHE = 'revision-v56-774c64';
 const CORE = {
-  'index.html':'e9823b885490e8d4',
+  'index.html':'b45ed58c326166f6',
   'manifest.json':'85bf60028a412de6',
-  'css/calculator.css':'8514a1c6822f336f',
-  'css/style.css':'d5fd4ea151c09b3b',
+  'css/calculator.css':'8967fe13005253e4',
+  'css/style.css':'1c5395c594eeb63f',
   'img/logo.png':'e3966fb99f87f483',
   'fonts/inter-greek.woff2':'3200c2fa36ae1ea9',
   'fonts/inter-latin.woff2':'7607354f1c7c3aff',
@@ -27,13 +27,13 @@ const CORE = {
   'js/calc.js':'43abf3c9ed9da536',
   'js/calculator/exact.js':'037227a504087b09',
   'js/calculator/field.js':'955e95a18ce12371',
-  'js/calculator/keys.js':'117a278cb5fc8f65',
+  'js/calculator/keys.js':'055c454e02058a9d',
   'js/calculator/machine.js':'67fa348a2aa3fb58',
   'js/calculator/modes.js':'2329fa22e73ef059',
   'js/calculator/show.js':'cc58eb75eb1589f8',
   'js/calculator/work.js':'e9ed68f171ba57e6',
   'js/clean.js':'e9f07b2a4769de34',
-  'js/config.js':'b52adf2949787582',
+  'js/config.js':'0bf3c334668cef8b',
   'js/course.js':'4fa8babe4aeba65e',
   'js/data/formulae.js':'d95b83b41c1f5fd9',
   'js/data/lend-questions.js':'124ca5209807d0f2',
@@ -96,7 +96,7 @@ const CORE = {
   'js/views/cloud.js':'6de414c3ec49abc1',
   'js/views/dayplan.js':'9364fc45827c0521',
   'js/views/deckpage.js':'96a0e2c9361e9019',
-  'js/views/exam.js':'e750a0f8cb5ca110',
+  'js/views/exam.js':'20fc8ef5c0200f8e',
   'js/views/exams.js':'2dee0f561b118adb',
   'js/views/features.js':'062b5d24865a2340',
   'js/views/filldates.js':'97853360534fb41d',
@@ -111,7 +111,7 @@ const CORE = {
   'js/views/lookback.js':'c1492606e3f717c4',
   'js/views/maker.js':'d0ae8176f2201d0b',
   'js/views/match.js':'426fece5ddd588c3',
-  'js/views/mock.js':'c16c95213f7abd46',
+  'js/views/mock.js':'3d79a0aced57b2b0',
   'js/views/openers.js':'b1a9013425b70a8c',
   'js/views/options.js':'94bc99900f8b1f0c',
   'js/views/papers.js':'92cc3e0084cde05c',

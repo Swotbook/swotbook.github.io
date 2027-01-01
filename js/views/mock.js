@@ -13,7 +13,7 @@ import { go, setGuard, setNavFor } from '../router.js';
 import { deck } from '../srs.js';
 import { hasBank, loadBank, bankLost, LOST, questionsFor, yours, findQuestion, bestOf, levelAt, timeFor, dur, clock } from '../questions.js';
 import { marksKept } from './lookback.js';
-import { openQuestion, openAnswer, plural, since, timerSeg, paperSeg, onPaper, setPaper, answerArea, swapLink, symbolKey, holdFocus, awake, toTop, questionHead, questionBody, ruled, grow, startSheet, markSheet, sheetClick, sheetChange, scoreNow, canSave, stopAI, claudeMarks, markMsg, thumbs, photoButton, addPhotos, dropPhotos } from './exam.js';
+import { openQuestion, openAnswer, plural, since, timerSeg, paperSeg, onPaper, setPaper, answerArea, swapLink, symbolKey, holdFocus, awake, toTop, questionHead, questionBody, grow, startSheet, markSheet, sheetClick, sheetChange, scoreNow, canSave, stopAI, claudeMarks, markMsg, thumbs, photoButton, addPhotos, dropPhotos } from './exam.js';
 import { deckSteps } from './study.js';
 import { openTopic } from './subjects.js';
 import { unset, optionMenu } from './options.js';
@@ -192,7 +192,7 @@ function render(o) {
       <article class="paper">${questionHead(i + 1, q.m)}${questionBody(q)}<div id="mmPens"></div>${answerArea('mmIn', q, M.paper)}<div id="mmAsk"></div>
         <div class="row xfoot"><button type="button" id="mmNext">${end ? 'Finish and mark' : 'Next question'}</button>${back}${M.paper ? '' : '<span class="note kbd">Ctrl + Enter moves on.</span>'}${swapLink(M.paper)}</div></article>
       <p class="mm-out">${end ? '' : '<button type="button" class="ghost x" id="mmEnd">Finish now</button>'}<button type="button" class="ghost x" id="mmPause">Save and leave</button></p><p class="sr" aria-live="polite" id="mmLive"></p>`;
-    const ta = $('mmIn'); if (ta) { ta.value = M.a[i]; ruled(ta); } if (M.up) pens();
+    const ta = $('mmIn'); if (ta) { ta.value = M.a[i]; grow(ta); } if (M.up) pens();
     run(); if (ta && (!M.up || M.over)) ta.focus({preventScroll:true});
   } else {
     stop(); cur = o || sheet(i);

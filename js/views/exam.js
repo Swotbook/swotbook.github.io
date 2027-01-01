@@ -9,7 +9,6 @@ import { greened } from './goals.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { questionsFor, findQuestion, topicOf, placeOf, loadBank, bankLost, LOST, timeFor, dur, clock, marksOf, suggest, scoreOf, levelAt, attemptsOf, ago, WEAK } from '../questions.js';
 import { marksKept, missedBlock, lookPage, makeCard } from './lookback.js';
-import { baselineIn } from '../paper.js';
 import { reduced } from '../motion.js';
 import { logTime } from './today.js';
 import { openTopic } from './subjects.js';
@@ -71,8 +70,7 @@ export const questionBody = q => (q.d ? `<div class="qdata">${resource(q)}</div>
 const hint = q => q.k === 'ma' ? 'Show your working: most of the marks are for method.' : !q.lv ? 'Use the key terms, and make a separate point for each mark.'
   : `It’s marked by level, so link your points together instead of listing them${q.k === 'ge' && q.m > 8 ? ', and finish with a clear judgement' : ''}.`;
 export const answerLines = (id, q) => `<label class="sr" for="${id}">Your answer</label><textarea id="${id}" class="lines" rows="${Math.min(24, Math.max(6, q.m * 2 + 2))}" placeholder="${hint(q)}"></textarea>`;
-/* the writing sits on the ruled lines, and the page grows with it (it never shrinks as you type: that makes a phone jump) */
-export function ruled(ta) { const sit = () => ta.style.setProperty('--b', baselineIn(ta).toFixed(1) + 'px'); sit(); document.fonts?.ready.then(sit); grow(ta); }
+/* the page grows with the writing (it never shrinks as you type: that makes a phone jump) */
 export function grow(ta) { const h = ta.scrollHeight; if (h > ta.offsetHeight) ta.style.height = h + 'px'; }
 
 /* ---------- on paper, or typed ----------
@@ -230,7 +228,7 @@ function render() {
         ${answerArea('xIn', q, X.paper)}
         <div class="row xfoot"><button type="button" id="xDone">Finish and mark</button><button type="button" class="ghost" id="xQuit">Leave</button>${X.paper ? '' : '<span class="note kbd">Ctrl + Enter also finishes.</span>'}${swapLink(X.paper)}${X.tm ? timerSeg() : '<button type="button" class="lk" id="xTm">Change the timer</button>'}</div>
       </article><p class="sr" aria-live="polite" id="xLive"></p>`;
-    const ta = $('xIn'); if (ta) { ta.value = X.text; ruled(ta); } if (X.up) pens(); if (ta && (!X.up || X.over)) ta.focus({preventScroll:true});
+    const ta = $('xIn'); if (ta) { ta.value = X.text; grow(ta); } if (X.up) pens(); if (ta && (!X.up || X.over)) ta.focus({preventScroll:true});
     stop(); last = Date.now(); tick(); ticker = setInterval(tick, 250);
   } else if (X.state === 'mark') {
     const over = X.limit && X.spent > X.limit ? X.spent - X.limit : 0;

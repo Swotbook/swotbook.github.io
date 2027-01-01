@@ -1,6 +1,6 @@
 /* The calculator (js/views/calculator.js): a real-looking one, with a body, a glass over the screen and keys that go down. It looks the
    same in light and dark, as the one in your bag does. Downloaded the first time it's opened. */
-.calc{--body:#26304a;--edge:#131929;--fn:#3b4666;--num:#e9ebef;--amber:#f2b84b;--alpha:#86dcb4;--l:11px;--h:clamp(21px,3.35dvh,29px);--n:clamp(26px,4.05dvh,36px);
+.calc{--body:#26304a;--edge:#131929;--fn:#3b4666;--num:#e9ebef;--amber:#f2b84b;--alpha:#86dcb4;--l:12px;--h:clamp(21px,3.35dvh,29px);--n:clamp(26px,4.05dvh,36px);
   position:fixed;z-index:70;inset:auto 0 0;height:auto;align-content:start;width:100%;max-width:460px;margin:0 auto;padding:8px 0 max(7px,env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr) 44px;border:0;border-radius:18px 18px 0 0;background:linear-gradient(#2c3755,var(--body) 22%);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255 / .16),0 -10px 40px rgb(0 0 0 / .32);user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden;overscroll-behavior:contain}
 .calc[open]{display:grid}
 .calc:focus{outline:none}
@@ -109,13 +109,16 @@
 .calc .lc-b button{flex:1;height:26px;padding:0 8px;border-radius:5px;background:#131a12;color:#dfe7da;font:500 13px/1 Inter,sans-serif}.calc .lc-b button i{font-family:'STIX Two Text',serif;font-size:15px}
 
 /* ---------- the keys ---------- */
-.cl-keys{grid-column:1/3;display:grid;gap:3px;padding:5px 10px 2px}
-.k-row{display:grid;gap:3px 6px}.six{grid-template-columns:repeat(6,1fr)}.five{grid-template-columns:repeat(5,1fr)}
-.k-row.k-top{grid-template-columns:1fr auto 1fr;align-items:end;gap:10px}.k-top>div:not(.k-pad){display:grid;grid-template-columns:1fr 1fr;gap:3px 6px}
+.cl-keys{grid-column:1/3;display:grid;gap:4px;padding:5px 10px 2px}
+.k-row{display:grid;gap:4px 6px}.six{grid-template-columns:repeat(6,1fr)}.five{grid-template-columns:repeat(5,1fr)}
+.k-row.k-top{grid-template-columns:1fr auto 1fr;align-items:end;gap:10px}.k-top>div:not(.k-pad){display:grid;grid-template-columns:1fr 1fr;gap:4px 6px}
 .calc .k{display:flex;flex-direction:column;min-width:0;padding:0;background:none;color:#fff;border-radius:7px;white-space:nowrap}
-.k-t{display:flex;justify-content:space-between;align-items:flex-end;height:var(--l);padding:0 2px 1px;font:600 9.5px/1 Inter,sans-serif;pointer-events:none}
+/* the small ones, halfway between the key above and their own: over the middle of it, or one each side. The key above has a 2px lip */
+.k-t{display:flex;justify-content:space-between;align-items:center;height:calc(var(--l) + 2px);margin-top:-2px;padding:0 5px;font:600 9.5px/1 Inter,sans-serif;pointer-events:none}
+.k-t:has(:empty){justify-content:center}.k-t>:empty{display:none}.k-t>span{display:block;line-height:inherit}
 .ks{color:var(--amber)}.ka{color:var(--alpha)}
-.k i{font-family:'STIX Two Text',serif;font-size:1.12em}.k u{text-decoration:none}.k sup{font-size:.68em;line-height:0;vertical-align:.5em}.k sub{font-size:.68em;line-height:0;vertical-align:-.3em}
+.k i{font-family:'STIX Two Text',serif;font-size:1.12em;line-height:0}   /* no line height of their own, here or in the small boxes, so everything stands on one line */
+.k u{text-decoration:none}.k sup{font-size:.68em;line-height:0;vertical-align:.5em}.k sub{font-size:.68em;line-height:0;vertical-align:-.3em}
 .cap{display:flex;align-items:center;justify-content:center;height:var(--h);border-radius:7px;background:var(--fn);font:500 15px/1 Inter,sans-serif;box-shadow:inset 0 1px 0 rgb(255 255 255 / .2),inset 0 -3px 5px rgb(0 0 0 / .12),0 2px 0 var(--edge),0 3px 5px rgb(0 0 0 / .4);pointer-events:none}
 .cap>span{flex:none;display:block;line-height:1.2}.k-sw{width:.95em;height:.6em;margin:0 .12em;fill:none;stroke:currentColor;stroke-width:1.6;vertical-align:.02em}
 .num .cap,.red .cap,.go .cap{height:var(--n);font-size:20px}
@@ -128,10 +131,10 @@
 .shift .k-shift .cap{background:var(--amber);color:#221803}.alpha .k-alpha .cap{background:var(--alpha);color:#0d2419}
 .k.dn .cap{transform:translateY(2px);box-shadow:inset 0 1px 0 rgb(255 255 255 / .12),0 0 0 var(--edge),0 1px 2px rgb(0 0 0 / .45)}
 .k:focus-visible{outline:2px solid #fff;outline-offset:1px}
-.bx{display:inline-block;width:.52em;height:.62em;margin:0 .06em;border:1.2px solid currentColor;border-radius:1px}.k sup .bx,.k sub .bx{width:.6em;height:.7em}
-.fr{display:inline-flex;flex-direction:column;align-items:center;gap:2px;font-size:.78em}.fr .bx:first-child::after{content:'';position:absolute}.fr{position:relative}.fr::after{content:'';position:absolute;left:-2px;right:-2px;top:calc(50% - .6px);border-top:1.3px solid currentColor}.fr .bx{margin:1px 0}
-/* after SHIFT or ALPHA, each key shows what it would do now */
-.shift .k:not(:has(.ks:empty)) .ks,.alpha .k:not(:has(.ka:empty)) .ka{text-decoration:underline;text-underline-offset:2px}
+.bx{display:inline-block;width:.52em;height:.62em;margin:-1em .06em 0;border:1.2px solid currentColor;border-radius:1px}.k sup .bx,.k sub .bx{width:.6em;height:.7em}
+.fr{display:inline-flex;flex-direction:column;align-items:center;gap:2px;font-size:.7em}.fr .bx:first-child::after{content:'';position:absolute}.fr{position:relative}.cap .fr{display:flex}.k .lo{position:relative;top:.16em}.fr::after{content:'';position:absolute;left:-2px;right:-2px;top:calc(50% - .6px);border-top:1.3px solid currentColor}.fr .bx{margin:1px 0}
+/* after SHIFT or ALPHA, what each key would do now stands out and the rest goes dim */
+.shift .ka,.alpha .ks{opacity:.3}.shift .ks{color:#ffd98c}.alpha .ka{color:#b6f5d6}
 .shift .k:has(.ks:empty):not(.k-shift,.k-alpha) .cap,.alpha .k:has(.ka:empty):not(.k-shift,.k-alpha) .cap{opacity:.45}
 
 .k-mx{display:block;width:15px;height:10px;margin-bottom:-1px;fill:none;stroke:currentColor;stroke-width:1.25}

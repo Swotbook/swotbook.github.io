@@ -53,7 +53,7 @@ const PARTS = {
   /* every page, with three weeks of work saved */
   async back({open, ok, fits}) {
     const p = await open(student()); ok(await p.tab() === 'today', 'coming back opens Today', await p.tab());
-    for (const t of ['today', 'cards', 'questions', 'subjects', 'plan', 'homework', 'exams', 'progress', 'prefs']) { await p.go(t); ok(await p.tab() === t, `${t} opens`, await p.tab()); await fits(p, t); }
+    for (const t of ['today', 'cards', 'questions', 'subjects', 'plan', 'homework', 'exams', 'progress', 'prefs']) { await p.go(t); ok(await p.tab() === t, `${t} opens`, await p.tab()); await fits(p, t); if (t === 'plan') { await p.evaluate(() => { if (document.querySelector('#ttSet').hidden || !document.querySelector('#ttSet').offsetHeight) document.querySelector('#ttEdit').click(); }); await sleep(250); ok(await p.locator('#ttOff button').first().isVisible(), 'the calendar’s times open'); await fits(p, 'the calendar’s times'); } }
     await p.evaluate(() => document.querySelectorAll('#p-prefs details').forEach(d => { d.open = true; })); await fits(p, 'Settings with everything open');
     await p.keyboard.press('/'); await sleep(300); await p.keyboard.type('photosynthesis'); await sleep(500); ok(await p.locator('dialog[open]').count() && /photosynthesis/i.test(await p.textContent('dialog[open]')), 'search finds a topic');
   },
