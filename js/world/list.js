@@ -1,0 +1,4 @@
+/* What there is to build at home and who can move in, made by tools/world/valley.py so that it always matches the picture.
+   BUILT: [level, name, its picture]. WILD: [days you've revised, name, its picture]. */
+export const BUILT = [[1, "Tent", "tent"], [2, "Bench", "bench"], [3, "Lamp", "lamp"], [4, "Jetty", "jetty"], [5, "Log cabin", "cabin"], [6, "Rowing boat", "boat"], [8, "Flower beds", "garden"], [10, "Fence", "fence"], [12, "Tower room", "house"], [15, "Telescope", "scope"], [18, "Lighthouse", "beacon"], [20, "Windmill", "mill"], [25, "Hot-air balloon", "balloon"]];
+export const WILD = [[1, "Robin", "robin"], [3, "Rabbit", "rabbit"], [6, "Ducks", "duck"], [10, "Hedgehog", "hedgehog"], [14, "Squirrel", "squirrel"], [20, "Deer", "deer"], [27, "Sheep", "sheep"], [35, "Owl", "owl"], [45, "Heron", "heron"], [55, "Kingfisher", "king"], [70, "Badger", "badger"], [85, "Swans", "swan"], [100, "Highland cow", "cow"]];

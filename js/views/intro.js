@@ -15,8 +15,8 @@ const accounts = () => !!(SUPABASE_URL && SUPABASE_ANON_KEY) && !inClaude();
 
 /* line icons, drawn like the ones in the app's menu, for the two ways to start (js/views/welcome.js) */
 const I = {
-  cards:'<rect x="3" y="7.5" width="13.5" height="13" rx="2"/><path d="M7.5 7.5V5.5a2 2 0 0 1 2-2H19a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-2.5"/>',
-  pen:'<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17zM14 8l3 3"/>',
+  cards:'<path class="px" d="M8 2h14v2h-14zM8 4h2v2h-2zM20 4h2v12h-2zM2 6h14v2h-14zM2 8h2v12h-2zM14 8h2v8h-2zM14 16h8v2h-8zM14 18h2v2h-2zM2 20h14v2h-14z"/>',
+  pen:'<path class="px" d="M16 2h4v2h-4zM14 4h8v2h-8zM12 6h2v2h-2zM16 6h6v2h-6zM10 8h2v2h-2zM18 8h2v2h-2zM8 10h2v2h-2zM16 10h2v2h-2zM6 12h2v2h-2zM14 12h2v2h-2zM4 14h2v2h-2zM12 14h2v2h-2zM2 16h2v2h-2zM10 16h2v2h-2zM2 18h4v2h-4zM8 18h2v2h-2zM2 20h6v2h-6z"/>',
 };
 export const ico = (k, cls = 'lp-ico') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${I[k]}</svg>`;
 
@@ -83,14 +83,14 @@ const FAQ = () => [
 export const acts = ({step = 'intro', editing, email} = {}) => (accounts() && !editing ? `<button type="button" class="ghost" data-acc="${email ? 'account' : 'signin'}">${email ? 'Account' : 'Sign in'}</button>` : '')
   + (step === 'intro' ? '<button type="button" data-start>Get started</button>' : '');
 export const top = (o = {}) => `<header class="lp-top"><div class="lp-in">
-    <a class="lp-brand" href="#" data-jump="top"><img src="img/logo.png" alt="" width="30" height="30"><span>Swotbook</span></a>
+    <a class="lp-brand" href="#" data-jump="top"><img src="img/logo.png" alt="" width="32" height="32"><span>Swotbook</span></a>
     <div class="lp-acts">${acts(o)}</div>
   </div></header>`;
 
 export function intro(o) {
   const names = SUBJECT_ORDER.map(k => CATALOGUE[k].name), list = names.slice(0, -1).join(', ') + ' and ' + names.at(-1);
   return `${top(o)}<div class="lp">
-  <section class="lp-hero"><div class="lp-in">
+  <section class="lp-hero"><div class="ground"></div><div class="lp-in">
     <div class="lp-copy">
       <h1 tabindex="-1">Free A level flashcards and exam questions</h1>
       <p class="lp-lede">There are over ${CARDS} flashcards and ${QS} exam-style questions for ${esc(list)}, sorted by exam board and topic. Swotbook keeps track of what you know and plans what to revise next.</p>
@@ -110,8 +110,8 @@ export function intro(o) {
   </div></section>
 
   <section class="lp-sec" id="lp-buddy"><div class="lp-in lp-two">
-    <div><h2>Pick a study buddy</h2><p>Pip the sprout, Biscuit the cat or Fig the dragon sits in the corner while you revise. Your buddy reacts to your answers and grows up as you put the work in, and you can turn it off in Settings.</p></div>
-    <div class="lp-pets">${[['pip', 'Pip', 4, '', 'wave,glance,hop'], ['cat', 'Biscuit', 3, '', 'tilt,glance,shake,yawn'], ['dragon', 'Fig', 3, 'phones', 'glance,hop,tilt']].map(([k, n, st, w, f]) => `<button type="button" class="lp-pet" data-lpet aria-label="${n}: say hello"><span class="pip-slot" data-pip="${k === 'cat' ? 'idle' : 'smile'}" data-pet="${k}" data-stage="${st}"${w ? ` data-wear="${w}"` : ''} data-fidgets="${f}"></span><b>${n}</b></button>`).join('')}</div>
+    <div><h2>Pick a study buddy</h2><p>Ember the fox, Pebble the otter or Moss the frog sits in the corner while you revise. Your buddy reacts to your answers and grows up as you put the work in, and you can turn it off in Settings.</p></div>
+    <div class="lp-pets">${[['otter', 'Pebble', 3, '', 'tilt,glance,clap,yawn'], ['fox', 'Ember', 4, '', 'wave,glance,tail,hop'], ['frog', 'Moss', 3, 'phones', 'glance,tail,tilt']].map(([k, n, st, w, f]) => `<button type="button" class="lp-pet" data-lpet aria-label="${n}: say hello"><span class="pip-slot" data-pip="${k === 'otter' ? 'idle' : 'smile'}" data-q="4" data-pet="${k}" data-stage="${st}"${w ? ` data-wear="${w}"` : ''} data-fidgets="${f}"></span><b>${n}</b></button>`).join('')}</div>
   </div></section>
 
   <section class="lp-sec" id="lp-faq"><div class="lp-in lp-two">
@@ -120,7 +120,7 @@ export function intro(o) {
   </div></section>
 
   <footer class="lp-foot"><div class="lp-in">
-    <span class="lp-brand"><img src="img/logo.png" alt="" width="24" height="24"><span>Swotbook</span></span>
+    <span class="lp-brand"><img src="img/logo.png" alt="" width="32" height="32"><span>Swotbook</span></span>
     <p>Free A level revision, made by a student.</p>
     <nav aria-label="Footer">${inClaude() ? '' : '<a href="revise/">All subjects</a><a href="privacy.html">Privacy</a>'}${accounts() ? '<a href="privacy.html#contact" data-feedback>Send a message</a>' : `<a href="${esc(FEEDBACK_URL)}" target="_blank" rel="noopener">Suggest a feature</a>`}</nav>
   </div></footer>

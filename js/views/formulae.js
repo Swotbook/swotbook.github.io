@@ -75,7 +75,7 @@ export const formula = (k, r) => put(r[1], r, k);
 /* ---------- the pop-up ---------- */
 /* k: the subject · top: the groups at the top · only: just the ones you're given (a mini mock) · all: opened on its own, so it can change subject */
 let dlg = null, k = '', top = [], only = false, all = false;
-const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>', touch = matchMedia('(pointer: coarse)');
+const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M4 4h4v2h-4zM16 4h4v2h-4zM6 6h4v2h-4zM14 6h4v2h-4zM8 8h8v2h-8zM10 10h4v4h-4zM8 14h8v2h-8zM6 16h4v2h-4zM14 16h4v2h-4zM4 18h4v2h-4zM16 18h4v2h-4z"/></svg>', touch = matchMedia('(pointer: coarse)');
 const mine = r => !only || given(k, r);
 const put = (s, r, j = k) => show(s, j === 'bi' ? 'ch' : j, r[4]?.v);      // biology's are set like chemistry's, with upright letters
 const row = r => `<li><span class="fm-n">${put(r[0], r)}</span><span class="fm-m">${put(r[1], r)}</span>${!only && given(k, r) ? '<em>Given</em>' : ''}${r[3] ? `<span class="fm-w">${put(r[3], r)}</span>` : ''}</li>`;

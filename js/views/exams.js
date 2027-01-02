@@ -24,8 +24,8 @@ import { openItem } from './prep.js';
 import { filling, openDates, renderDates, initDates } from './filldates.js';
 
 let exEdit = false, all = false;   // editing your dates · everything behind you is showing
-const SWAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3.5 7.5 7 11M4 7.5h12.5M17 13l3.5 3.5L17 20M20 16.5H7.5"/></svg>';
-const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>', TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9"/></svg>';
+const SWAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M6 4h2v2h-2zM4 6h4v2h-4zM2 8h18v2h-18zM4 10h4v2h-4zM6 12h2v2h-2zM16 12h2v2h-2zM16 14h4v2h-4zM4 16h18v2h-18zM16 18h4v2h-4zM16 20h2v2h-2z"/></svg>';
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M8 4h4v2h-4zM10 6h4v2h-4zM12 8h4v2h-4zM14 10h4v4h-4zM12 14h4v2h-4zM10 16h4v2h-4zM8 18h4v2h-4z"/></svg>', TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M20 4h2v2h-2zM18 6h4v2h-4zM16 8h4v2h-4zM2 10h2v2h-2zM14 10h4v2h-4zM2 12h4v2h-4zM12 12h4v2h-4zM4 14h4v2h-4zM10 14h4v2h-4zM6 16h6v2h-6zM8 18h2v2h-2z"/></svg>';
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const parts = e => { const [a, b] = e.p.split(': '); return {name:`${SUBJ[e.k].name} ${a}`, paper:a, sub:b || ''}; };
 const say = (d, o) => parseISO(d).toLocaleDateString('en-GB', o);

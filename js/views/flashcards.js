@@ -24,8 +24,8 @@ import { sfx } from '../sound.js';
 
 const n0 = n => n.toLocaleString('en-GB');
 const where = c => `<span class="sw" style="--c:var(--${esc(c.k)})"></span>${esc(SUBJ[c.k]?.name || '')} · ${esc(topicLabel(c.topic))}`;
-const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-const ICO = {type:'<path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17zM14 8l3 3"/>', notes:'<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.5-2h4.8l1.5 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/>', video:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10.5 9.2 4.6 2.8-4.6 2.8z"/>'};
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M8 4h4v2h-4zM10 6h4v2h-4zM12 8h4v2h-4zM14 10h4v4h-4zM12 14h4v2h-4zM10 16h4v2h-4zM8 18h4v2h-4z"/></svg>';
+const ICO = {type:'<path class="px" d="M16 2h4v2h-4zM14 4h8v2h-8zM12 6h2v2h-2zM16 6h6v2h-6zM10 8h2v2h-2zM18 8h2v2h-2zM8 10h2v2h-2zM16 10h2v2h-2zM6 12h2v2h-2zM14 12h2v2h-2zM4 14h2v2h-2zM12 14h2v2h-2zM2 16h2v2h-2zM10 16h2v2h-2zM2 18h4v2h-4zM8 18h2v2h-2zM2 20h6v2h-6z"/>', notes:'<path class="px" d="M8 4h8v2h-8zM2 6h20v2h-20zM2 8h2v12h-2zM20 8h2v12h-2zM10 10h4v2h-4zM8 12h2v4h-2zM14 12h2v4h-2zM10 16h4v2h-4zM2 20h20v2h-20z"/>', video:'<path class="px" d="M2 4h20v2h-20zM2 6h2v12h-2zM20 6h2v12h-2zM8 8h4v2h-4zM8 10h8v4h-8zM8 14h4v2h-4zM2 18h20v2h-20z"/>'};
 /* the ways to make a deck, as rows */
 const WAYS = {type:['Type your own', 'One after another, or paste a list'], notes:['Use your notes', 'Paste them, or add a PDF or a photo'], video:['Use a YouTube video', 'Paste its link to get notes and cards']};
 const ways = L => `<ul class="nw-ways">${L.map(w => `<li><button type="button" data-way="${w}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[w]}</svg><span><b>${WAYS[w][0]}</b><em>${WAYS[w][1]}</em></span>${CHEV}</button></li>`).join('')}</ul>`;

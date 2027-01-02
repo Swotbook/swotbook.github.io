@@ -16,8 +16,8 @@ import { nowOf } from '../journey.js';
 import { graded, boundsLink } from './goals.js';
 import { sfx } from '../sound.js';
 
-const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M8 4h4v2h-4zM10 6h4v2h-4zM12 8h4v2h-4zM14 10h4v4h-4zM12 14h4v2h-4zM10 16h4v2h-4zM8 18h4v2h-4z"/></svg>';
+const PLUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M10 4h4v6h-4zM4 10h16v4h-16zM10 14h4v6h-4z"/></svg>';
 export const GRADES = ['A*', 'A', 'B', 'C', 'D', 'E', 'U'];
 const extra = () => S.prefs.timer === 'extra';
 const away = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`;

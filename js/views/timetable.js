@@ -115,7 +115,7 @@ export function block(d, b, j) {
   if (!topicRef(b.t)) return '';
   const ok = done(d, b), start = d === T0() && !ok && !focusOn(), at = `data-td="${esc(d)}" data-tj="${j}"`, name = esc(topicLabel(b.t));
   /* sessions still to come can move a day, swap topic or go */
-  const more = !ok && d >= T0() ? `<button type="button" class="tt-more" data-tmore aria-expanded="false" aria-label="Change ${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18.5" cy="12" r="1.5"/></svg></button>` : '';
+  const more = !ok && d >= T0() ? `<button type="button" class="tt-more" data-tmore aria-expanded="false" aria-label="Change ${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M2 10h4v4h-4zM10 10h4v4h-4zM18 10h4v4h-4z"/></svg></button>` : '';
   const opts = more ? `<div class="tt-opts" hidden><button type="button" class="ghost x" data-tmv ${at}>${d === T0() ? 'Move to tomorrow' : 'Move a day later'}</button><button type="button" class="ghost x" data-tsw ${at}>Swap topic</button><button type="button" class="ghost x" data-trm ${at}>Remove</button></div>` : '';
   return `<li style="--c:var(--${esc(b.k)})"${ok ? ' class="done"' : ''}><label class="tt-tick"><input type="checkbox" ${at} ${ok ? 'checked' : ''}${d > T0() ? ' disabled' : ''}><span class="sr">Done</span></label>
     <div class="tt-main"><span class="tt-time">${esc(b.at)}–${hhmm(toMin(b.at) + b.m)}${b.mv ? ' · moved' : ''}</span><button type="button" class="tt-topic" data-to="${esc(b.t)}">${name}</button><span class="tt-how"><span class="sw"></span>${esc(SUBJ[b.k]?.name || '')} · ${esc(b.how)}</span></div>
@@ -190,7 +190,7 @@ export function renderPlan() {
   if ($('calWeek').hidden) return;
   const pages = Math.max(1, Math.ceil(days.length / 7)); wkOff = Math.min(Math.max(0, wkOff), pages - 1);
   const wk = days.slice(wkOff * 7, wkOff * 7 + 7);
-  $('ttPager').innerHTML = pages > 1 ? `<button type="button" class="hicon" data-tp="-1" aria-label="Earlier week"${wkOff ? '' : ' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><span>${dm(wk[0].d)} to ${dm(wk.at(-1).d)}</span><button type="button" class="hicon" data-tp="1" aria-label="Later week"${wkOff < pages - 1 ? '' : ' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>` : '';
+  $('ttPager').innerHTML = pages > 1 ? `<button type="button" class="hicon" data-tp="-1" aria-label="Earlier week"${wkOff ? '' : ' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M14 4h4v2h-4zM12 6h4v2h-4zM10 8h4v2h-4zM8 10h4v4h-4zM10 14h4v2h-4zM12 16h4v2h-4zM14 18h4v2h-4z"/></svg></button><span>${dm(wk[0].d)} to ${dm(wk.at(-1).d)}</span><button type="button" class="hicon" data-tp="1" aria-label="Later week"${wkOff < pages - 1 ? '' : ' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M8 4h4v2h-4zM10 6h4v2h-4zM12 8h4v2h-4zM14 10h4v4h-4zM12 14h4v2h-4zM10 16h4v2h-4zM8 18h4v2h-4z"/></svg></button>` : '';
   $('ttPager').hidden = pages < 2;
   $('ttWeek').innerHTML = !days.length ? `<div class="panel tt-empty"><h3>Your revision, planned for you</h3><p>Swotbook fills your free time with the topics you most need: the ones you rated red, the ones for your nearest exam or mock, and the ones you haven’t touched for a while. Set how much time you have, then press Make my plan.</p></div>`
     : wk.map(x => { const dd = parseISO(x.d), dow = dd.getDay();

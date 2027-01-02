@@ -25,8 +25,8 @@ let dlg = null, mode = 'signin', email = '', msg = '', bad = false, sentTo = '',
 let stuck = false;   // you don't know your password, and the site can't send you an email about it
 const needsOld = () => !byLink() && !stuck;
 let had = 'null', wiping = false;   // wiping: clear this device too, when deleting your account
-const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-const USER = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M4 4h4v2h-4zM16 4h4v2h-4zM6 6h4v2h-4zM14 6h4v2h-4zM8 8h8v2h-8zM10 10h4v4h-4zM8 14h8v2h-8zM6 16h4v2h-4zM14 16h4v2h-4zM4 18h4v2h-4zM16 18h4v2h-4z"/></svg>';
+const USER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M8 2h8v2h-8zM6 4h2v6h-2zM16 4h2v6h-2zM8 10h8v2h-8zM4 14h16v2h-16zM2 16h2v4h-2zM20 16h2v4h-2zM2 20h20v2h-20z"/></svg>';
 const MIN = 8, NEW = `At least ${MIN} characters. Three random words are easy to remember and hard to guess.`;
 const things = n => `${n} change${n === 1 ? '' : 's'}`;
 
@@ -153,7 +153,7 @@ function renderBtn() {
   b.querySelector('.lbl').textContent = cloud.email ? 'Account' : 'Sign in';
   b.title = cloud.email ? 'Signed in as ' + cloud.email : 'Sign in to back up your progress';
   b.setAttribute('aria-label', b.title);
-  b.dataset.acc = cloud.email ? 'account' : 'signin';
+  b.dataset.acc = cloud.email ? 'account' : 'signin'; $('moreAcct').textContent = cloud.email ? 'Account' : 'Sign in'; $('moreAcct').parentNode.hidden = !configured;
 }
 
 /* Everyone on a school's wifi looks like one person to Supabase, which only lets one person make, or sign in to, so many accounts in a

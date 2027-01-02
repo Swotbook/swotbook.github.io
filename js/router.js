@@ -2,6 +2,7 @@
 import { $ } from './util.js';
 import { enterPane, moveTabIndicator } from './motion.js';
 import { sfx, soft } from './sound.js';
+import { goTo } from './world/world.js';
 
 export const TABS = ['welcome', 'today', 'cards', 'questions', 'subjects', 'plan', 'study', 'exam', 'quiz', 'practice', 'match', 'mock', 'homework', 'exams', 'prep', 'progress', 'prefs'];
 const OLD = {overview:'today', learn:'subjects', topics:'subjects', history:'progress', more:'prefs'};
@@ -78,7 +79,6 @@ export function go(t, push) {
   const lit = navs.reduce((x, f) => f(x), t);
   document.querySelectorAll('.navrow [data-go]').forEach(b => b.setAttribute('aria-selected', b.dataset.go === lit));
   document.querySelectorAll('.hicon[data-go]').forEach(b => b.toggleAttribute('aria-current', b.dataset.go === lit));
-  document.querySelector('.nav-more')?.classList.toggle('on', !['today', 'cards', 'questions', 'subjects'].includes(lit));   // phones: the open section is under More
   moveTabIndicator(first);
   if ((first || was !== t) && !still) enterPane($('p-' + t));
   if (focus && was !== t) document.querySelectorAll('.toast.notice').forEach(x => x.remove());   // a message about the last thing would sit over this one
@@ -86,7 +86,7 @@ export function go(t, push) {
     const st = {over:over.length, base:over.length}, url = '#' + t;
     if (backs === had && (first || left || window.claude)) swap(st, url); else add(st, url);   // in place of the screen you were working in, unless its step has just gone
   }
-  first = false;
+  first = false; goTo(t);   // the world behind moves along to this page's place in it
   if (!still) window.scrollTo({top:0, behavior:'instant'});
 }
 export function initRouter() {

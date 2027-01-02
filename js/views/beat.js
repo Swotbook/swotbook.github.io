@@ -15,8 +15,8 @@ import { popUp, popDown, dealtWith } from '../router.js';
 import { show, lines } from '../maths.js';
 import { startBeat, startQuiz, quizCards } from './quiz.js';
 
-const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-const YES = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.4 4.4L19 7.4"/></svg>', NO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>';
+const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M4 4h4v2h-4zM16 4h4v2h-4zM6 6h4v2h-4zM14 6h4v2h-4zM8 8h8v2h-8zM10 10h4v4h-4zM8 14h8v2h-8zM6 16h4v2h-4zM14 16h4v2h-4zM4 18h4v2h-4zM16 18h4v2h-4z"/></svg>';
+const YES = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M20 4h2v2h-2zM18 6h4v2h-4zM16 8h4v2h-4zM2 10h2v2h-2zM14 10h4v2h-4zM2 12h4v2h-4zM12 12h4v2h-4zM4 14h4v2h-4zM10 14h4v2h-4zM6 16h6v2h-6zM8 18h2v2h-2z"/></svg>', NO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M4 4h4v2h-4zM16 4h4v2h-4zM6 6h4v2h-4zM14 6h4v2h-4zM8 8h8v2h-8zM10 10h4v4h-4zM8 14h8v2h-8zM6 16h4v2h-4zM14 16h4v2h-4zM4 18h4v2h-4zM16 18h4v2h-4z"/></svg>';
 export const right = m => [...m].filter(x => x === '1').length;
 const result = (me, them) => me > them ? `You win, ${me} to ${them}` : me < them ? `They win, ${them} to ${me}` : `It’s a draw, ${me} each`;
 

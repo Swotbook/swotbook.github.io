@@ -5,13 +5,14 @@ import { SUBJ, KEYS, myTopics } from '../course.js';
 import { S, put, refresh, topicLabel } from '../store.js';
 import { allCards, learned, isDue, week7, forNow, newADay } from '../srs.js';
 import { weekOf, weekTarget, pace } from '../derive.js';
-import { go } from '../router.js';
+import { go, onEnter } from '../router.js';
 import { confCounts, confText, meter, openSubject } from './subjects.js';
 import { pastRow, openResult } from './mock.js';
 import { openPapers } from './questionbank.js';
 import { paperName, kindOf } from '../papers.js';
 import { summary, goal, badges, RULES, fmt, notice } from '../xp.js';
 import { sfx } from '../sound.js';
+import { renderValley, initValley, showValley } from './valley.js';
 
 /* ---------- level, streak and the last 15 weeks ---------- */
 const W = 15;
@@ -42,10 +43,10 @@ function calendar(s) {
 }
 function renderLevel(s) {
   const st = s.st, into = s.total - s.from, span = s.to - s.from;
-  $('lvlBox').innerHTML = `<div class="lv"><div class="lv-disc" aria-hidden="true"><span>Level</span><b>${s.lv}</b></div>
+  $('lvlBox').innerHTML = `<div class="lv"><div class="lv-disc" aria-hidden="true"><i class="pi pi-star"></i><b>${s.lv}</b></div>
     <div class="lv-main"><h3 class="sr">Level ${s.lv}</h3>
       <p class="lv-xp"><b data-count="pTotal">${fmt(s.total)} XP</b> <span>${fmt(s.to - s.total)} XP to level ${s.lv + 1}</span></p>
-      <div class="lv-bar" role="progressbar" aria-label="Progress to level ${s.lv + 1}" aria-valuemin="0" aria-valuemax="${span}" aria-valuenow="${into}"><i style="--k:${(into / span).toFixed(4)}"></i></div>
+      <div class="lv-bar" role="progressbar" aria-label="Progress to level ${s.lv + 1}" aria-valuemin="0" aria-valuemax="${span}" aria-valuenow="${into}"><span class="xpb"><i style="--p:${(into / span * 100).toFixed(1)}"></i></span></div>
       <ul class="lv-facts"><li>${st.n ? `<b>${st.n}-day streak</b>, ${st.on ? 'safe today' : 'revise today to keep it'}` : 'Start a streak today'}</li>${st.best > st.n ? `<li>Best streak <b>${plural(st.best, 'day')}</b></li>` : ''}${st.bank ? `<li><b>${st.bank}</b> rest day${st.bank === 1 ? '' : 's'} saved</li>` : ''}</ul>
     </div></div>
     ${calendar(s)}
@@ -115,12 +116,12 @@ function renderSubj() {
 export function renderProgress() {
   if (!KEYS.length) return;
   const xs = summary(), pp = S.sess.filter(s => s.outOf);
-  renderLevel(xs); renderBadges(xs); renderWeek(); renderComing(); renderSubj();
+  renderLevel(xs); renderValley(xs); renderBadges(xs); renderWeek(); renderComing(); renderSubj();
   const all = S.sess.filter(s => +s.mins || s.outOf), rs = [...all].sort((a, b) => b.date.localeCompare(a.date) || (b.at || 0) - (a.at || 0)).slice(0, allSess ? 40 : 5), sw = s => `<span class="sw" style="--c:var(--${esc(s.subj)})"></span>`;
   /* a past paper goes by its own name, and opens it */
   const row = (s, big, paper) => {
     const nm = paperName(s), sub = SUBJ[s.subj]?.name || '', t = `<span class="t"><b>${esc(nm || topicLabel(s.topic) || sub)}</b><small>${[nm && sub, fmtDay(s.date), !(paper && nm) && kindOf(s)].filter(Boolean).map(esc).join(' · ')}</small></span><em>${big}</em>`;
-    return `<li data-id="${esc(s.id)}">${s.pp && SUBJ[s.subj] ? `<button type="button" class="mm-row" data-paper>${sw(s)}${t}</button>` : sw(s) + t}<button type="button" class="hicon pg-x" data-sdel aria-label="Delete this session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`;
+    return `<li data-id="${esc(s.id)}">${s.pp && SUBJ[s.subj] ? `<button type="button" class="mm-row" data-paper>${sw(s)}${t}</button>` : sw(s) + t}<button type="button" class="hicon pg-x" data-sdel aria-label="Delete this session"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M4 4h4v2h-4zM16 4h4v2h-4zM6 6h4v2h-4zM14 6h4v2h-4zM8 8h8v2h-8zM10 10h4v4h-4zM8 14h8v2h-8zM6 16h4v2h-4zM14 16h4v2h-4zM4 18h4v2h-4zM16 18h4v2h-4z"/></svg></button></li>`;
   };
   $('sessAll').hidden = all.length <= 5; $('sessAll').textContent = allSess ? 'Show fewer' : 'Show more';
   /* full papers you've logged, and mini mocks, newest first */
@@ -133,6 +134,7 @@ export function renderProgress() {
   $('ppRows').innerHTML = ps.slice(0, 20).map(x => x[2]).join('');
 }
 export function initProgress() {
+  initValley(); onEnter('progress', showValley);
   /* the calendar: the day and its XP under the pointer */
   const box = $('lvlBox');
   box.addEventListener('pointerover', e => {

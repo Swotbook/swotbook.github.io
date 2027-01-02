@@ -79,7 +79,7 @@ export function grow(ta) { const h = ta.scrollHeight; if (h > ta.offsetHeight) t
 export const onPaper = k => S.prefs.paper?.[k] ?? k === 'ma';
 export const setPaper = (k, on) => { S.prefs.paper = {...S.prefs.paper, [k]:!!on}; putPrefs(); };
 export const paperSeg = k => `<div class="seg" role="group" aria-label="Where you’ll answer">${[[1, 'On paper'], ['', 'Type it']].map(([v, l]) => `<button type="button" data-pap="${v}" aria-pressed="${onPaper(k) === !!v}">${l}</button>`).join('')}</div>`;
-const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 1-4.6L16.1 4.3a1.8 1.8 0 0 1 2.6 0l1 1a1.8 1.8 0 0 1 0 2.6L8.6 19z"/><path d="m14 6.4 3.6 3.6"/></svg>';
+const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M16 2h4v2h-4zM14 4h8v2h-8zM12 6h2v2h-2zM16 6h6v2h-6zM10 8h2v2h-2zM18 8h2v2h-2zM8 10h2v2h-2zM16 10h2v2h-2zM6 12h2v2h-2zM14 12h2v2h-2zM4 14h2v2h-2zM12 14h2v2h-2zM2 16h2v2h-2zM10 16h2v2h-2zM2 18h4v2h-4zM8 18h2v2h-2zM2 20h6v2h-6z"/></svg>';
 /* where the answer goes, and the way to change your mind part way through */
 export const answerArea = (id, q, paper) => paper ? `<div class="onpaper">${PEN}<p><b>Write your answer on paper</b><span>${hint(q)}</span></p></div>` : symbols(q.k) + answerLines(id, q);
 export const swapLink = paper => `<button type="button" class="lk" data-swap>${paper ? 'Type it instead' : 'Do it on paper instead'}</button>`;

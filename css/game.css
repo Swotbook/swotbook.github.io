@@ -1,0 +1,323 @@
+/* The look of the game, over the top of style.css: the pixel world behind everything, boxes and buttons with pixel corners, the bar with your
+   level in it, and the pixel lettering. Two sizes of pixel only: the world's (--wp, two of the page's) and the lettering's.
+   Two rules. Nothing you read ever sits straight on the picture: it's in a box, or on a plate. And letters never touch a line: they're in the
+   middle of their box, with room above and below (the lip along the bottom of a button counts as a line). */
+@font-face{font-family:'Swot Pixel';font-weight:100 900;font-display:swap;src:url(../fonts/swot-pixel.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2013,U+2014,U+2018,U+2019,U+201A,U+201C,U+201D,U+2022,U+2026,U+20AC,U+2212}
+@font-face{font-family:'Swot Pixel Fine';font-weight:100 900;font-display:swap;src:url(../fonts/swot-pixel-fine.woff2) format('woff2');unicode-range:U+0020-007E,U+00A0-00FF,U+2013,U+2014,U+2018,U+2019,U+201A,U+201C,U+201D,U+2022,U+2026,U+20AC,U+2212}
+
+:root{--wp:2px;--r:0px;--r-sm:0px;--pill:0px;--dot:0px;
+  --ink:#1a1f3d;--pen:#1a1f3d;--mut:#525977;--line:#d8ddeb;--lines:#a9b1cb;--card2:#eceff7;--bg:#dfe7ee;--rule:#e3e7f1;--rule2:#f1f3f9;--margin:#d8dce8;--deep:#1a1f3d;
+  --edge:#1a1f3d;--lo:#dbe0ee;--cast:rgb(14 18 42 / .36);--plate:#1a1f3d;--on-plate:#fff;--plate-mut:#c3cbe8;--plate-line:#39406d;
+  --pxf:'Swot Pixel',Inter,system-ui,sans-serif;--pxf2:'Swot Pixel Fine','Swot Pixel',Inter,system-ui,sans-serif;--hfont:var(--pxf);--tfont:var(--pxf2);--hls:0;
+  --lift:0 0 #0000;--shadow:0 0 #0000}
+@media screen{html[data-look=dark]{--ink:#eef1ff;--pen:#eef1ff;--mut:#aab2d6;--line:#353d6b;--lines:#5a649a;--card:#1d2346;--card2:#272e58;--field:#141935;--bg:#10142b;--side:#171c3a;--rule:#2b3260;--rule2:#232a52;--margin:#353d6b;--deep:#10142b;--seg-on:#3a4379;
+  --edge:#070919;--lo:#141935;--cast:rgb(4 6 18 / .5);--plate:#0c1029;--plate-line:#353d6b}}
+/* headings in another face, for anyone who'd rather (Settings) */
+[data-font=serif]{--hfont:'Source Serif 4',Georgia,serif;--tfont:var(--hfont);--hls:-.01em}
+[data-font=inter]{--hfont:Inter,system-ui,sans-serif;--tfont:var(--hfont);--hls:-.02em}
+
+/* the edges. Worked out again on each of these, so a box can have an edge of its own colour (--edge) */
+html,button,summary,a.pill,a.btn,input,select,textarea,.seg,.panel,.qcard,.plate,.slab,.xpb,.toast{--pix:0 -2px 0 var(--edge),0 2px 0 var(--edge),-2px 0 0 var(--edge),2px 0 0 var(--edge);
+  --box:var(--pix),0 6px 0 var(--cast),inset 0 -4px 0 var(--lo);      /* a box on the picture */
+  --chunk:var(--pix),inset 0 2px 0 rgb(255 255 255 / .28);      /* a button. The lip along its bottom is a real border, so that its words sit in the middle of what's above it */
+  --soft:var(--pix);      /* a plain button */
+  --down:var(--pix),inset 0 4px 0 rgb(0 0 0 / .24);      /* one that's pressed */
+  --well:var(--pix),inset 0 2px 0 rgb(14 18 42 / .14);      /* somewhere to type */
+  --flatp:0 -2px 0 var(--plate),0 2px 0 var(--plate),-2px 0 0 var(--plate),2px 0 0 var(--plate)}
+
+/* ---------- the world ---------- */
+html{background:var(--turf,var(--bg))}
+body{background:transparent}
+#world{position:fixed;top:0;left:0;z-index:-1;display:block;pointer-events:none;image-rendering:pixelated}
+#worldTall{position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}
+html:not([data-world]) body,html[data-world=none] body{background:linear-gradient(var(--sky,#9fd0ee) 0 calc(80*var(--wp)),var(--turf,#8cc46a) 0) fixed}
+.stripe{display:none}
+
+/* ---------- lettering ---------- */
+h1,h2,h3,.big{font-weight:400;letter-spacing:var(--hls);line-height:1.15}
+[data-font=serif] :is(h1,h2,h3,.big),[data-font=inter] :is(h1,h2,h3,.big){font-weight:600}
+h2,.pane h2,.sh-head h2{font-size:22px}
+h3{font-family:var(--tfont);font-size:20px}
+.pane>.wrap>.secthead:first-child h2,.pane>.wrap>h2:first-child,.pane>.wrap>div>.secthead:first-child h2,.pane>.wrap>div>div>.secthead:first-child h2,:is(#fcHome,#qbHome)>.secthead h2,.dk-view h2,.hero h2{font-size:29.33px;letter-spacing:0;line-height:1}
+button,.navrow button,.seg button,a.pill,.syncpill,summary,.kpi .big{font-family:var(--pxf);font-weight:400;letter-spacing:.01em}
+
+/* ---------- boxes ---------- */
+:is(.panel,.qcard,.paper,.subbar,.tdetail,.hwl,.fold,.dk-p,.dk-cards,.fc-own,.fc-more:not([hidden]),.qb-rows,.qrows,.dk-view>.nw-ways,.yt-link,.rv-q,.doc-tick,.mbar,.w-app,.tt-blocks li,.srow,.slab){border:0;border-radius:0;box-shadow:var(--box)}
+.panel{background:var(--card)}
+dialog.sheet{border:0;border-radius:0;box-shadow:var(--pix),0 8px 0 var(--cast)}
+dialog::backdrop{background:rgb(10 13 32 / .62)}
+.toast{--edge:var(--plate);background:var(--plate);box-shadow:var(--flatp),0 6px 0 var(--cast)}
+/* what your pet says */
+.pip-bub{border:0;box-shadow:0 -2px 0 var(--edge),0 2px 0 var(--edge),-2px 0 0 var(--edge),2px 0 0 var(--edge),0 8px 0 var(--cast)}
+.pip-bub::after{width:20px;height:10px;bottom:-12px;border:0;background:var(--edge);transform:none;clip-path:polygon(0 0,20px 0,20px 2px,18px 2px,18px 4px,16px 4px,16px 6px,14px 6px,14px 8px,12px 8px,12px 10px,8px 10px,8px 8px,6px 8px,6px 6px,4px 6px,4px 4px,2px 4px,2px 2px,0 2px)}
+@media(max-width:600px){dialog.sheet{box-shadow:0 -2px 0 var(--edge)}}
+/* a note, or a list, that had only the page behind it */
+:is(.pane>.wrap>.note:not(:empty),#calWeek>.note,#fcDecks>.dk-sum,.fc-join,.nw-or,.fc-sec>.note,.dk-res>h3,.dk-res>.note,#hwList>.empty,.hw-les,.dk-sum,.pp-help,.qg-h>h3,.mt-tip,#exNote,.xdone>.note){width:fit-content;max-width:100%;padding:7px 12px 9px;background:var(--card);box-shadow:var(--pix),0 6px 0 var(--cast)}
+
+/* ---------- plates: dark, for what says where you are ---------- */
+.plate,.pane>.wrap>.secthead>h2,.pane>.wrap>.secthead>div:first-child>h2,.pane>.wrap>h2,.pane>.wrap>div>.secthead>h2,.pane>.wrap>div>h2,.pane>.wrap>section>h2,.pane .pg-hist h2,.fc-sec>.secthead h3,.fc-sec>h3,.ex-hd h3{display:inline-block;width:fit-content;max-width:100%;padding:8px 14px 10px;background:var(--plate);color:var(--on-plate);box-shadow:var(--flatp),0 6px 0 var(--cast)}
+.pane>.wrap>.secthead>div:first-child>.note{display:block;width:fit-content;max-width:100%;margin:2px 0 0;padding:4px 14px 8px;background:var(--plate);color:var(--plate-mut);font-size:14px;box-shadow:var(--flatp),0 6px 0 var(--cast)}
+.secthead{margin-bottom:18px;row-gap:12px}
+/* a group's name is a tab on the top of its list */
+#hwList>.grp{width:fit-content;margin:22px 0 2px;padding:5px 12px 7px;background:var(--card);box-shadow:0 -2px 0 var(--edge),-2px 0 0 var(--edge),2px 0 0 var(--edge)}
+h2 .h2n{color:var(--plate-mut)}
+
+/* ---------- buttons ---------- */
+button{border:0 solid rgb(0 0 0 / .24);border-bottom-width:4px;border-radius:0;box-shadow:var(--chunk);font-size:17px;text-shadow:none}
+@media(pointer:fine){button{min-height:40px;padding:0 16px;font-size:17px}button.x{min-height:36px;padding:0 12px;font-size:16px}}
+@media(hover:hover){button:hover{filter:brightness(1.07)}}
+button:not(:disabled,[aria-disabled=true]):active{transform:translateY(2px);border-bottom-color:transparent;box-shadow:var(--down)}
+button.ghost{border-width:0 0 4px;border-color:var(--lo);background:var(--card);box-shadow:var(--soft)}
+button.ghost:is(.sbx,#sKnow,#sTypeT){border-width:0}
+@media(hover:hover){button.ghost:hover{background:var(--card2);filter:none}}
+button.x{font-size:16px}
+button:disabled{opacity:1;filter:grayscale(1) contrast(.55) brightness(1.15)}
+a.pill{border:0 solid var(--lo);border-bottom-width:4px;background:var(--card);box-shadow:var(--soft)}
+:focus-visible{outline:3px solid var(--ma);outline-offset:4px}
+
+/* rows, links and small tools aren't buttons to look at: no edge, no lip, and plain lettering */
+button:where(.dkrow,.cal-ui,.sr-row,.dp-row,.jw,.jw-s,.ex-m,.hw-t,.pg-s,.pg-x,.pp-b,.lk,.acct-eye,.acct-link,.lp-pet,.pip-me,.cl-i,.k,.td-gl .hicon,.jw-l .hicon,.sbx,#sKnow,#sTypeT,.ticks button,.tlist button,.ampm button,.more-list button,.nw-ways button,.fc-list button,.k-pad button,.cl-lcd button,.lp-try-s button,.swatches button,.navrow button,.cal-d,.side .hicon,.hacts .hicon,.seg button,.findbar,.hud button,.ck-row,.qrow>button,.mm-q button,.cal-li .t,.pip-x,.pip-me,.sayit,.x-zoom){border-width:0}
+:is(.dkrow,.cal-ui,.sr-row,.dp-row,.jw,.jw-s,.ex-m,.hw-t,.pg-s,.pg-x,.pp-b,.lk,.acct-eye,.acct-link,.lp-pet,.pip-me,.cl-i,.k,.td-gl .hicon,.jw-l .hicon,.sbx,#sKnow,#sTypeT,.ticks button,.tlist button,.ampm button,.more-list button,.nw-ways button,.fc-list button,.k-pad button,.cl-lcd button,.lp-try-s button,.swatches button,.navrow button,.cal-d),
+:is(.dkrow,.cal-ui,.sr-row,.dp-row,.hw-t,.tlist button,.more-list button,.nw-ways button,.fc-list button):active:not(:disabled,[aria-disabled=true]){box-shadow:none;transform:none;filter:none}
+:is(.dkrow,.cal-ui,.sr-row,.dp-row,.ex-m,.hw-t,.pg-s,.pp-b,.lk,.acct-link,.tlist button,.nw-ways button,.fc-list button,.ticks button,.cal-d){font-family:Inter,system-ui,sans-serif;letter-spacing:0}
+
+/* what you read and answer is in plain letters, whatever it's on */
+:is(.qzopts button,.w-ways button,.nw-pills button,.mt-grid button,.face .a,.qback,.q){font-family:Inter,system-ui,sans-serif;letter-spacing:0}
+.face .a{font-weight:600}
+:is(.qzopts,.mt-grid) button{font-weight:500;line-height:1.45}
+/* choices: a plain box, and the one you've picked has an edge of its own colour */
+:is(.qzopts button,.gl-p button,.nw-pills button,.mm-size button,.mm-steps button,.ad-days button,.conf button,.w-ways button,.rate button,.pt-grid button,.sr-chip,.pt-pad button,.mt-t){border:0 solid var(--lo);border-bottom-width:4px;box-shadow:var(--soft)}
+:is(.qzopts button,.gl-p button,.nw-pills button,.mm-size button,.mm-steps button,.ad-days button,.conf button,.w-ways button,.rate button,.pt-grid button,.sr-chip,.pt-pad button,.mt-t):hover{border-width:0 0 4px}
+.mt-t.on{--edge:var(--acc)}.mt-t.ok{--edge:var(--grn)}.mt-t.no{--edge:var(--red)}
+:is(.qzopts button,.w-ways button,.mm-size button):active:not([aria-disabled=true]){border-bottom-color:transparent;box-shadow:var(--down)}
+.qzopts{gap:14px}.gl-p{gap:8px}.nw-pills{gap:12px}.mm-steps,.ad-days,.conf,.rate{gap:10px}
+.nw-pills button[aria-pressed=true],.mm-size button[aria-pressed=true]{--edge:var(--c,var(--tint));box-shadow:var(--pix),inset 0 0 0 2px var(--c,var(--tint))}
+
+/* switches: one joined control, with the chosen one raised */
+.seg{gap:2px;padding:4px;background:var(--card2);box-shadow:var(--pix),inset 0 2px 0 rgb(14 18 42 / .12)}
+.seg button{min-height:34px;padding:0 12px 1px;box-shadow:none;font-size:16px;font-weight:400}
+.seg button[aria-pressed=true],.seg button[aria-pressed=true]:hover,#lTabs button[aria-pressed=true]{background:var(--plate);color:var(--on-plate);box-shadow:inset 0 2px 0 rgb(255 255 255 / .16)}
+
+/* boxes you type in are sunk into the page */
+input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file]),select,textarea{border:0;border-radius:0;background-color:var(--field);box-shadow:var(--well)}
+input[type=search]{-webkit-appearance:none;appearance:none}
+textarea.lines{background-color:var(--card);box-shadow:none}textarea.lines:focus-visible{outline:2px solid var(--lines);outline-offset:8px}
+
+input[type=range]::-webkit-slider-runnable-track{height:12px}
+input[type=range]::-webkit-slider-thumb{width:20px;height:28px;margin-top:-8px;border:0;box-shadow:inset 0 0 0 2px var(--edge),inset 0 -6px 0 rgb(0 0 0 / .24)}
+input[type=range]::-moz-range-track,input[type=range]::-moz-range-progress{height:12px}
+input[type=range]::-moz-range-thumb{width:20px;height:28px;border:0;box-shadow:inset 0 0 0 2px var(--edge),inset 0 -6px 0 rgb(0 0 0 / .24)}
+/* the arrow on a menu, and the tick in a box, in squares */
+select{-webkit-appearance:none;appearance:none;padding-right:38px!important;background-size:16px 10px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' shape-rendering='crispEdges'%3E%3Cpath fill='%23525977' d='M0 0h2v2h2v2h2v2h4V4h2V2h2V0h2v4h-2v2h-2v2h-2v2H6V8H4V6H2V4H0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+@media screen{html[data-look=dark] select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' shape-rendering='crispEdges'%3E%3Cpath fill='%23aab2d6' d='M0 0h2v2h2v2h2v2h4V4h2V2h2V0h2v4h-2v2h-2v2h-2v2H6V8H4V6H2V4H0z'/%3E%3C/svg%3E")}}
+input[type=checkbox]:not(.dp-c input){-webkit-appearance:none;appearance:none;flex:none;display:inline-grid;place-items:center;width:24px;height:24px;min-height:0;margin:0;padding:0;border:2px solid var(--lines);border-radius:0;background:var(--field);vertical-align:middle;cursor:pointer}
+input[type=checkbox]:checked:not(.dp-c input){border-color:var(--tint);background:var(--tint)}
+input[type=checkbox]:disabled{opacity:.5;cursor:default}
+input[type=checkbox]:not(.dp-c input)::after{content:'';width:16px!important;height:12px!important;margin:0!important;border:0!important;background:var(--on-tint);clip-path:polygon(0 4px,2px 4px,2px 6px,4px 6px,4px 8px,6px 8px,6px 6px,8px 6px,8px 4px,10px 4px,10px 2px,12px 2px,12px 0,16px 0,16px 2px,14px 2px,14px 4px,12px 4px,12px 6px,10px 6px,10px 8px,8px 8px,8px 10px,6px 10px,6px 12px,4px 12px,4px 10px,2px 10px,2px 8px,0 8px);transform:scale(0)!important}
+input[type=checkbox]:checked:not(.dp-c input)::after{transform:none!important}
+
+/* ---------- small pictures ---------- */
+/* the small icons: 12 squares each way, two pixels to a square (css sizes from before don't fit them) */
+svg:has(>.px.px.px){width:24px;height:24px;fill:currentColor;stroke:none}
+.px{fill:currentColor;stroke:none;shape-rendering:crispEdges}
+svg:is(.chev,.go):has(>.px.px){color:var(--mut)}
+/* things that open: a plus or minus in a square, or an arrow that turns over */
+details summary::before{width:22px;height:24px;padding-bottom:2px;border:0;background:var(--card2);box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line);font:400 17px/1 var(--pxf)}
+:is(.dk-p,.fold,.logbox,.ad-g,.fm details)>summary::after,.dk-p summary::after,.fm summary::after{width:16px;height:10px;margin:0 2px 0 8px;border:0;background:var(--mut);transform:none;transition:none;clip-path:polygon(0 0,2px 0,2px 2px,4px 2px,4px 4px,6px 4px,6px 6px,10px 6px,10px 4px,12px 4px,12px 2px,14px 2px,14px 0,16px 0,16px 4px,14px 4px,14px 6px,12px 6px,12px 8px,10px 8px,10px 10px,6px 10px,6px 8px,4px 8px,4px 6px,2px 6px,2px 4px,0 4px)}
+:is(.fold,.logbox)>summary::after{margin-left:auto}
+:is(.dk-p,.fold,.logbox,.ad-g,.fm details)[open]>summary::after,.dk-p[open] summary::after{transform:scaleY(-1)}
+.pi{display:inline-block;flex:none;width:32px;height:32px;background:url(../img/icons.png) 0 0/auto 32px no-repeat;image-rendering:pixelated}
+.pi-path{background-position:-32px 0}.pi-book{background-position:-64px 0}.pi-cards{background-position:-96px 0}.pi-quest{background-position:-128px 0}.pi-cal{background-position:-160px 0}.pi-bag{background-position:-192px 0}.pi-cup{background-position:-224px 0}.pi-flame{background-position:-256px 0}.pi-find{background-position:-288px 0}.pi-menu{background-position:-320px 0}.pi-gear{background-position:-352px 0}.pi-me{background-position:-384px 0}.pi-star{background-position:-416px 0}.pi-aim{background-position:-448px 0}.pi-lock{background-position:-480px 0}.pi-note{background-position:-512px 0}.pi-sword{background-position:-544px 0}.pi-chest{background-position:-576px 0}.pi-hill{background-position:-608px 0}.pi-bolt{background-position:-640px 0}.pi-hat{background-position:-672px 0}
+/* a subject's colour: a gem with its corners off */
+.sw{width:10px;height:10px;border-radius:0;clip-path:polygon(2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px),0 2px,2px 2px)}
+
+/* ---------- the bar with your level ---------- */
+.xpb{position:relative;display:block;height:12px;background:var(--xpbg,#3a4270);box-shadow:var(--pix)}
+.xpb i{position:absolute;inset:0 auto 0 0;width:calc(var(--p)*1%);background:#ffd84d;box-shadow:inset 0 3px 0 #ffeb9a,inset 0 -3px 0 #e3ab2f;transition:width .6s steps(12)}
+.xpb::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgb(14 18 42 / .55) calc(10% - 2px) 10%)}
+html[data-motion=off] .xpb i{transition:none}
+
+/* ---------- the side panel (laptops) ---------- */
+.side{gap:clamp(10px,2vh,18px);padding:clamp(10px,2vh,18px) 14px 10px;border-right:0;background:var(--card);box-shadow:2px 0 0 var(--edge)}
+.side-foot{display:contents}   /* your level under the name, then search, the sections, and settings at the foot */
+.side .kpis{order:1}.side .findbar{order:2}.side .nav{order:3}.side .hacts{order:4;align-self:stretch;width:100%;margin:auto 0 0}
+.side h1{font:400 22px/1 var(--pxf);letter-spacing:0}
+.logo img{width:32px;height:32px;border-radius:0}
+.navrow{gap:2px}
+.navrow button,.navrow button:hover{min-height:clamp(34px,5.2vh,42px);gap:10px;padding:0 8px 2px;font-size:17px;font-weight:400;color:var(--ink);box-shadow:none}
+.navrow button[aria-selected=true],.navrow button[aria-selected=true]:hover{background:var(--plate);color:var(--on-plate);box-shadow:var(--flatp),inset 0 2px 0 rgb(255 255 255 / .14)}
+.findbar,.findbar:hover{min-height:40px;padding-bottom:0;font-family:Inter,system-ui,sans-serif;letter-spacing:0;border:0;background:var(--field);box-shadow:var(--well)}
+.findbar kbd{border:0;background:var(--card2)}
+#today{display:none}
+.side .kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:12px 12px 14px;border:0;background:var(--card2);box-shadow:var(--pix),inset 0 -4px 0 var(--lo)}
+.side .hud-box{grid-column:1/-1}
+.side .kpi .big{font-size:17px;font-weight:400;white-space:nowrap}
+.side .kpi small,.side .kexam{display:none}
+.kflame{display:flex;align-items:center;gap:4px;order:-1}.side .hud-box{order:-2}
+.side .kring{gap:8px;justify-content:flex-end}.side .kring .ring{width:28px;height:28px}
+.hud-box{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;padding-right:2px}
+.hud-box .pi{grid-row:1/3}
+.hud-box b{font:400 18px/1 var(--pxf)}
+.hud-box small{grid-column:1/-1;margin-top:2px;color:var(--mut);font-size:12.5px;line-height:1.35}
+.side .hacts{gap:2px}
+.side .hicon,.side .hicon:hover{display:flex;justify-content:flex-start;width:100%;height:auto;min-height:clamp(34px,5.2vh,42px);gap:10px;padding:0 8px 2px;box-shadow:none;font-size:17px;font-weight:400;color:var(--ink)}
+.side .hicon[aria-current],.side .hicon[aria-current]:hover{background:var(--plate);color:var(--on-plate);box-shadow:none}
+.hud,.side .nav-menu{display:none}
+.hicon,.hicon:hover{border-radius:0}
+:is(.sh-head,.cal-nav) .hicon,:is(.sh-head,.cal-nav) .hicon:hover{border:0 solid var(--lo);border-bottom-width:4px;box-shadow:var(--soft)}
+.sh-head .hicon,.sh-head .hicon:hover{background:var(--card2)}
+.t-undo,.t-undo:hover{min-height:36px;border:0 solid rgb(0 0 0 / .3);border-bottom-width:4px;box-shadow:0 -2px 0 rgb(255 255 255 / .22),0 2px 0 rgb(255 255 255 / .22),-2px 0 0 rgb(255 255 255 / .22),2px 0 0 rgb(255 255 255 / .22);font-size:16px;font-weight:400}
+
+/* ---------- phones: the bar at the top is part of the picture, and the sections are along the bottom ---------- */
+@media(max-width:899.98px){
+  .side{position:static;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:max(10px,env(safe-area-inset-top)) 16px 10px;border:0;background:none;box-shadow:none}
+  .side>.brand,.side .kpis,.side .findbar{display:none}
+  .side-foot{display:flex;order:2;margin:0}
+  .hud{display:flex;align-items:center;gap:12px;min-width:0}
+  .hud button,.hud button:hover{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px 1px 6px;background:var(--plate);color:var(--on-plate);font-size:18px;box-shadow:var(--flatp),0 6px 0 var(--cast)}
+  .hud .xpb{width:clamp(40px,15vw,92px);height:10px}
+  .hud b{font-weight:400}
+  .hud button{flex:none}
+  .side .hacts{display:flex;width:auto;margin:0;gap:12px}
+  .side .hicon,.side .hicon:hover{display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;background:var(--plate);box-shadow:var(--flatp),0 6px 0 var(--cast)}
+  .side .hicon .lbl,.side #acctBtn,.side .hacts [data-go=prefs]{display:none}
+  .nav{z-index:20;display:block;padding:6px max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));border:0;background:var(--card);box-shadow:0 -2px 0 var(--edge)}
+  .navrow{grid-template-columns:repeat(5,auto);gap:4px}      /* each as wide as its word and an equal share of what's left, so no word gets near the edge of its box */
+  .navrow button,.navrow button:hover{min-height:58px;gap:2px;padding:4px 0;color:var(--mut);font-size:14.667px;font-weight:400;line-height:1}
+  .navrow button[aria-selected=true],.navrow button[aria-selected=true]:hover{background:var(--plate);color:var(--on-plate)}
+  .navrow button[data-go=exams]{display:flex}
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  html{scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+  .fpill{bottom:calc(84px + env(safe-area-inset-bottom))}
+  body:has(.fpill:not([hidden])) .pip-dock{bottom:calc(132px + env(safe-area-inset-bottom))}      /* your companion, on the timer's top edge */
+  .sbar.has-pet{padding-right:100px}.coach{right:0}
+  /* a result goes exactly where the cards, or the question, were */
+  body.focusing .pane:has(.qzend,.mt-end){padding-top:calc(max(14px,env(safe-area-inset-top)) + 72px)}
+  body.focusing .pane:has(#lDone:not([hidden])){padding-top:calc(max(14px,env(safe-area-inset-top)) + 80px)}
+  .toasts,body:has(.fpill:not([hidden])) .toasts{bottom:calc(88px + env(safe-area-inset-bottom))}
+  body:has(.fpill:not([hidden])) .toasts{bottom:calc(144px + env(safe-area-inset-bottom))}
+  body.focusing .side,body.focusing .nav{display:none}
+  body.focusing{padding-bottom:env(safe-area-inset-bottom)}
+}
+
+/* ---------- today: the top of it is left open, to see home ---------- */
+/* on a phone, the buttons under the one thing to do next sit side by side, each with room round its words */
+@media(max-width:600px){.dp-i.on .row .ghost,.dp-i.on .row .ghost:hover{padding:0 14px}.dp-i.on .row{gap:12px}}
+.dp-i.on .row .ghost,.dp-i.on .row .ghost:hover{background:var(--card)}
+#p-today .hero{display:flex;flex-direction:column;justify-content:flex-end;min-height:calc(118*var(--wp));margin-bottom:14px}
+.hero-in{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px}
+.hero .plate h2{padding:0;background:none;box-shadow:none;color:inherit}
+.hero .plate .note{margin:6px 0 0;color:var(--plate-mut);font-size:14px}
+.hero .dp-bar{padding:8px 10px;background:var(--plate);box-shadow:var(--flatp)}
+/* on a phone the greeting goes up in the sky, so there's nothing in front of your home */
+@media(max-width:899.98px){#p-today .hero{justify-content:flex-start;min-height:calc(112*var(--wp))}.hero .hero-in{gap:0}.hero .plate{width:100%}.hero .dp-bar{width:100%;padding:0 14px 12px}.hero .plate:has(+.dp-bar:not([hidden])){padding-bottom:8px}}
+
+/* ---------- before you've started: the intro and choosing your subjects ---------- */
+.lp-top{background:var(--card);border-bottom:0;box-shadow:0 2px 0 var(--edge)}
+.lp-hero{padding:calc(clamp(210px,34vh,330px) - 62px) 0 64px;background:none}
+.lp-copy{padding:clamp(20px,3vw,34px);background:var(--plate);box-shadow:var(--flatp),0 8px 0 var(--cast)}
+.lp-hero .lp-in{align-items:start}
+.lp-hero .ground{margin-bottom:10px}
+.lp-hero h1{margin-bottom:14px;font-size:clamp(29.33px,3.5vw,44px);line-height:1.12;letter-spacing:0}
+.lp-hero .lp-lede{color:var(--plate-mut)}
+.lp-hero .big-btn,.lp-hero .big-btn:hover{background:var(--btn,#13804b);color:#fff}
+.lp-try-t{align-items:flex-end}.lp-try-t p{margin:0;padding:8px 14px 10px;background:var(--plate);color:var(--on-plate);box-shadow:var(--flatp)}
+.lp-try .qcard{box-shadow:var(--box)}
+.lp-try-s{margin-top:16px;padding:4px 14px 6px;background:var(--plate);box-shadow:var(--flatp),0 6px 0 var(--cast)}
+:is(.lp-sec,.lp-foot){margin:0;background:var(--card)}
+.lp-hero+.lp-sec{box-shadow:0 -2px 0 var(--edge)}
+.lp-sec:last-of-type{padding-bottom:clamp(40px,6vw,72px)}
+#wlc .picker{max-width:760px;margin-inline:auto;padding:clamp(84px,15vh,150px) 0 64px}
+.picker>h2{display:block;width:fit-content;max-width:100%;padding:9px 14px 11px;background:var(--plate);color:var(--on-plate);font-size:29.33px;line-height:1.05;letter-spacing:0;box-shadow:var(--flatp),0 6px 0 var(--cast)}
+#wlc .picker>h2{margin:0;font-size:29.33px;line-height:1.05;letter-spacing:0}
+.picker>h2+.note{width:fit-content;max-width:100%;padding:6px 14px 10px;background:var(--plate);color:var(--plate-mut);box-shadow:var(--flatp),0 6px 0 var(--cast)}
+.picker>.lp-back,.picker>.lp-back:hover{min-height:36px;margin:0 0 12px;padding:0 12px;border:0 solid var(--lo);border-bottom-width:4px;background:var(--card);color:var(--ink);font-family:var(--pxf);font-size:17px;text-decoration:none;box-shadow:var(--soft)}
+.picker>:is(.yh,p:not(h2+.note),.lchk,.o-g),.picker .wz-go>.note{width:fit-content;max-width:100%;padding:8px 12px 10px;background:var(--card);box-shadow:var(--pix),0 6px 0 var(--cast)}
+
+/* ---------- the other pages ---------- */
+/* topics down the side (laptops) */
+.tlist:not(:empty){margin:0;padding:8px 12px 20px;background:var(--card);box-shadow:var(--box);-webkit-mask-image:none;mask-image:none}
+.tlist button{width:100%;margin:0}
+.lsel{padding:10px 12px 12px;background:var(--card);box-shadow:var(--pix),0 6px 0 var(--cast)}
+/* goals, and the line of dates */
+.exl{padding:6px 18px 10px;background:var(--card);box-shadow:var(--box)}
+.jn-sum{padding:12px 18px 14px;background:var(--card);box-shadow:var(--box)}
+.exedit{padding:4px 18px 14px;background:var(--card);box-shadow:var(--box)}
+/* looking for a deck */
+.dk-res .dk-list,.dk-res .fc-list{padding:4px 14px 8px;background:var(--card);box-shadow:var(--box)}
+.dk-res .dk-list,.dk-res .fc-list{margin:0}
+/* how much of a deck you know: a square that fills up */
+.dk-ring{width:20px;height:20px;background:linear-gradient(0deg,var(--c) calc(var(--p)*1%),var(--card2) 0);-webkit-mask:none;mask:none;box-shadow:inset 0 0 0 2px var(--lines)}
+.dk-tick::after{width:16px!important;height:12px!important;margin:0!important;border:0!important;background:var(--on-c);clip-path:polygon(0 4px,2px 4px,2px 6px,4px 6px,4px 8px,6px 8px,6px 6px,8px 6px,8px 4px,10px 4px,10px 2px,12px 2px,12px 0,16px 0,16px 2px,14px 2px,14px 4px,12px 4px,12px 6px,10px 6px,10px 8px,8px 8px,8px 10px,6px 10px,6px 12px,4px 12px,4px 10px,2px 10px,2px 8px,0 8px);transform:scale(0)!important}
+.dkrow.on .dk-tick::after{transform:none!important}
+/* the line along the top while you're answering something */
+button.sbx,button.sbx:hover{margin-inline:-4px -8px;box-shadow:none}
+.sbar,.xbar{padding:8px 12px 10px;background:var(--card);box-shadow:var(--pix),0 6px 0 var(--cast)}
+.xchip{padding:8px 12px 10px;background:var(--card);box-shadow:var(--pix),0 6px 0 var(--cast)}
+.mm-top{width:fit-content;max-width:100%;padding:10px 14px 12px;background:var(--plate);color:var(--on-plate);box-shadow:var(--flatp),0 6px 0 var(--cast)}.mm-top h2{font-size:29.33px;line-height:1}.mm-top .note{margin:6px 0 0;color:var(--plate-mut)}
+:is(.under,.sundo):has(>:not([hidden])>:not([hidden]),>button:not([hidden])),:is(.sswipe,#sHint):not([hidden]){width:fit-content;max-width:100%;margin-inline:auto;padding:3px 12px 4px;background:var(--card);box-shadow:var(--pix)}
+:is(.under,.sundo) .lk{min-height:34px;padding:0}
+.foot>.wrap{width:fit-content;margin-inline:auto;padding:10px 16px 12px;background:var(--card);box-shadow:var(--pix),0 6px 0 var(--cast)}
+
+/* ---------- your valley, on Progress: what you've built and who has moved in, standing on a strip of grass ---------- */
+.val{padding:18px 20px 20px}
+.val ul{margin:0;padding:0;list-style:none}
+#valT{scroll-margin-top:18px}
+.val+.after{margin:12px 0 28px}
+.val-p{display:flex;align-items:flex-end;justify-content:center;height:64px;border-bottom:4px solid var(--grass,#8cc763)}
+.val-p canvas{flex:none;image-rendering:pixelated}
+.val .off canvas{filter:brightness(0);opacity:.2}
+html[data-look=dark] .val{--grass:#4f8243}
+html[data-look=dark] .val .off canvas{filter:brightness(0) invert(1)}
+.val-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 2px}
+.val-l li{display:grid;align-content:start;min-width:0;text-align:center}
+.val-l b{margin-top:8px;font-size:14px;font-weight:600;line-height:1.3}
+.val-l small{color:var(--mut);font-size:13px;line-height:1.3}
+.val-l .off b{color:var(--mut)}
+.val-n{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+.val-n+.val-l:not(:empty){margin-top:18px;padding-top:20px;border-top:2px solid var(--line)}
+.val-n li{display:flex;align-items:center;gap:16px;min-width:0}
+.val-n .val-p{flex:none;width:108px;height:80px}
+.val-n .t{display:grid;gap:2px;min-width:0}
+.val-n b{font-size:16px;font-weight:600;line-height:1.3}
+.val-n small{color:var(--mut);font-size:14px;line-height:1.35}
+@media(max-width:700px){.val-n{grid-template-columns:minmax(0,1fr)}}
+/* your level: the number on a star */
+.lv-disc{position:relative;width:104px;height:104px;background:none;box-shadow:none}
+.lv-disc .pi{position:absolute;inset:0;margin:auto;transform:scale(3)}
+.lv-disc b{position:relative;margin-top:6px;color:#3a2606;font-size:29.33px}
+
+/* ---------- room between buttons: their edges are drawn 2px outside each one, so 12px apart looks like 8 ---------- */
+form,.row,.subbar .links,.conf,.dk-sum .row,.mbar .row,.td-h>.row,.ad-go .row,.cal-nav,.lp-acts,.w-add,.mm-size,.mm-out,.mm-steps,.sr-chips,#sRate{gap:12px}
+.pt-more,.pt-grid,.gl-p{gap:8px}
+.pt-more{margin-bottom:8px}
+.dp-i.on .row{gap:12px}
+@media(max-width:599.98px){.dp-i.on .row{gap:10px 24px}.conf,.gl-p,.lp-acts{gap:8px}}
+/* "+12 XP" rising from what earned it */
+.xpf{padding:1px 10px 3px;background:#ffd84d;color:#3a2606;box-shadow:var(--pix);--edge:#3a2606}
+
+/* ---------- the pages that don't run the app: privacy, page not found, revise/ and supabase/. A still picture of the valley, and the words on paper ---------- */
+html body.doc{--s:2px;background:none}
+body.doc::before{content:'';position:fixed;inset:0;z-index:-1;background:url(../img/valley.png) calc(50% - 60*var(--s)) 24px/calc(1280*var(--s)) calc(225*var(--s)) no-repeat,url(../img/grass.png) calc(50% - 60*var(--s)) calc(24px + 225*var(--s))/calc(256*var(--s)) calc(128*var(--s)) #8cc763;image-rendering:pixelated}
+@media(min-width:2400px){html body.doc{--s:3px}}
+@media(max-width:700px){body.doc::before{background-position-x:calc(50vw - 400*var(--s))}}      /* on a phone, home is in the middle */
+@media screen{html[data-look=dark] body.doc::before{background-image:url(../img/valley-night.png),url(../img/grass-night.png)}}
+.doc .lp-brand,.lp-brand{font:400 22px/1 var(--pxf);letter-spacing:0}
+.lp-foot .lp-brand{font-size:18px}
+.lp-brand img{image-rendering:pixelated}
+a.btn{min-height:44px;border:0 solid rgb(0 0 0 / .24);border-bottom-width:4px;font:400 17px/1 var(--pxf);box-shadow:var(--chunk)}
+a.btn:active{transform:translateY(2px);border-bottom-color:transparent;box-shadow:var(--down)}
+a.btn.ghost{border:0 solid var(--lo);border-bottom-width:4px;background:var(--card);color:var(--ink);box-shadow:var(--soft)}
+.doc-in{position:relative;width:calc(100% - 32px);margin:calc(118*var(--s) - 40px) auto 56px;padding:clamp(22px,4vw,44px) clamp(18px,4.4vw,48px) clamp(28px,4.6vw,52px);background:var(--card);box-shadow:var(--box)}
+.doc-in h1{font:400 clamp(29.33px,5vw,44px)/1.1 var(--hfont);letter-spacing:0}
+.doc-in h2{font-size:22px}.doc-in h3{font-size:20px}
+.doc .lp-foot{margin:0;background:var(--card);border-top:0;box-shadow:0 -2px 0 var(--edge)}
+/* these had no edge of their own before, and now they're buttons like the rest */
+:is(.dp-i.on .row,.dp-more,.td-h,.td-h>.row) .ghost:is(button,button:hover){border-color:var(--lo);color:var(--ink)}
+/* the smallest phones: smaller gaps, so that words keep their room */
+@media(max-width:374px){
+  .hud{gap:8px}.hud button,.hud button:hover{gap:6px;padding-right:8px}.hud .xpb{width:36px}
+  .cal-nav,.cal-nav .row{gap:8px}.cal-nav .ghost.x,.cal-nav .ghost.x:hover{flex:none;padding:0 10px}
+  #ttOff{display:grid;grid-template-columns:repeat(4,1fr)}
+  .td-h{flex-wrap:wrap;gap:10px}.td-h h3{white-space:nowrap}
+}

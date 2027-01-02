@@ -8,7 +8,7 @@ import { canPost, report, browser } from '../post.js';
 import { FEEDBACK_URL } from '../config.js';
 
 const WHY = [['answer', 'The answer is wrong'], ['question', 'The question doesn’t make sense'], ['typo', 'There’s a typo, or it’s drawn wrongly'], ['course', 'It isn’t on my course'], ['other', 'Something else']];
-const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M4 4h4v2h-4zM16 4h4v2h-4zM6 6h4v2h-4zM14 6h4v2h-4zM8 8h8v2h-8zM10 10h4v4h-4zM8 14h8v2h-8zM6 16h4v2h-4zM14 16h4v2h-4zM4 18h4v2h-4zM16 18h4v2h-4z"/></svg>';
 let dlg = null, at = {id:'', words:''};
 
 const can = id => canPost() && /^[bpqk]:/.test(id || '');

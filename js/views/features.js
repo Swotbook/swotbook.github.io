@@ -102,7 +102,7 @@ const LIST = () => [
   ]],
   ['Make it yours', [
     ['Study buddy', 'Your buddy lives in the bottom corner, cheers you on and reacts to every answer. Tap it for a one-card quiz, what to do next, or how you’re doing. Pick it up and let go: it drops to the floor, by parachute from high up, and walks home.', 'buddy'],
-    ['Choose your buddy', 'Pip the sprout, Biscuit the cat or Fig the dragon. Your buddy grows from a baby to wise as you revise, faster on a streak.', 'pet'],
+    ['Choose your buddy', 'Ember the fox, Pebble the otter or Moss the frog. Your buddy grows from a baby to wise as you revise, faster on a streak.', 'pet'],
     ['Buddy outfits', 'A graduation cap, glasses, headphones and more for your buddy to wear as you go up the levels.', 'wear'],
     ['Sounds', 'Little sounds that follow how you’re doing: runs of right answers climb, and so do your marks. Turn them off in Settings.', 'look'],
     ['Appearance', 'Dark mode, accent colour, heading font and text size.', 'look'],
@@ -155,12 +155,12 @@ const AT = {
   backup: () => { go('prefs'); reveal($('bkCopy')?.closest('.fold')); },
 };
 const ICON = {
-  topic:'<path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3Z"/><path d="M5 16.5a3 3 0 0 1 3-3h11"/>',
-  card:'<rect x="3.5" y="6" width="14" height="13" rx="2"/><path d="M7 3.5h11a2.5 2.5 0 0 1 2.5 2.5v10"/>',
-  q:'<path d="M7 3.5h7l4.5 4.5v12.5H7Z"/><path d="M14 3.5V8h4.5M10 13h5M10 16.5h5"/>',
-  tool:'<path d="M5 12h13M13 6.5 18.5 12 13 17.5"/>',
-  go:'<path d="M8 5.5v13l10-6.5Z"/>',
-  sum:'<path d="M17.5 7.5V5h-11l6 7-6 7h11v-2.5"/>',
+  topic:'<path class="px" d="M6 4h16v2h-16zM4 6h4v10h-4zM20 6h2v10h-2zM4 16h18v2h-18zM4 18h2v2h-2zM20 18h2v2h-2zM4 20h18v2h-18z"/>',
+  card:'<path class="px" d="M8 2h14v2h-14zM8 4h2v2h-2zM20 4h2v12h-2zM2 6h14v2h-14zM2 8h2v12h-2zM14 8h2v8h-2zM14 16h8v2h-8zM14 18h2v2h-2zM2 20h14v2h-14z"/>',
+  q:'<path class="px" d="M4 2h12v2h-12zM4 4h2v16h-2zM14 4h4v2h-4zM14 6h6v2h-6zM18 8h2v12h-2zM8 10h8v2h-8zM8 14h8v2h-8zM4 20h16v2h-16z"/>',
+  tool:'<path class="px" d="M12 4h4v2h-4zM14 6h4v2h-4zM16 8h4v2h-4zM2 10h20v4h-20zM16 14h4v2h-4zM14 16h4v2h-4zM12 18h4v2h-4z"/>',
+  go:'<path class="px" d="M4 4h4v2h-4zM4 6h8v2h-8zM4 8h12v2h-12zM4 10h16v4h-16zM4 14h12v2h-12zM4 16h8v2h-8zM4 18h4v2h-4z"/>',
+  sum:'<path class="px" d="M4 4h16v2h-16zM4 6h4v2h-4zM18 6h2v2h-2zM6 8h4v2h-4zM8 10h4v2h-4zM10 12h4v2h-4zM8 14h4v2h-4zM6 16h4v2h-4zM4 18h4v2h-4zM18 18h2v2h-2zM4 20h16v2h-16z"/>',
 };
 const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 /* the words you typed, marked in a piece of text; long text is cut down around the first one */
@@ -254,13 +254,13 @@ export function initFeatures() {
     const b = e.target.closest('[data-act]'); if (!b) return;
     const f = acts[+b.dataset.act]; popDown(d); f?.();
   });
-  /* phones: More holds the sections that don't fit in the tab bar, Settings and search */
+  /* phones: the menu holds the sections that don't fit in the tab bar, your account and Settings */
   const m = $('moreSheet');
-  document.querySelector('.nav-more').addEventListener('click', () => popUp(m));
+  document.querySelector('.nav-menu').addEventListener('click', () => popUp(m));
   $('moreClose').addEventListener('click', () => popDown(m));
   m.addEventListener('click', e => {
     if (e.target === m || e.target.closest('[data-go]')) popDown(m);
-    else if (e.target.closest('[data-more-feat]')) { popDown(m); openFeatures(); }
+    else if (e.target.closest('[data-more-acct]')) { popDown(m); $('acctBtn').click(); }
   });
   document.addEventListener('keydown', e => {
     const typing = e.target.closest?.('input,textarea,select,[contenteditable]'), k = e.key.toLowerCase();

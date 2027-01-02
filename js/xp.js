@@ -11,6 +11,8 @@ import { reduced, ring, forget, animateCounts } from './motion.js';
 import { sfx, cheer } from './sound.js';
 import { load, keep } from './local.js';
 import { reached } from './journey.js';
+import { worldNow } from './world/world.js';
+import { nextBuild, builtSince, movedIn, arrived, daysOf, named } from './world/home.js';
 
 export const fmt = n => Math.round(n).toLocaleString('en-GB');
 
@@ -76,7 +78,7 @@ export function summary() {
   return {m, total, today:m[T0()] || 0, lv, from:levelAt(lv), to:levelAt(lv + 1), st:streakOf(m)};
 }
 /* take this before saving something that earns XP, then hand it to gain() */
-export const xpNow = () => { const s = summary(); return {total:s.total, today:s.today, lv:s.lv, on:s.st.on, bank:s.st.bank}; };
+export const xpNow = () => { const s = summary(); return {total:s.total, today:s.today, lv:s.lv, on:s.st.on, bank:s.st.bank, days:daysOf(s.m)}; };
 
 /* ---------- badges ---------- */
 /* [id, name, what it's for, kind, target, how far you are, how to show that] */
@@ -182,7 +184,8 @@ export function gain(b, at, more = []) {
   floatXP(n, at);
   const g = goal(), msgs = [...more];
   if (b.today < g && s.today >= g) msgs.push(['goal', `Daily goal done: ${fmt(s.today)} XP today.`]);
-  if (s.lv > b.lv) msgs.push(['level', `You’re on level ${s.lv} now, with ${fmt(s.total)} XP.`]);
+  if (s.lv > b.lv) { const h = builtSince(b.lv, s.lv).pop(); msgs.push(['level', h ? `You’re on level ${s.lv} now, and you’ve built ${named(h.name)}.` : `You’re on level ${s.lv} now, with ${fmt(s.total)} XP.`]); }
+  movedIn(b.days ?? 1e9, daysOf(s.m)).slice(-1).forEach(a => msgs.push(['wild', arrived(a)]));
   if (!b.on && s.st.on) {
     const y = iso(addDays(today(), -1));
     msgs.push(['streak', s.st.n === 1 ? 'You’ve started a streak. Revise tomorrow to make it 2 days.' : `${s.st.n} days in a row${s.st.rest.includes(y) ? ', with a rest day for yesterday' : ''}. See you tomorrow.`]);
@@ -215,6 +218,10 @@ export function renderXPHeader(s = summary()) {
   $('kRing').setAttribute('aria-label', `${fmt(s.today)} XP today. Daily goal ${fmt(g)} XP${met ? ', done' : ''}.`);
   $('kStreak').textContent = st.n + (st.n === 1 ? ' day' : ' days');
   $('kStreakSub').textContent = st.on ? 'streak, safe today' : st.n ? 'streak: revise today' : 'start a streak today';
+  /* your level, on the side panel and along the top of a phone */
+  const p = (s.total - s.from) / (s.to - s.from) * 100, next = nextBuild(s.lv), left = `${fmt(s.to - s.total)} XP to ${next?.at === s.lv + 1 ? `your ${next.name.toLowerCase()}` : `level ${s.lv + 1}`}`;
+  $('lvN').textContent = 'Level ' + s.lv; $('hudN').textContent = s.lv; $('hudD').textContent = st.n; for (const id of ['lvBar', 'hudBar']) $(id).style.setProperty('--p', p.toFixed(1));
+  $('lvSub').textContent = left; $('hudLv').setAttribute('aria-label', `Level ${s.lv}, ${left}`); $('hudSt').setAttribute('aria-label', `${st.n}-day streak${st.on ? ', safe today' : ''}`); worldNow();
 }
 
 /* run once the course is loaded: badges already earned count as seen, so the first visit isn't a flood */

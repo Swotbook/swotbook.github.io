@@ -4,14 +4,15 @@
    theme (or, in the Claude copy, Claude's theme) changes while "Match device" is chosen. */
 import { $ } from './util.js';
 import { S, putPrefs } from './store.js';
+import { worldNow } from './world/world.js';
 
-export const LOOK = {theme:'auto', accent:'mint', font:'serif', size:'m', motion:'on'};
+export const LOOK = {theme:'auto', accent:'mint', font:'pixel', size:'m', motion:'on', world:'valley', hour:'auto'};
 const ACCENTS = [['mint', 'Green', '#13804b'], ['sky', 'Blue', '#1d63d8'], ['lilac', 'Violet', '#6d3fd6'], ['peach', 'Orange', '#c2410c'], ['lemon', 'Gold', '#a16207'], ['rose', 'Pink', '#be185d'], ['grey', 'Graphite', '#3f3f46']];
 const ZOOM = {s:.92, m:1, l:1.1, xl:1.2};
-const GROUPS = [['lTheme', 'theme'], ['lAccent', 'accent'], ['lFont', 'font'], ['lSize', 'size']];
+const GROUPS = [['lWorld', 'world'], ['lHour', 'hour'], ['lTheme', 'theme'], ['lAccent', 'accent'], ['lFont', 'font'], ['lSize', 'size']];
 const sys = matchMedia('(prefers-color-scheme: dark)');
-/* looks saved before version 3 carried the old default font along, not a choice: they get Serif, the default now */
-const V = 3;
+/* looks saved before version 4 carried the old default lettering along, not a choice: they get the pixel one, the default now */
+const V = 4;
 const cur = () => { const s = S.prefs.look || {}, o = {...LOOK, ...s}; if (!(s.v >= V)) o.font = LOOK.font; return o; };
 
 export function applyLook() {
@@ -20,7 +21,7 @@ export function applyLook() {
   r.dataset.look = dark ? 'dark' : 'light';
   r.dataset.accent = o.accent; r.dataset.font = o.font; r.dataset.motion = o.motion;
   r.style.zoom = ZOOM[o.size] && ZOOM[o.size] !== 1 ? ZOOM[o.size] : '';
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#0c0c0d' : '#f5f5f6');
+  worldNow();   // the picture behind, and the colour round the edge of the browser to go with it
 }
 
 export function renderLook() {

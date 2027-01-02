@@ -9,7 +9,7 @@ import { go } from '../router.js';
 import { applyCourse } from '../setup.js';
 import { reduced } from '../motion.js';
 import { configured, cloud, onCloud } from '../sync/cloud.js';
-import { mountPips } from '../pip.js';
+import { mountPets } from '../pet.js';
 import { intro, top, acts, ico, side, TRY } from './intro.js';
 import { unset, optionMenu } from './options.js';
 import { knownSubject, ownSubject, absorb } from '../decks.js';
@@ -52,7 +52,7 @@ export function openOptions(to) {
 const made = () => Object.keys(draft).filter(k => CATALOGUE[k]);
 /* the first thing to decide: whose flashcards. The other kind is always there too, so neither is a door closing */
 const start = () => { const n = made().length, one = n === 1 ? CATALOGUE[made()[0]].name : ''; return `<button type="button" class="lp-back" id="wBack2">Back</button>
-    <h2 tabindex="-1" role="heading" aria-level="1">How do you want to start?</h2>
+    <div class="ground"></div><h2 tabindex="-1" role="heading" aria-level="1">How do you want to start?</h2>
     <p class="note" style="margin:0 0 18px">You can use both, and change your mind whenever you like.</p>
     <div class="w-ways"><button type="button" data-from="own">${ico('pen')}<span><b>With my own decks</b><em>Type them, or make them from your notes or a YouTube video. The ready-made ones stay out of your way until you want them.</em></span></button>
       <button type="button" data-from="made">${ico('cards')}<span><b>With ready-made decks</b><em>${one ? `One for every ${esc(one)} topic` : `One for every topic in your ${n} subjects`}, written for your exam board. Add your own any time.</em></span></button></div>`; };
@@ -66,7 +66,7 @@ function addTyped(own) {
 }
 function options() {
   const L = optionTopics();
-  return `<h2 tabindex="-1" role="heading" aria-level="1">Your options</h2>
+  return `<div class="ground"></div><h2 tabindex="-1" role="heading" aria-level="1">Your options</h2>
     <p class="note" style="margin:0 0 14px">Schools choose one of several options for ${L.length === 1 ? 'this topic' : 'these topics'}. Pick yours, so your flashcards, questions and mini mocks match what you’re taught. Not sure yet? Leave it and set it later in Settings.</p>
     <div class="subjects">${[...new Set(L.map(o => o.k))].map(k => `<div class="srow on optr" style="--c:var(--${k})"><span class="sname"><span class="sw"></span>${esc(CATALOGUE[k].name)}</span>
       ${L.filter(o => o.k === k).map(o => `<label class="ms-opt"><span>${esc(o.t)}</span>${optionMenu(o)}</label>`).join('')}</div>`).join('')}</div>
@@ -91,14 +91,14 @@ export const changing = () => editing;
 export function renderWelcome() {
   const W = $('wlc');
   /* the website's page comes with the intro already in it (index.html): that stays, so nothing jumps while you're reading it */
-  if (step === 'intro') { if (W.hasAttribute('data-ready') && !cloud.email) W.removeAttribute('data-ready'); else W.innerHTML = intro(now()); mountPips(W); return; }
+  if (step === 'intro') { if (W.hasAttribute('data-ready') && !cloud.email) W.removeAttribute('data-ready'); else W.innerHTML = intro(now()); mountPets(W); return; }
   W.removeAttribute('data-ready');
   if (step === 'start') { W.innerHTML = `${top(now())}<div class="lp-in"><div class="picker">${start()}</div></div>`; return; }
   if (step === 'opts') { W.innerHTML = `${top(now())}<div class="lp-in"><div class="picker">${options()}</div></div>`; return; }
   const n = Object.keys(draft).length, w = warnings(), a = document.activeElement, at = a?.id === 'wOther' && [a.selectionStart, a.selectionEnd];   // it can be drawn again while you're typing, when your other device's changes arrive
   W.innerHTML = `${top(now())}<div class="lp-in"><div class="picker">
     ${editing ? '' : '<button type="button" class="lp-back" id="wBack">Back</button>'}${inside && !editing && !cloud.email ? elsewhere() : ''}
-    <h2 tabindex="-1" role="heading" aria-level="1">${editing ? 'Your subjects' : 'Pick your subjects'}</h2>
+    <div class="ground"></div><h2 tabindex="-1" role="heading" aria-level="1">${editing ? 'Your subjects' : 'Pick your subjects'}</h2>
     <p class="note" style="margin:0 0 14px">Tap the exam board for each subject you take. Not sure which board? It’s on your specification, or ask your teacher.</p>
     ${coming() ? `<p class="w-deck">Then <b>${esc(coming())}</b> goes in your decks.</p>` : ''}
     <div class="subjects">${SUBJECT_ORDER.map(k => {
@@ -164,14 +164,14 @@ const keepFocus = sel => $('wlc').querySelector(sel)?.focus();
 /* the flashcard on the intro page. what: 'show' turns it over, 'next' brings the next one, or a subject's cards */
 let tryK = 'ma', tryI = 0;
 function tryCard(what) {
-  const box = $('wlc').querySelector('.lp-try'), flip = box.querySelector('.flip'), [front, back] = box.querySelectorAll('.face'), pip = box.querySelector('.pip-slot')._rig;
+  const box = $('wlc').querySelector('.lp-try'), flip = box.querySelector('.flip'), [front, back] = box.querySelectorAll('.face'), pal = box.querySelector('.pip-slot')._rig;
   const over = on => { flip.classList.toggle('flipped', on); front.inert = on; back.inert = !on; };
-  if (what === 'show') { over(true); back.querySelector('button').focus({preventScroll:true}); sfx('flip'); pip?.feel('happy', 1700).do('hop'); return; }
+  if (what === 'show') { over(true); back.querySelector('button').focus({preventScroll:true}); sfx('flip'); pal?.feel('happy', 1700).do('hop'); return; }
   const was = flip.classList.contains('flipped');
   if (what === 'next') tryI = (tryI + 1) % TRY[tryK].length;
   else { if (what === tryK && !was) return; tryK = what; tryI = 0; box.querySelectorAll('.lp-try-s button').forEach(b => b.setAttribute('aria-pressed', b.dataset.try === what)); }
   /* the old answer stays on the back until it's out of sight */
   const put = () => { back.innerHTML = side(tryK, tryI, true); }, half = parseFloat(getComputedStyle(flip.firstElementChild).transitionDuration) * 500;
   box.style.setProperty('--c', `var(--${tryK})`); front.innerHTML = side(tryK, tryI); over(false); if (was && half > 1) setTimeout(put, half); else put();
-  if (what === 'next') { front.querySelector('button').focus({preventScroll:true}); sfx('next'); } pip?.do('glance');
+  if (what === 'next') { front.querySelector('button').focus({preventScroll:true}); sfx('next'); } pal?.do('glance');
 }

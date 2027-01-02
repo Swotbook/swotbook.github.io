@@ -1,5 +1,6 @@
-The fonts in this folder are the ones Google Fonts gives out, unchanged. Each belongs to its own authors, who let anyone use it
-under the SIL Open Font License. Their notices come first, then the licence, which is the same for all four.
+Inter, Source Serif 4, Space Grotesk and STIX Two Text are the ones Google Fonts gives out, unchanged. Swot Pixel and Swot Pixel Fine
+are changed versions of Jersey 10 and Jersey 15, under names of their own. Each belongs to its own authors, who let anyone use it under
+the SIL Open Font License. Their notices come first, then the licence, which is the same for all of them.
 
 Inter
   Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
@@ -12,6 +13,9 @@ Space Grotesk
 
 STIX Two Text
   Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts), with Reserved Font Name "TM Math". STIX Fonts™ is a trademark of The Institute of Electrical and Electronics Engineers, Inc.
+
+Swot Pixel and Swot Pixel Fine (changed from Jersey 10 and Jersey 15: fewer letters, and moved to sit in the middle of their line)
+  Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey)
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

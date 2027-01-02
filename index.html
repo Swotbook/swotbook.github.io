@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB" data-v="56">
+<html lang="en-GB" data-v="57">
 <head>
 <meta charset="utf-8">
 <!-- The only places this page may load anything from. Code from anywhere else, or written into the page, won't run (see "Keeping it safe" in README.md) -->
@@ -11,7 +11,7 @@
 <script src="js/look-boot.js"></script>
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="https://swotbook.github.io/">
-<link rel="icon" href="img/logo.png" type="image/png" sizes="96x96">
+<link rel="icon" href="img/logo.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Swotbook">
@@ -27,15 +27,16 @@
 <meta property="og:image" content="https://swotbook.github.io/img/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Swotbook: free A level flashcards and exam questions for AQA, Edexcel and OCR. The study buddies Biscuit the cat, Pip the sprout and Fig the dragon stand side by side.">
+<meta property="og:image:alt" content="Swotbook: free A level flashcards and exam questions for AQA, Edexcel and OCR. Pebble the otter, Ember the fox and Moss the frog stand in front of a log cabin by a lake, all drawn in pixels.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Swotbook: free A level revision planner">
 <meta name="twitter:description" content="Flashcards, exam-style questions with mark schemes and a plan for each day, for AQA, Edexcel and OCR. You don’t need an account.">
 <meta name="twitter:image" content="https://swotbook.github.io/img/preview.jpg">
-<meta name="claude:search" content="Swotbook is a free A level revision planner for UK students taking Maths, Physics, Chemistry, Biology, Geography or Psychology with AQA, Edexcel or OCR. It makes a short plan for each day from flashcards that come back just before you’d forget them, timed exam-style questions and mini mocks marked against a mark scheme, and a revision calendar built around your exam dates. You can turn photos or PDFs of your notes into flashcards, rate your confidence topic by topic, and track homework and progress, with an animated study buddy called Pip.">
+<meta name="claude:search" content="Swotbook is a free A level revision planner for UK students taking Maths, Physics, Chemistry, Biology, Geography or Psychology with AQA, Edexcel or OCR. It makes a short plan for each day from flashcards that come back just before you’d forget them, timed exam-style questions and mini mocks marked against a mark scheme, and a revision calendar built around your exam dates. You can turn photos or PDFs of your notes into flashcards, rate your confidence topic by topic, and track homework and progress, with a study buddy (a fox, an otter or a frog) in a pixel-art valley where your home grows as you revise.">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/game.css">
 <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/swot-pixel.woff2" as="font" type="font/woff2" crossorigin>
 <!-- all the code the page starts with, so the browser asks for it at once instead of finding it a layer at a time (written by tools/release.mjs) -->
 <!-- code -->
 <link rel="modulepreload" href="js/main.js" fetchpriority="low">
@@ -52,29 +53,31 @@
 <link rel="modulepreload" href="js/router.js" fetchpriority="low">
 <link rel="modulepreload" href="js/motion.js" fetchpriority="low">
 <link rel="modulepreload" href="js/sound.js" fetchpriority="low">
-<link rel="modulepreload" href="js/setup.js" fetchpriority="low">
-<link rel="modulepreload" href="js/decks.js" fetchpriority="low">
-<link rel="modulepreload" href="js/parsecards.js" fetchpriority="low">
-<link rel="modulepreload" href="js/questions.js" fetchpriority="low">
+<link rel="modulepreload" href="js/world/world.js" fetchpriority="low">
+<link rel="modulepreload" href="js/xp.js" fetchpriority="low">
+<link rel="modulepreload" href="js/srs.js" fetchpriority="low">
+<link rel="modulepreload" href="js/prep.js" fetchpriority="low">
+<link rel="modulepreload" href="js/derive.js" fetchpriority="low">
+<link rel="modulepreload" href="js/events.js" fetchpriority="low">
 <link rel="modulepreload" href="js/papers.js" fetchpriority="low">
+<link rel="modulepreload" href="js/typed.js" fetchpriority="low">
+<link rel="modulepreload" href="js/maths.js" fetchpriority="low">
+<link rel="modulepreload" href="js/journey.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/focus.js" fetchpriority="low">
+<link rel="modulepreload" href="js/questions.js" fetchpriority="low">
 <link rel="modulepreload" href="js/practice.js" fetchpriority="low">
 <link rel="modulepreload" href="js/gen.js" fetchpriority="low">
 <link rel="modulepreload" href="js/calc.js" fetchpriority="low">
-<link rel="modulepreload" href="js/typed.js" fetchpriority="low">
-<link rel="modulepreload" href="js/maths.js" fetchpriority="low">
 <link rel="modulepreload" href="js/data/lend-questions.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/subjects.js" fetchpriority="low">
-<link rel="modulepreload" href="js/journey.js" fetchpriority="low">
-<link rel="modulepreload" href="js/derive.js" fetchpriority="low">
-<link rel="modulepreload" href="js/prep.js" fetchpriority="low">
-<link rel="modulepreload" href="js/srs.js" fetchpriority="low">
-<link rel="modulepreload" href="js/events.js" fetchpriority="low">
-<link rel="modulepreload" href="js/views/focus.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/goals.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/questionbank.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/exam.js" fetchpriority="low">
-<link rel="modulepreload" href="js/views/goals.js" fetchpriority="low">
-<link rel="modulepreload" href="js/xp.js" fetchpriority="low">
-<link rel="modulepreload" href="js/views/prep.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/lookback.js" fetchpriority="low">
+<link rel="modulepreload" href="js/decks.js" fetchpriority="low">
+<link rel="modulepreload" href="js/parsecards.js" fetchpriority="low">
+<link rel="modulepreload" href="js/setup.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/flashcards.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/study.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/today.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/calendar.js" fetchpriority="low">
@@ -88,21 +91,19 @@
 <link rel="modulepreload" href="js/views/welcome.js" fetchpriority="low">
 <link rel="modulepreload" href="js/sync/cloud.js" fetchpriority="low">
 <link rel="modulepreload" href="js/sync/items.js" fetchpriority="low">
-<link rel="modulepreload" href="js/pip.js" fetchpriority="low">
-<link rel="modulepreload" href="js/pet/gl.js" fetchpriority="low">
-<link rel="modulepreload" href="js/pet/puppet.js" fetchpriority="low">
-<link rel="modulepreload" href="js/pet/shape.js" fetchpriority="low">
-<link rel="modulepreload" href="js/pet/models.js" fetchpriority="low">
-<link rel="modulepreload" href="js/pet/colours.js" fetchpriority="low">
-<link rel="modulepreload" href="js/pet/kit.js" fetchpriority="low">
-<link rel="modulepreload" href="js/pet/walk.js" fetchpriority="low">
+<link rel="modulepreload" href="js/pet.js" fetchpriority="low">
+<link rel="modulepreload" href="js/pet/draw.js" fetchpriority="low">
+<link rel="modulepreload" href="js/pet/art.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/intro.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/options.js" fetchpriority="low">
-<link rel="modulepreload" href="js/views/flashcards.js" fetchpriority="low">
-<link rel="modulepreload" href="js/views/quiz.js" fetchpriority="low">
-<link rel="modulepreload" href="js/views/beat.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/shared.js" fetchpriority="low">
 <link rel="modulepreload" href="js/share.js" fetchpriority="low">
 <link rel="modulepreload" href="js/wrong.js" fetchpriority="low">
+<link rel="modulepreload" href="js/inside.js" fetchpriority="low">
+<link rel="modulepreload" href="js/files.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/prep.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/quiz.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/beat.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/dayplan.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/practice.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/report.js" fetchpriority="low">
@@ -110,28 +111,28 @@
 <link rel="modulepreload" href="js/views/formulae.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/openers.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/mock.js" fetchpriority="low">
-<link rel="modulepreload" href="js/views/lookback.js" fetchpriority="low">
 <link rel="modulepreload" href="js/lessons.js" fetchpriority="low">
-<link rel="modulepreload" href="js/views/maker.js" fetchpriority="low">
-<link rel="modulepreload" href="js/ocr.js" fetchpriority="low">
-<link rel="modulepreload" href="js/files.js" fetchpriority="low">
-<link rel="modulepreload" href="js/whichdeck.js" fetchpriority="low">
-<link rel="modulepreload" href="js/views/importer.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/papers.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/deckpage.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/match.js" fetchpriority="low">
 <link rel="modulepreload" href="js/notes.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/video.js" fetchpriority="low">
-<link rel="modulepreload" href="js/views/match.js" fetchpriority="low">
-<link rel="modulepreload" href="js/views/deckpage.js" fetchpriority="low">
-<link rel="modulepreload" href="js/views/shared.js" fetchpriority="low">
-<link rel="modulepreload" href="js/inside.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/lessons.js" fetchpriority="low">
-<link rel="modulepreload" href="js/views/papers.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/maker.js" fetchpriority="low">
+<link rel="modulepreload" href="js/ocr.js" fetchpriority="low">
+<link rel="modulepreload" href="js/whichdeck.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/importer.js" fetchpriority="low">
 <link rel="modulepreload" href="js/bar.js" fetchpriority="low">
 <link rel="modulepreload" href="js/offline.js" fetchpriority="low">
 <link rel="modulepreload" href="js/same.js" fetchpriority="low">
+<link rel="modulepreload" href="js/world/home.js" fetchpriority="low">
+<link rel="modulepreload" href="js/world/list.js" fetchpriority="low">
+<link rel="modulepreload" href="js/world/paint.js" fetchpriority="low">
 <link rel="modulepreload" href="js/paper.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/homework.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/exams.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/progress.js" fetchpriority="low">
+<link rel="modulepreload" href="js/views/valley.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/settings.js" fetchpriority="low">
 <link rel="modulepreload" href="js/backup.js" fetchpriority="low">
 <link rel="modulepreload" href="js/views/cloud.js" fetchpriority="low">
@@ -143,40 +144,46 @@
 <!-- end of code -->
 </head>
 <body>
+<!-- the world behind everything (js/world/world.js) -->
+<canvas id="world" aria-hidden="true" hidden></canvas><div id="worldTall" aria-hidden="true"></div>
 <div class="stripe" id="stripe" aria-hidden="true"><i style="--c:var(--ma)"></i><i style="--c:var(--ph)"></i><i style="--c:var(--ge)"></i></div>
 
 <div class="app">
 <header class="side">
   <div class="brand">
-    <div class="logo"><img src="img/logo.png" alt="" width="28" height="28"><h1>Swotbook</h1></div>
+    <div class="logo"><img src="img/logo.png" alt="" width="32" height="32"><h1>Swotbook</h1></div>
     <p id="today">Free A level revision for AQA, Edexcel and OCR</p>
     <button type="button" class="syncpill" id="syncPill" data-go="prefs" hidden><i aria-hidden="true"></i><span></span></button>
   </div>
-  <button type="button" class="findbar" id="findBar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
-  <nav class="nav" aria-label="Sections"><div class="navrow" role="tablist" aria-label="Sections">
-    <span class="navind" aria-hidden="true"></span>
-    <button type="button" role="tab" data-go="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 6H20M10.5 12H20M10.5 18H20M4 6l1.2 1.2L7.4 5M4 12l1.2 1.2 2.2-2.2M4 18l1.2 1.2 2.2-2.2"/></svg><span class="full">Today</span></button>
-    <button type="button" role="tab" data-go="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7.5" width="13.5" height="13" rx="2"/><path d="M7.5 7.5V5.5a2 2 0 0 1 2-2H19a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-2.5"/></svg><span class="full">Flashcards</span><span class="short">Cards</span></button>
-    <button type="button" role="tab" data-go="questions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg><span class="full">Questions</span></button>
-    <button type="button" role="tab" data-go="subjects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5zm0 0A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span class="full">Subjects</span></button>
-    <button type="button" role="tab" data-go="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="full">Calendar</span></button>
-    <button type="button" role="tab" data-go="homework"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span class="full">Homework</span></button>
-    <button type="button" role="tab" data-go="exams"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 2M9.5 2.5h5"/></svg><span class="full">Goals and exams</span></button>
-    <button type="button" role="tab" data-go="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5v17h17"/><path d="m7.5 14.5 3.5-4 3 3 5-6"/></svg><span class="full">Progress</span></button>
+  <button type="button" class="findbar" id="findBar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M6 2h8v2h-8zM4 4h2v2h-2zM14 4h2v2h-2zM2 6h2v8h-2zM16 6h2v8h-2zM4 14h2v2h-2zM14 14h4v2h-4zM6 16h12v2h-12zM16 18h4v2h-4zM18 20h4v2h-4zM20 22h2v2h-2z"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+  <!-- phones: your level and streak, at the top of every page (js/xp.js) -->
+  <div class="hud">
+    <button type="button" id="hudLv" data-go="progress" aria-label="Your level"><i class="pi pi-star" aria-hidden="true"></i><b id="hudN">1</b><span class="xpb" aria-hidden="true"><i id="hudBar"></i></span></button>
+    <button type="button" id="hudSt" data-go="progress" aria-label="Your streak"><i class="pi pi-flame" aria-hidden="true"></i><b id="hudD">0</b></button>
   </div>
-  <button type="button" class="nav-more" data-more aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.25"/><circle cx="12" cy="12" r="1.25"/><circle cx="18.5" cy="12" r="1.25"/></svg><span>More</span></button>
+  <nav class="nav" aria-label="Sections"><div class="navrow" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-go="today"><i class="pi pi-home" aria-hidden="true"></i><span class="full">Today</span></button>
+    <button type="button" role="tab" data-go="exams"><i class="pi pi-path" aria-hidden="true"></i><span class="full">Path</span></button>
+    <button type="button" role="tab" data-go="subjects"><i class="pi pi-book" aria-hidden="true"></i><span class="full">Subjects</span></button>
+    <button type="button" role="tab" data-go="cards"><i class="pi pi-cards" aria-hidden="true"></i><span class="full">Flashcards</span><span class="short">Cards</span></button>
+    <button type="button" role="tab" data-go="questions"><i class="pi pi-quest" aria-hidden="true"></i><span class="full">Questions</span></button>
+    <button type="button" role="tab" data-go="plan"><i class="pi pi-cal" aria-hidden="true"></i><span class="full">Calendar</span></button>
+    <button type="button" role="tab" data-go="homework"><i class="pi pi-bag" aria-hidden="true"></i><span class="full">Homework</span></button>
+    <button type="button" role="tab" data-go="progress"><i class="pi pi-cup" aria-hidden="true"></i><span class="full">Progress</span></button>
+  </div>
   </nav>
   <div class="side-foot">
   <div class="kpis">
+    <div class="hud-box"><i class="pi pi-star" aria-hidden="true"></i><b id="lvN">Level 1</b><span class="xpb" aria-hidden="true"><i id="lvBar"></i></span><small id="lvSub"></small></div>
     <div class="kpi kring" id="kRing" role="img" aria-label="XP today"><span id="kRingSvg"></span><div><div class="big" id="kXP" data-count="kXP">0 XP</div><small id="kXPSub">of 100 today</small></div></div>
-    <div class="kpi"><div class="big"><span id="kStreak" data-count="kStreak">0 days</span></div><small id="kStreakSub">start a streak today</small></div>
-    <div class="kpi"><div class="big" id="kExam" data-count="kExam">–</div><small id="kExamSub">add your dates</small></div>
+    <div class="kpi kflame"><i class="pi pi-flame" aria-hidden="true"></i><div><div class="big"><span id="kStreak" data-count="kStreak">0 days</span></div><small id="kStreakSub">start a streak today</small></div></div>
+    <div class="kpi kexam"><div class="big" id="kExam" data-count="kExam">–</div><small id="kExamSub">add your dates</small></div>
   </div>
   <div class="hacts">
-    <button type="button" class="hicon" id="acctBtn" data-acc="signin" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="lbl">Sign in</span></button>
-    <button type="button" class="hicon" id="featBtn" aria-label="Search" title="Search (Ctrl K)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="lbl">Search</span></button>
-    <!-- gear: Feather Icons (MIT licence) -->
-    <button type="button" class="hicon" data-go="prefs" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl">Settings</span></button>
+    <button type="button" class="hicon" id="acctBtn" data-acc="signin" aria-haspopup="dialog" hidden><i class="pi pi-me" aria-hidden="true"></i><span class="lbl">Sign in</span></button>
+    <button type="button" class="hicon" id="featBtn" aria-label="Search" title="Search (Ctrl K)" aria-haspopup="dialog"><i class="pi pi-find" aria-hidden="true"></i><span class="lbl">Search</span></button>
+    <button type="button" class="hicon" data-go="prefs" aria-label="Settings" title="Settings"><i class="pi pi-gear" aria-hidden="true"></i><span class="lbl">Settings</span></button>
+    <button type="button" class="hicon nav-menu" data-more aria-label="Menu" aria-haspopup="dialog"><i class="pi pi-menu" aria-hidden="true"></i></button>
   </div>
   </div>
 </header>
@@ -190,10 +197,10 @@
 <!-- the intro page, so a first visit has something to read before the code has loaded (written by tools/release.mjs from js/views/intro.js) -->
 <!-- intro -->
 <header class="lp-top"><div class="lp-in">
-<a class="lp-brand" href="#" data-jump="top"><img src="img/logo.png" alt="" width="30" height="30"><span>Swotbook</span></a>
+<a class="lp-brand" href="#" data-jump="top"><img src="img/logo.png" alt="" width="32" height="32"><span>Swotbook</span></a>
 <div class="lp-acts"><button type="button" class="ghost" data-acc="signin">Sign in</button><button type="button" data-start>Get started</button></div>
 </div></header><div class="lp">
-<section class="lp-hero"><div class="lp-in">
+<section class="lp-hero"><div class="ground"></div><div class="lp-in">
 <div class="lp-copy">
 <h1 tabindex="-1">Free A level flashcards and exam questions</h1>
 <p class="lp-lede">There are over 3,000 flashcards and 650 exam-style questions for Maths, Physics, Chemistry, Biology, Geography and Psychology, sorted by exam board and topic. Swotbook keeps track of what you know and plans what to revise next.</p>
@@ -214,15 +221,15 @@
 <dl class="lp-does"><div><dt>Flashcards</dt><dd>Each card comes back just before you’d forget it, so your time goes on the ones you don’t know yet. Use the ready-made decks, or make your own by typing them, pasting them in, photographing your notes or starting from a YouTube video.</dd></div><div><dt>Exam questions</dt><dd>They’re written in the style of the papers, with a mark scheme and a model answer for each one. Maths, Physics, Chemistry and Biology also have quick practice with new numbers every time and the working shown.</dd></div><div><dt>A plan for each day</dt><dd>Add your exam dates, your school timetable and the days you’re busy. Swotbook then picks what to revise each evening, starting with your weakest topics.</dd></div><div><dt>Grades to aim for</dt><dd>Say what you’re hoping for in each subject. You’ll see where you are now, and which topics to work on each week to get there.</dd></div><div><dt>Quizzes</dt><dd>They’re ten questions long and made from your flashcards. You can send a friend the same ten and see who does better.</dd></div></dl>
 </div></section>
 <section class="lp-sec" id="lp-buddy"><div class="lp-in lp-two">
-<div><h2>Pick a study buddy</h2><p>Pip the sprout, Biscuit the cat or Fig the dragon sits in the corner while you revise. Your buddy reacts to your answers and grows up as you put the work in, and you can turn it off in Settings.</p></div>
-<div class="lp-pets"><button type="button" class="lp-pet" data-lpet aria-label="Pip: say hello"><span class="pip-slot" data-pip="smile" data-pet="pip" data-stage="4" data-fidgets="wave,glance,hop"></span><b>Pip</b></button><button type="button" class="lp-pet" data-lpet aria-label="Biscuit: say hello"><span class="pip-slot" data-pip="idle" data-pet="cat" data-stage="3" data-fidgets="tilt,glance,shake,yawn"></span><b>Biscuit</b></button><button type="button" class="lp-pet" data-lpet aria-label="Fig: say hello"><span class="pip-slot" data-pip="smile" data-pet="dragon" data-stage="3" data-wear="phones" data-fidgets="glance,hop,tilt"></span><b>Fig</b></button></div>
+<div><h2>Pick a study buddy</h2><p>Ember the fox, Pebble the otter or Moss the frog sits in the corner while you revise. Your buddy reacts to your answers and grows up as you put the work in, and you can turn it off in Settings.</p></div>
+<div class="lp-pets"><button type="button" class="lp-pet" data-lpet aria-label="Pebble: say hello"><span class="pip-slot" data-pip="idle" data-q="4" data-pet="otter" data-stage="3" data-fidgets="tilt,glance,clap,yawn"></span><b>Pebble</b></button><button type="button" class="lp-pet" data-lpet aria-label="Ember: say hello"><span class="pip-slot" data-pip="smile" data-q="4" data-pet="fox" data-stage="4" data-fidgets="wave,glance,tail,hop"></span><b>Ember</b></button><button type="button" class="lp-pet" data-lpet aria-label="Moss: say hello"><span class="pip-slot" data-pip="smile" data-q="4" data-pet="frog" data-stage="3" data-wear="phones" data-fidgets="glance,tail,tilt"></span><b>Moss</b></button></div>
 </div></section>
 <section class="lp-sec" id="lp-faq"><div class="lp-in lp-two">
 <h2>Questions</h2>
 <dl class="lp-does"><div><dt>Is it free?</dt><dd>Yes, all of it is free and there are no adverts.</dd></div><div><dt>Do I need an account?</dt><dd>No, your progress saves on the device you’re using. If you <button type="button" class="lk" data-acc="signup">create a free account</button>, it’s backed up too, and you can carry on from your phone, your laptop or a school computer.</dd></div><div><dt>Are the exam questions from real past papers?</dt><dd>No, they’re written for Swotbook in the same style. Each subject also has links to your board’s past papers.</dd></div><div><dt>Does it work without the internet?</dt><dd>Yes, once you’ve opened it for the first time. You can add it to your phone’s home screen like an app as well.</dd></div><div><dt>Who makes it?</dt><dd>A student makes it, not a company or an exam board. It isn’t affiliated with or endorsed by AQA, Pearson Edexcel or OCR, and their names are only used to show which specification a course follows.</dd></div></dl>
 </div></section>
 <footer class="lp-foot"><div class="lp-in">
-<span class="lp-brand"><img src="img/logo.png" alt="" width="24" height="24"><span>Swotbook</span></span>
+<span class="lp-brand"><img src="img/logo.png" alt="" width="32" height="32"><span>Swotbook</span></span>
 <p>Free A level revision, made by a student.</p>
 <nav aria-label="Footer"><a href="revise/">All subjects</a><a href="privacy.html">Privacy</a><a href="privacy.html#contact" data-feedback>Send a message</a></nav>
 </div></footer>
@@ -232,11 +239,12 @@
 
 <!-- TODAY: the day's plan (js/views/dayplan.js), with the focus timer above it while it runs (js/views/focus.js) -->
 <section class="band pane" id="p-today" role="tabpanel" hidden><div class="wrap">
-  <div class="secthead dp-head"><div><h2 id="dpHi">Today</h2><p class="note" id="dpSub"></p></div><div class="dp-bar" id="dpBar" role="img" hidden></div></div>
+  <div class="hero"><div class="hero-in"><div class="plate"><h2 id="dpHi">Today</h2><p class="note" id="dpSub"></p></div><div class="dp-bar" id="dpBar" role="img" hidden></div></div></div>
+  <div class="ground"></div>
   <div class="panel nextup" id="nextBox" aria-live="polite" hidden></div>
   <div class="panel dp-box" id="dayPlan"></div>
   <div class="td-cols">
-    <section class="panel td-up" aria-labelledby="tUpT"><div class="td-h"><h3 id="tUpT">Coming up</h3><div class="row"><button type="button" class="ghost x" data-go="plan">Calendar</button><button type="button" class="x" id="tAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button></div></div><div id="tUp"></div></section>
+    <section class="panel td-up" aria-labelledby="tUpT"><div class="td-h"><h3 id="tUpT">Coming up</h3><div class="row"><button type="button" class="ghost x" data-go="plan">Calendar</button><button type="button" class="x" id="tAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M10 4h4v6h-4zM4 10h16v4h-16zM10 14h4v6h-4z"/></svg>Add</button></div></div><div id="tUp"></div></section>
     <section class="panel td-wk" aria-labelledby="tWkT"><div class="td-h"><h3 id="tWkT">This week</h3><button type="button" class="ghost x" data-go="progress">Progress</button></div><div id="tWeek"></div>
       <details class="logbox" id="logBox"><summary>Log revision</summary>
       <form id="fSess">
@@ -256,7 +264,7 @@
 <!-- FLASHCARDS -->
 <section class="band pane" id="p-cards" role="tabpanel" hidden><div class="wrap">
   <div id="fcHome">
-    <div class="secthead"><h2>Flashcards</h2><button type="button" id="fcMake1"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New deck</button></div>
+    <div class="secthead"><h2>Flashcards</h2><button type="button" id="fcMake1"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path class="px" d="M10 4h4v6h-4zM4 10h16v4h-16zM10 14h4v6h-4z"/></svg>New deck</button></div>
     <input type="search" id="fcFind" placeholder="Find a deck or a card" aria-label="Find a deck or a card" autocomplete="off" spellcheck="false">
     <div class="panel fc-top" id="fcTop"></div>
     <div id="fcBrowse">
@@ -305,7 +313,7 @@
   <div class="cal" id="calMonth">
     <div class="panel cal-main">
       <div class="cal-top"><h3 id="calTitle"></h3>
-        <div class="cal-nav"><button type="button" class="hicon" data-cm="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><button type="button" class="ghost x" data-cm="0">Today</button><button type="button" class="hicon" data-cm="1" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
+        <div class="cal-nav"><button type="button" class="hicon" data-cm="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M14 4h4v2h-4zM12 6h4v2h-4zM10 8h4v2h-4zM8 10h4v4h-4zM10 14h4v2h-4zM12 16h4v2h-4zM14 18h4v2h-4z"/></svg></button><button type="button" class="ghost x" data-cm="0">Today</button><button type="button" class="hicon" data-cm="1" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M8 4h4v2h-4zM10 6h4v2h-4zM12 8h4v2h-4zM14 10h4v4h-4zM12 14h4v2h-4zM10 16h4v2h-4zM8 18h4v2h-4z"/></svg></button></div></div>
       <div class="cal-dow" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
       <div class="cal-grid" id="calGrid" role="group" aria-labelledby="calTitle"></div>
       <div class="cal-key" aria-hidden="true"><span><i class="k-x"></i>Exam</span><span><i class="k-ev"></i>Mock, test or deadline</span><span><i class="k-hw"></i>Homework due</span><span><i class="k-p"></i>Planned</span><span><i class="k-ok"></i>Done</span><span><i class="k-miss"></i>Missed</span><span><i class="k-hol"></i>Holiday</span><span><i class="k-busy"></i>Busy</span></div>
@@ -313,7 +321,7 @@
     <div class="cal-side">
     <aside class="panel cal-ag" aria-labelledby="calDayT">
       <div id="calDay"></div>
-      <button type="button" class="ghost cal-add" id="calAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add to this day</button>
+      <button type="button" class="ghost cal-add" id="calAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M10 4h4v6h-4zM4 10h16v4h-16zM10 14h4v6h-4z"/></svg>Add to this day</button>
     </aside>
     <section class="panel cal-upp" aria-labelledby="calUpT"><h3 id="calUpT">Coming up</h3><div id="calUp"></div></section>
     </div>
@@ -340,17 +348,17 @@
 <!-- STUDY SESSION (opened from Today or Subjects) -->
 <section class="band pane" id="p-study" role="tabpanel" hidden><div class="wrap"><h1 class="sr">Flashcards</h1>
   <div id="lSess" class="study">
-    <div class="sbar"><button type="button" class="ghost x sbx" id="sEnd" aria-label="End session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>End</span></button><span class="note sn" id="sLeft"></span><div class="prog"><i id="sProg"></i></div></div>
+    <div class="sbar"><button type="button" class="ghost x sbx" id="sEnd" aria-label="End session"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M4 4h4v2h-4zM16 4h4v2h-4zM6 6h4v2h-4zM14 6h4v2h-4zM8 8h8v2h-8zM10 10h4v4h-4zM8 14h8v2h-8zM6 16h4v2h-4zM14 16h4v2h-4zM4 18h4v2h-4zM16 18h4v2h-4z"/></svg><span>End</span></button><span class="note sn" id="sLeft"></span><div class="prog"><i id="sProg"></i></div></div>
     <div class="pile" id="sPile"><div class="flip" id="sFlip"><b class="swl swl-y" aria-hidden="true">Got it</b><b class="swl swl-n" aria-hidden="true">Forgot</b>
       <div class="fcard" id="sCard">
         <div class="qcard face front" id="sFront">
-          <div class="chip" id="sChip"></div><button type="button" class="ghost x sayit" id="sSay" aria-label="Read the question aloud" title="Read aloud" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+          <div class="chip" id="sChip"></div><button type="button" class="ghost x sayit" id="sSay" aria-label="Read the question aloud" title="Read aloud" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M10 4h2v2h-2zM8 6h4v2h-4zM18 6h2v2h-2zM2 8h10v8h-10zM14 8h2v2h-2zM20 8h2v8h-2zM16 10h2v4h-2zM14 14h2v2h-2zM8 16h4v2h-4zM18 16h2v2h-2zM10 18h2v2h-2z"/></svg></button>
           <p class="q" id="sQ"></p>
           <div id="sType"><label>Your answer, from memory<textarea id="sIn" rows="3" placeholder="Type what you remember, then press Enter"></textarea></label></div>
           <div class="row sgo"><button type="button" id="sReveal">Show answer</button><button type="button" class="ghost x" id="sTypeT">Type my answer</button></div>
         </div>
         <div class="qcard face back" id="sAns" inert>
-          <div class="chip" id="sChip2"></div><button type="button" class="ghost x sayit" id="sSay2" aria-label="Read the answer aloud" title="Read aloud" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+          <div class="chip" id="sChip2"></div><button type="button" class="ghost x sayit" id="sSay2" aria-label="Read the answer aloud" title="Read aloud" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M10 4h2v2h-2zM8 6h4v2h-4zM18 6h2v2h-2zM2 8h10v8h-10zM14 8h2v2h-2zM20 8h2v8h-2zM16 10h2v4h-2zM14 14h2v2h-2zM8 16h4v2h-4zM18 16h2v2h-2zM10 18h2v2h-2z"/></svg></button>
           <p class="qback" id="sQ2"></p>
           <p class="yours" id="sYours"></p>
           <p class="a" id="sA"></p>
@@ -443,7 +451,7 @@
   <div class="panel pg-new" id="pgNew" hidden><div><h3>The rest fills in as you revise</h3><p>Your hours, the flashcards you’ve learned and your exam question marks all show up here.</p></div><button type="button" id="pgGo">Open today’s plan</button></div>
   <div class="pg-2" id="pgCharts">
     <section class="panel pg-wk" aria-labelledby="weekTitle">
-      <div class="td-h"><div><h3 id="weekTitle"></h3><p class="note" id="weekSub"></p></div><div class="cal-nav"><button type="button" class="hicon" data-wk="1" aria-label="Earlier week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><button type="button" class="hicon" data-wk="-1" aria-label="Later week"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
+      <div class="td-h"><div><h3 id="weekTitle"></h3><p class="note" id="weekSub"></p></div><div class="cal-nav"><button type="button" class="hicon" data-wk="1" aria-label="Earlier week"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M14 4h4v2h-4zM12 6h4v2h-4zM10 8h4v2h-4zM8 10h4v4h-4zM10 14h4v2h-4zM12 16h4v2h-4zM14 18h4v2h-4z"/></svg></button><button type="button" class="hicon" data-wk="-1" aria-label="Later week"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M8 4h4v2h-4zM10 6h4v2h-4zM12 8h4v2h-4zM14 10h4v4h-4zM12 14h4v2h-4zM10 16h4v2h-4zM8 18h4v2h-4z"/></svg></button></div></div>
       <div class="week" id="week"></div>
       <div class="daylab" id="daylab"></div>
       <div class="legend" id="legend"></div>
@@ -456,6 +464,9 @@
   </div>
   <section id="pgBy"><h2>By subject</h2>
   <div class="panel pg-by"><table class="pg-t"><thead><tr><th>Subject</th><th>Topics</th><th>Flashcards</th><th>Exam questions</th><th>This week</th></tr></thead><tbody id="subjAll"></tbody></table><p class="pg-rest" id="subjRest"></p></div></section>
+  <h2 id="valT">Your valley <span class="h2n" id="valCount"></span></h2>
+  <div class="panel val" id="valBox"></div>
+  <p class="after"><button type="button" class="ghost x" id="valAll" aria-expanded="false" aria-controls="valBox">Show all</button></p>
   <h2>Badges <span class="h2n" id="bdgCount"></span></h2>
   <ul class="panel pg-l badges" id="badges"></ul>
   <p class="after"><button type="button" class="ghost x" id="bdgAll" aria-expanded="false" aria-controls="badges">Show all</button></p>
@@ -472,9 +483,11 @@
 <section class="band pane" id="p-prefs" role="tabpanel" hidden><div class="wrap narrow">
   <h2>Settings</h2>
   <details class="fold look" open><summary>Appearance and sounds</summary>
+    <div class="lrow"><span class="lab" id="lWorldL">Background</span><div class="seg" role="group" aria-labelledby="lWorldL" id="lWorld"><button type="button" data-v="valley">The valley</button><button type="button" data-v="none">Plain</button></div></div>
+    <div class="lrow"><span class="lab" id="lHourL">Time of day</span><div class="seg" role="group" aria-labelledby="lHourL" id="lHour"><button type="button" data-v="auto">Real time</button><button type="button" data-v="day">Day</button><button type="button" data-v="gold">Sunset</button><button type="button" data-v="night">Night</button></div></div>
     <div class="lrow"><span class="lab" id="lThemeL">Theme</span><div class="seg" role="group" aria-labelledby="lThemeL" id="lTheme"><button type="button" data-v="auto">Match device</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div></div>
     <div class="lrow"><span class="lab" id="lAccentL">Accent colour</span><div class="swatches" role="group" aria-labelledby="lAccentL" id="lAccent"></div></div>
-    <div class="lrow"><span class="lab" id="lFontL">Headings</span><div class="seg" role="group" aria-labelledby="lFontL" id="lFont"><button type="button" data-v="serif" style="font-family:'Source Serif 4',Georgia,serif">Serif</button><button type="button" data-v="inter" style="font-family:Inter,system-ui,sans-serif">Inter</button><button type="button" data-v="grotesk" style="font-family:'Space Grotesk',Inter,sans-serif">Grotesk</button></div></div>
+    <div class="lrow"><span class="lab" id="lFontL">Headings</span><div class="seg" role="group" aria-labelledby="lFontL" id="lFont"><button type="button" data-v="pixel" style="font-family:'Swot Pixel'">Pixel</button><button type="button" data-v="serif" style="font-family:'Source Serif 4',Georgia,serif">Serif</button><button type="button" data-v="inter" style="font-family:Inter,system-ui,sans-serif">Inter</button></div></div>
     <div class="lrow"><span class="lab" id="lSizeL">Text size</span><div class="seg" role="group" aria-labelledby="lSizeL" id="lSize"><button type="button" data-v="s">Smaller</button><button type="button" data-v="m">Default</button><button type="button" data-v="l">Larger</button><button type="button" data-v="xl">Largest</button></div></div>
     <div class="lrow"><span class="lab">Motion</span><label class="lchk"><input type="checkbox" id="lMotion"> Animations</label></div>
     <div class="lrow"><span class="lab">Study buddy</span><label class="lchk"><input type="checkbox" id="lBuddy" checked> Your buddy lives in the corner and cheers you on</label></div>
@@ -539,19 +552,18 @@
 </div>
 </div>
 <dialog class="sheet more" id="moreSheet" aria-labelledby="moreTitle">
-  <div class="sh-top"><div class="sh-head"><h2 id="moreTitle">More</h2><button type="button" class="hicon" id="moreClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+  <div class="sh-top"><div class="sh-head"><h2 id="moreTitle">Menu</h2><button type="button" class="hicon" id="moreClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M4 4h4v2h-4zM16 4h4v2h-4zM6 6h4v2h-4zM14 6h4v2h-4zM8 8h8v2h-8zM10 10h4v4h-4zM8 14h8v2h-8zM6 16h4v2h-4zM14 16h4v2h-4zM4 18h4v2h-4zM16 18h4v2h-4z"/></svg></button></div></div>
   <ul class="more-list">
-    <li><button type="button" data-go="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button></li>
-    <li><button type="button" data-go="homework"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Homework</button></li>
-    <li><button type="button" data-go="exams"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 2M9.5 2.5h5"/></svg>Goals and exams</button></li>
-    <li><button type="button" data-go="progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5v17h17"/><path d="m7.5 14.5 3.5-4 3 3 5-6"/></svg>Progress</button></li>
-    <li><button type="button" data-go="prefs"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>Settings</button></li>
-    <li><button type="button" data-more-feat><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>Search</button></li>
+    <li><button type="button" data-go="plan"><i class="pi pi-cal" aria-hidden="true"></i>Calendar</button></li>
+    <li><button type="button" data-go="homework"><i class="pi pi-bag" aria-hidden="true"></i>Homework</button></li>
+    <li><button type="button" data-go="progress"><i class="pi pi-cup" aria-hidden="true"></i>Progress and badges</button></li>
+    <li><button type="button" data-more-acct hidden><i class="pi pi-me" aria-hidden="true"></i><span id="moreAcct">Sign in</span></button></li>
+    <li><button type="button" data-go="prefs"><i class="pi pi-gear" aria-hidden="true"></i>Settings</button></li>
   </ul>
 </dialog>
 <dialog class="sheet find" id="featSheet" aria-labelledby="featTitle">
   <div class="sh-top">
-    <div class="sh-head"><h2 id="featTitle">Search</h2><button type="button" class="hicon" id="featClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="sh-head"><h2 id="featTitle">Search</h2><button type="button" class="hicon" id="featClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M4 4h4v2h-4zM16 4h4v2h-4zM6 6h4v2h-4zM14 6h4v2h-4zM8 8h8v2h-8zM10 10h4v4h-4zM8 14h8v2h-8zM6 16h4v2h-4zM14 16h4v2h-4zM4 18h4v2h-4zM16 18h4v2h-4z"/></svg></button></div>
     <input type="search" id="featFind" placeholder="Topics, flashcards, questions, tools" aria-label="Search Swotbook" autocomplete="off" spellcheck="false" enterkeyhint="go">
   </div>
   <div id="featList"></div>

@@ -16,7 +16,7 @@ export const watch = (id, s) => `https://youtu.be/${id}${s ? '?t=' + s : ''}`;
 /* a time in the notes: a link to that moment */
 export const timeLink = v => (s, label) => `<a class="nt-t" href="${watch(esc(v.id), s)}" target="_blank" rel="noopener" data-ytid="${esc(v.id)}" data-ytat="${s}" aria-label="Go to ${esc(label)} in the video">${esc(label)}</a>`;
 
-const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.6v12.8a.8.8 0 0 0 1.2.7l10-6.4a.8.8 0 0 0 0-1.4l-10-6.4a.8.8 0 0 0-1.2.7z"/></svg>';
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M4 4h4v2h-4zM4 6h8v2h-8zM4 8h12v2h-12zM4 10h16v4h-16zM4 14h12v2h-12zM4 16h8v2h-8zM4 18h4v2h-4z"/></svg>';
 export const videoBox = v => plays()
   ? `<div class="yt" data-yt="${esc(v.id)}"><div class="yt-f"><button type="button" class="yt-play" data-ytplay aria-label="Play the video"><img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" referrerpolicy="no-referrer"><span>${PLAY}</span></button></div>
       <p class="yt-n"><span>${v.n ? `<b>${esc(v.n)}</b>` : ''}${v.by ? ` ${esc(v.by)}` : ''}</span><a href="${watch(esc(v.id))}" target="_blank" rel="noopener">Open on YouTube ↗</a></p></div>`

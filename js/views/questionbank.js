@@ -24,7 +24,7 @@ import { norm } from '../parsecards.js';
 import { sfx } from '../sound.js';
 
 const n0 = n => n.toLocaleString('en-GB'), PAGE = 20;
-const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M8 4h4v2h-4zM10 6h4v2h-4zM12 8h4v2h-4zM14 10h4v4h-4zM12 14h4v2h-4zM10 16h4v2h-4zM8 18h4v2h-4z"/></svg>';
 
 /* what you're looking at. side: 'q' practice or 'p' past papers · sub: the subject · pages: what's open over the front, the last
    one on top: {t:'topic', id}, {t:'list', st, len, find, n (rows shown)}, {t:'add', id (its topic), ed (a question being changed)}

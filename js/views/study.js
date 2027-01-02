@@ -163,7 +163,7 @@ function renderPick(c, chip, fresh) {
 }
 function choose(o) { const p = ss?.pick; if (!p || p.got != null || !p.opts[o]) return; p.got = o; emit('learn-pick', {right:o === p.right}); renderCard(); }
 function chosen() { const p = ss?.pick; if (p?.got == null) return; const right = p.got === p.right; later(right ? 'ask' : 'pick', right ? 3 : 2); }
-/* saves one rating of a flashcard: its next review, today's numbers and the XP (Pip's "Quiz me" uses it too) */
+/* saves one rating of a flashcard: its next review, today's numbers and the XP (the study buddy's "Quiz me" uses it too) */
 export function recordReview(c, g, at) {
   const wasNew = isNew(c), b = xpNow();
   S.srs = {...S.srs, [c.id]:schedule(c, g)};

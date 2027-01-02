@@ -172,7 +172,7 @@ const share = () => Math.min(1, elapsed() / (F.mins * 60000)).toFixed(4);
 const PAUSE = c => `<button type="button"${c && ` class="${c}"`} data-nx="pause">${F.paused ? 'Resume' : 'Pause'}</button>`;
 export const timerRun = () => !F ? '' : `<div class="nx-run"><div class="nx-time"><span class="nx-clock" role="timer">${clock(left() / 1000)}</span><span class="xtrack" aria-hidden="true"><i style="--k:${share()}"></i></span></div>
       <div class="nx-acts${F.pp ? ' pp' : ''}">${F.brk ? '<button type="button" class="ghost" data-nx="finish">End break</button>' : F.pp && !F.paused ? `<button type="button" data-nx="finish">Finish and mark</button>${PAUSE('ghost')}` : `${PAUSE('')}<button type="button" class="ghost" data-nx="finish">${F.pp ? 'Finish and mark' : 'Finish'}</button>`}${F.brk ? '' : '<button type="button" class="ghost" data-nx="cancel">Cancel</button>'}</div>${F.brk ? '' : sndPick()}</div>`;
-const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M4 4h4v2h-4zM16 4h4v2h-4zM6 6h4v2h-4zM14 6h4v2h-4zM8 8h8v2h-8zM10 10h4v4h-4zM8 14h8v2h-8zM6 16h4v2h-4zM14 16h4v2h-4zM4 18h4v2h-4zM16 18h4v2h-4z"/></svg>';
 export function renderTimer() {
   const box = $('nextBox'); if (!box) return;
   if (F && !iv) iv = setInterval(tick, 500);   // the first tick ends a timer that ran out while the page was closed

@@ -147,8 +147,8 @@ Reply with only JSON: {${pics ? '"read": "what they wrote, copied out line by li
   return r;
 }
 
-/* Pip's "Ask me a question": a short, friendly answer, streamed into onText */
-export async function askPip({question, subjects, onText, signal, name = 'Pip', kind = 'sprout'}) {
+/* the study buddy's "Ask me a question": a short, friendly answer, streamed into onText */
+export async function askBuddy({question, subjects, onText, signal, name = 'Ember', kind = 'fox'}) {
   const s = await need();
   const prompt = `You are ${name} (a little ${kind}), the friendly study buddy in Swotbook, a revision app for UK A level students. This student takes ${subjects || 'A levels'}.
 They asked: """${question.slice(0, 600)}"""

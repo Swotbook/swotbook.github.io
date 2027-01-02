@@ -19,7 +19,7 @@ export const marksKept = o => ({p:o.ticks.map(t => t ? 1 : 0).join(''), ...(o.le
 const ticked = (q, a) => a.p?.length === q.ms.length ? [...a.p].map(x => x === '1') : null;
 export const missed = (q, a) => { const T = a.s < a.m ? ticked(q, a) : null; return T ? q.ms.filter((x, i) => !T[i]) : []; };
 
-const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.6 4 4L18.5 7.8"/></svg>';
+const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M20 4h2v2h-2zM18 6h4v2h-4zM16 8h4v2h-4zM2 10h2v2h-2zM14 10h4v2h-4zM2 12h4v2h-4zM12 12h4v2h-4zM4 14h4v2h-4zM10 14h4v2h-4zM6 16h6v2h-6zM8 18h2v2h-2z"/></svg>';
 const point = (x, k, on, V) => `<li${on == null ? '' : ` class="${on ? 'got' : 'no'}"`}>${on == null ? '' : `<span class="pt">${on ? TICK : ''}</span>`}<span class="code">${esc(x[0])}</span><span>${lines(x[1], k, V)}${on == null ? '' : `<span class="sr">${on ? ' You got this.' : ' You missed this.'}</span>`}</span></li>`;
 const points = (L, q, T) => `<ul class="ms look" style="--n:${Math.max(...q.ms.map(x => String(x[0]).length))}">${L.map((x, i) => point(x, q.k, T?.[i], around(q.q, q.k))).join('')}</ul>`;
 

@@ -15,9 +15,9 @@ import { sfx } from '../sound.js';
 import { openPapers } from './questionbank.js';
 import { openPrep } from './prep.js';
 
-const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5c4-2.5 7 2.5 12 0v9c-5 2.5-8-2.5-12 0"/></svg>';
+const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M4 4h4v2h-4zM16 4h4v2h-4zM6 6h4v2h-4zM14 6h4v2h-4zM8 8h8v2h-8zM10 10h4v4h-4zM8 14h8v2h-8zM6 16h4v2h-4zM14 16h4v2h-4zM4 18h4v2h-4zM16 18h4v2h-4z"/></svg>';
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M8 4h4v2h-4zM10 6h4v2h-4zM12 8h4v2h-4zM14 10h4v4h-4zM12 14h4v2h-4zM10 16h4v2h-4zM8 18h4v2h-4z"/></svg>';
+const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M4 2h16v2h-16zM4 4h2v8h-2zM16 4h2v2h-2zM14 6h2v4h-2zM16 10h2v2h-2zM4 12h16v2h-16zM4 14h2v8h-2z"/></svg>';
 const AIMS = ['A*', 'A', 'B', 'C', 'D', 'E'], GOT = [...AIMS, 'U'];
 const touch = matchMedia('(pointer: coarse)');
 export const grades = n => `${n === 1 ? 'One' : n} grade${n === 1 ? '' : 's'}`;

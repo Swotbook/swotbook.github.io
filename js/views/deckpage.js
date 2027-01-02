@@ -22,7 +22,7 @@ import { show, lines } from '../maths.js';
 
 const n0 = n => n.toLocaleString('en-GB');
 export const plural = (n, w) => `${n0(n)} ${w}${n === 1 ? '' : 's'}`;
-const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1-4L16.2 4.8a1.8 1.8 0 0 1 2.5 0l.5.5a1.8 1.8 0 0 1 0 2.5L8.5 18.5zM14.5 6.5l3 3"/></svg>';
+const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M16 2h4v2h-4zM14 4h8v2h-8zM12 6h2v2h-2zM16 6h6v2h-6zM10 8h2v2h-2zM18 8h2v2h-2zM8 10h2v2h-2zM16 10h2v2h-2zM6 12h2v2h-2zM14 12h2v2h-2zM4 14h2v2h-2zM12 14h2v2h-2zM2 16h2v2h-2zM10 16h2v2h-2zM2 18h4v2h-4zM8 18h2v2h-2zM2 20h6v2h-6z"/></svg>';
 
 /* one deck's numbers */
 export function stat(id) {

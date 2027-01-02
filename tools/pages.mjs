@@ -58,7 +58,7 @@ const head = ({title, desc, url, up, data}) => `<!DOCTYPE html>
 <script src="${up}js/look-boot.js"></script>
 <meta name="color-scheme" content="light">
 <link rel="canonical" href="${SITE}${url}">
-<link rel="icon" href="${up}img/logo.png" type="image/png" sizes="96x96">
+<link rel="icon" href="${up}img/logo.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="${up}img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Swotbook">
@@ -69,11 +69,12 @@ const head = ({title, desc, url, up, data}) => `<!DOCTYPE html>
 <meta property="og:image" content="${SITE}img/preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="${up}css/style.css">
+<link rel="stylesheet" href="${up}css/game.css">
 ${data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n` : ''}</head>
 <body class="doc">
-<header class="lp-top"><div class="lp-in"><a class="lp-brand" href="${up}"><img src="${up}img/logo.png" alt="" width="30" height="30"><span>Swotbook</span></a><div class="lp-acts"><a class="btn" href="${up}">Open the app</a></div></div></header>
+<header class="lp-top"><div class="lp-in"><a class="lp-brand" href="${up}"><img src="${up}img/logo.png" alt="" width="32" height="32"><span>Swotbook</span></a><div class="lp-acts"><a class="btn" href="${up}">Open the app</a></div></div></header>
 `;
-const foot = up => `<footer class="lp-foot"><div class="lp-in"><span class="lp-brand"><img src="${up}img/logo.png" alt="" width="24" height="24"><span>Swotbook</span></span><p>Free A level revision, made by a student. Swotbook isn’t affiliated with any exam board.</p><nav aria-label="Footer"><a href="${up}revise/">All subjects</a><a href="${up}privacy.html">Privacy</a><a href="${up}privacy.html#contact">Send a message</a></nav></div></footer>
+const foot = up => `<footer class="lp-foot"><div class="lp-in"><span class="lp-brand"><img src="${up}img/logo.png" alt="" width="32" height="32"><span>Swotbook</span></span><p>Free A level revision, made by a student. Swotbook isn’t affiliated with any exam board.</p><nav aria-label="Footer"><a href="${up}revise/">All subjects</a><a href="${up}privacy.html">Privacy</a><a href="${up}privacy.html#contact">Send a message</a></nav></div></footer>
 </body>
 </html>
 `;

@@ -49,6 +49,7 @@ import { initOffline } from './offline.js';
 import { arrive, initMoved } from './moved.js';
 import { initPost } from './post.js';
 import { initReport } from './views/report.js';
+import { initWorld } from './world/world.js';
 
 /* inside another site's page (js/look-boot.js): go no further */
 if (document.documentElement.hasAttribute('data-framed')) {
@@ -67,7 +68,7 @@ initPaper(); initRouter(); initWelcome(); initDay(); initToday(); initSubjects()
 migrateKnown();
 const h0 = location.hash.slice(1);
 await applyCourse();
-initXP(); watchTabs();
+initXP(); watchTabs(); initWorld();
 const taken = !moved() && take(h0);
 renderWelcome();
 go(moved() ? document.body.dataset.tab : taken || h0, false);

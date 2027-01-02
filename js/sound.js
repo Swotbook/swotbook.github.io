@@ -89,6 +89,7 @@ const SOUNDS = {
   step:() => { noise(0, .035, .05, 420 + Math.random() * 160, 1); tone(150 + Math.random() * 30, 80, 0, .05, .035); },
   bonk:() => { tone(240, 90, 0, .22, .22); tone(600, 420, .04, .3, .04, 'triangle'); },
   giggle:() => [0, .11, .22].forEach((t, i) => tone(950 + i * 120, 1300 + i * 120, t, .07, .06, 'triangle')),
+  built:() => { tone(150, 58, 0, .18, .26); noise(0, .1, .16, 460, .8); [N.E5, N.G5, N.C6].forEach((f, i) => tone(f, f, .2 + i * .07, .2, .07, 'triangle')); },
   level:() => { [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => tone(f, f, i * .085, .26, .1, 'triangle')); tone(N.E6, N.E6, .36, .5, .07); tone(N.G6, N.G6, .36, .5, .05); },
   bell:() => { tone(N.C6, N.C6, 0, 1.4, .12); tone(N.G6, N.G6, 0, .9, .05); tone(N.C6, N.C6, .5, 1.4, .1); },
 };

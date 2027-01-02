@@ -19,7 +19,7 @@ import { openLessons } from './lessons.js';
 import { lessons, nextLesson, hasLesson, periodsOf } from '../lessons.js';
 import { read, write } from '../local.js';
 
-const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>', LAST = 'swotbook-subj', LATELY = 5, AHEAD = 14;
+const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M4 4h4v2h-4zM16 4h4v2h-4zM6 6h4v2h-4zM14 6h4v2h-4zM8 8h8v2h-8zM10 10h4v4h-4zM8 14h8v2h-8zM6 16h4v2h-4zM14 16h4v2h-4zM4 18h4v2h-4zM16 18h4v2h-4z"/></svg>', LAST = 'swotbook-subj', LATELY = 5, AHEAD = 14;
 /* what each kind asks for, in order: k a subject (k! can't do without one), l its words, w a day, s a first and last day,
    a a time, r every week, tp topics */
 const KIND = {

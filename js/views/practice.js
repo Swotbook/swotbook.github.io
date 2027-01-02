@@ -26,7 +26,7 @@ import { sfx } from '../sound.js';
 const SET = 5, TABS_BACK = ['today', 'questions', 'subjects', 'prep', 'plan', 'cards', 'progress', 'exams'];   // where it can go back to
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.6l4.4 4.4L19 7.4"/></svg>';
 const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
-const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M8 4h4v2h-4zM10 6h4v2h-4zM12 8h4v2h-4zM14 10h4v4h-4zM12 14h4v2h-4zM10 16h4v2h-4zM8 18h4v2h-4z"/></svg>';
 
 /* A: the sitting. ids: the topics it asks about · only: the one kind you chose · from: the tab it was opened from · n: how many are in
    this set · L: the ones you've done in it, [{topic, kind, name, v}] · asked, seen: every kind and question so far
@@ -228,7 +228,7 @@ function choose(i, j) {
 
 /* ---------- the keypad (touch screens) and the symbol keys (laptops) ---------- */
 const UP = Object.fromEntries([...'0123456789−xytnk'].map((c, i) => [c, [...'⁰¹²³⁴⁵⁶⁷⁸⁹⁻ˣʸᵗⁿᵏ'][i]])), ups = Object.values(UP).join('');
-const it = c => `<m-i>${c}</m-i>`, FRAC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.6" y="2.6" width="6.8" height="6.4" rx="1.4"/><path d="M4.5 12h15"/><rect x="8.6" y="15" width="6.8" height="6.4" rx="1.4"/></svg>', DEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8.5L2.5 12z"/><path d="m11 9.3 5.4 5.4M16.4 9.3 11 14.7"/></svg>';
+const it = c => `<m-i>${c}</m-i>`, FRAC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M8 2h8v2h-8zM8 4h2v4h-2zM14 4h2v4h-2zM8 8h8v2h-8zM2 12h20v2h-20zM8 16h8v2h-8zM8 18h2v4h-2zM14 18h2v4h-2zM8 22h8v2h-8z"/></svg>', DEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M6 4h18v2h-18zM4 6h2v2h-2zM22 6h2v12h-2zM2 8h2v2h-2zM8 8h2v2h-2zM14 8h2v2h-2zM0 10h2v4h-2zM10 10h4v4h-4zM2 14h2v2h-2zM8 14h2v2h-2zM14 14h2v2h-2zM4 16h2v2h-2zM6 18h18v2h-18z"/></svg>';
 /* [what it types, what's on it, its name, its class] */
 const KEY = {
   up:['up', `${it('x')}<m-u>${it('n')}</m-u>`, 'Power'], ten:['ten', `×10<m-u>${it('n')}</m-u>`, 'Times ten to the power'], del:['del', DEL, 'Delete', 'k2'], ok:['ok', 'Check', '', 'ok'],

@@ -6,8 +6,10 @@ try{var s=(JSON.parse(localStorage.getItem('alevel-revision-v1'))||{}).prefs||{}
 r.setAttribute('data-look',t==='dark'||(t==='auto'&&(h?h==='dark':matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light');
 if(s.course||window.claude)r.setAttribute('data-in','');   /* been before: no intro page */
 if(/^#take=/.test(location.hash))r.setAttribute('data-take','');   /* nor for someone who's just come from a subject's page */
-if(o.accent)r.setAttribute('data-accent',o.accent);if(o.font&&o.v>=3)r.setAttribute('data-font',o.font);if(o.motion)r.setAttribute('data-motion',o.motion);
-var z={s:.92,l:1.1,xl:1.2}[o.size];if(z)r.style.zoom=z;}catch(e){}
+if(o.accent)r.setAttribute('data-accent',o.accent);if(o.font&&o.v>=4)r.setAttribute('data-font',o.font);if(o.motion)r.setAttribute('data-motion',o.motion);
+var z={s:.92,l:1.1,xl:1.2}[o.size];if(z)r.style.zoom=z;
+var k=localStorage.getItem('swotbook-sky');if(k&&/^(#[0-9a-f]{6}){2}$/.test(k)){r.style.setProperty('--sky',k.slice(0,7));r.style.setProperty('--turf',k.slice(7));}   /* the sky and the grass as they were last time, until the picture's ready (js/world/world.js) */
+}catch(e){}
 /* Part of the site didn't arrive, or the browser is too old to run it: say so, instead of leaving a page that does nothing. The
    first time, it just tries again by itself. data-tab is there once the app has started (js/router.js) */
 (function(){
