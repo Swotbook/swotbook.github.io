@@ -1,6 +1,6 @@
 /* Quick checks to run before putting anything live:
      node tools/check.mjs           everything, in a few seconds
-     node tools/check.mjs cards     only the parts named: code, look, cards, questions, practice, marking, release
+     node tools/check.mjs cards     only the parts named: code, look, cards, questions, practice, marking, bounds, release
    Nothing to install, and nothing leaves this computer. It reads all the code, every card, every exam question and every kind of
    practice question, marks a pile of answers, and says what's wrong. tools/test/walk.mjs is the one that needs a browser. */
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFile, execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
@@ -100,6 +100,22 @@ const CHECKS = {
       if (e) for (const l of out.split('\n').filter(l => l.startsWith('WRONG')).slice(0, 20).concat(/WRONG/.test(out) ? [] : [err.slice(0, 300)])) say('marking', `${f}: ${l.replace(/^WRONG,? /, '')}`); done(parseInt(/(\d+) (?:checks|lines|points), /.exec(out)?.[1]) || 0);
     }))));
     return `${said.reduce((a, b) => a + b).toLocaleString('en-GB')} typed answers and sums`;
+  },
+
+  /* the grade boundaries in js/bounds.js: every series and every paper, each grade below the one above it, adding up to the whole A level */
+  async bounds() {
+    const { _table, gradeAt, placeOf, gradeOfPlace } = await load('bounds'), { CATALOGUE } = await load('boards'), T = _table(), last = new Date().getFullYear() - (new Date().getMonth() < 8 ? 1 : 0), away = {}; let n = 0;
+    const down = (L, top) => L.length === 6 && L.every((v, i) => v > 0 && v < (i ? L[i - 1] : top));
+    for (const [k, K] of Object.entries(CATALOGUE)) for (const B of Object.values(K.boards)) {
+      const P = B.exams.map(e => e[2]), of = P.reduce((a, b) => a + b), name = `${B.label} ${SUBJECTS[k]}`;
+      for (let y = K.from || 2018; y <= last; y++) {
+        const r = T[B.code]?.[y]; if (!r) { (away[`${B.label} ${y}`] ||= []).push(SUBJECTS[k]); continue; } n++; const no = m => say('bounds', `${name} ${y}: ${m}`);
+        if (!down(r.all, r.of)) no(`its grades don’t go down in order: ${r.all}`); if (r.p.length !== P.length) no(`it has ${r.p.length} papers, and there should be ${P.length}`); else r.p.forEach((p, i) => { if (!down(p, P[i])) no(`Paper ${i + 1}’s grades don’t go down in order: ${p}`); });
+        if (B.code !== '9PS0') r.all.forEach((v, i) => { const gap = v - r.p.reduce((a, p) => a + p[i], 0); if (gap < -3 || gap > Math.max(0, r.of - of) + 3) no(`its papers don’t add up to the whole A level (${r.all})`); });      // Edexcel Psychology's papers are scaled
+        r.p.forEach((p, i) => p.forEach((v, j) => { const g = gradeAt(p, v).g, at = placeOf({at:p, of:P[i]}, v); if (g !== 'A*ABCDE'.match(/A\*|./g)[j] || gradeOfPlace(at) !== g || gradeAt(p, v - 1).more !== 1) no(`${v} on Paper ${i + 1} should be just enough for its grade`); }));
+      }
+    }
+    const gone = Object.entries(away).map(([w, L]) => `${w} (${L.length} ${L.length === 1 ? 'subject' : 'subjects'})`); return `the grade marks for ${n} series${gone.length ? `. Not here yet: ${gone.join(', ')}` : ''}`;
   },
 
   /* the offline list, the intro page and the pages for search engines match the code */

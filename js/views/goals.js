@@ -7,7 +7,8 @@ import { $, esc, T0, emit } from '../util.js';
 import { SUBJ, KEYS, topicRef } from '../course.js';
 import { S, putPrefs, refresh, topicLabel } from '../store.js';
 import { SCALE, rank, aimOf, setAim, hasAim, why, setWhy, gradesOf, nowOf, setGrade, toGo, isGreen, rate, thisWeek, hasPapers } from '../journey.js';
-import { paperName, pct, dayOf } from '../papers.js';
+import { paperName, pct, dayOf, seriesName } from '../papers.js';
+import { yearsOf, an } from '../bounds.js';
 import { allOver } from '../prep.js';
 import { celebrate, notice } from '../xp.js';
 import { go, popUp, popDown } from '../router.js';
@@ -22,8 +23,9 @@ const AIMS = ['A*', 'A', 'B', 'C', 'D', 'E'], GOT = [...AIMS, 'U'];
 const touch = matchMedia('(pointer: coarse)');
 export const grades = n => `${n === 1 ? 'One' : n} grade${n === 1 ? '' : 's'}`;
 
-/* where each exam board keeps its grade boundaries: they're different every year, so they're looked up, not kept here */
+/* where each exam board keeps its grade boundaries. The ones for every real paper are in js/bounds.js; these are for the newest */
 const BOUNDS = {edexcel:['Edexcel', 'https://qualifications.pearson.com/grade-boundaries'], aqa:['AQA', 'https://www.aqa.org.uk/exams-administration/results-days/grade-boundaries'], ocr:['OCR', 'https://www.ocr.org.uk/grade-boundaries']};
+export const boardOf = k => BOUNDS[String(S.prefs.course?.[k] || '').split('-')[0]]?.[0] || 'Your exam board';
 export function boundsLink(k, cls = 'lk') { const b = hasPapers(k) && BOUNDS[String(S.prefs.course?.[k] || '').split('-')[0]]; return b ? `<a class="${cls}" href="${b[1]}" target="_blank" rel="noopener">${b[0]} grade boundaries ↗</a>` : ''; }
 
 /* ---------- the panel ---------- */
@@ -71,6 +73,12 @@ function form() {
       ${i ? '' : `<label class="ad-what">What are they for? (optional)<input id="glW" maxlength="60" autocomplete="off" enterkeyhint="next" placeholder="e.g. Engineering at Leeds" value="${esc(F.why)}"></label>`}</div>
     <div class="ad-go"><p class="ad-err" id="glE" role="alert"></p><div class="row"><button type="submit">${i ? 'Done' : 'Next'}</button>${i && !F.got ? '<button type="button" class="ghost" data-glb>Back</button>' : ''}</div></div></form>`;
 }
+/* what the grade you're after has taken in the last few summers, out of the whole A level */
+function lately(k) {
+  const g = aimOf(k) || 'A', L = hasPapers(k) ? yearsOf(k, g).filter(x => x.y !== '2020' && x.y !== '2021').slice(0, 4) : []; if (!L.length) return '';
+  return `<div class="gl-h"><span class="ad-l">What ${an(g)} ${g} has taken</span><table class="gl-y"><tbody>${L.map(x => `<tr><th scope="row">${seriesName(x.y)}</th><td>${x.mark} of ${x.of}</td><td><b>${Math.round(x.mark / x.of * 100)}%</b></td></tr>`).join('')}</tbody></table>
+    <p class="note">That’s all your papers together${k === 'ge' ? ', with your coursework' : ''}. Know a mark but not its grade? Look up ${boundsLink(k)}</p></div>`;
+}
 /* one subject: its goal, its latest grade, and the ones before */
 function subject() {
   const k = F.k, L = gradesOf(k), n = L.at(-1), typed = n && !n.s && n.d === T0();
@@ -84,7 +92,7 @@ function subject() {
         return x.s ? `<li><button type="button" class="dkrow" data-gs="${esc(x.s.id)}"><b class="gl-b">${x.g}</b><span class="dk-t">${esc(t)}<em>${sub}</em></span>${CHEV}</button></li>`
           : `<li><div class="dkrow"><b class="gl-b">${x.g}</b><span class="dk-t">${t}<em>${sub}</em></span><button type="button" class="hicon" data-gx="${x.d}" aria-label="Delete this ${x.g}">${X}</button></div></li>`; }).join('')}</ul></div>` : ''}
       ${typed || !L.length ? '' : `<p class="note">Got a new grade? Tap it above and it’s added with today’s date.</p>`}
-      ${boundsLink(k) ? `<p class="note">Know your mark but not the grade? Look up ${boundsLink(k)}</p>` : ''}</div>`;
+      ${lately(k)}</div>`;
 }
 const draw = () => { dlg.innerHTML = F.all ? form() : subject(); };
 function open() {

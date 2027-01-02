@@ -10,7 +10,7 @@ import { applyCourse } from '../setup.js';
 import { examList } from '../derive.js';
 import { evName, evEnd, evOn } from '../events.js';
 import { isTest, been, resultOf, isMarked } from '../prep.js';
-import { pct, short, about, seriesName, paperOf } from '../papers.js';
+import { pct, short, about, seriesName, paperOf, gradeOf } from '../papers.js';
 import { road, thisWeek, unrated, checkpoints, moreTopics, swapTopic, isGreen, mondayOf, aimOf, toGo, gradesOf, hasPapers, why, examYear, RESULTS } from '../journey.js';
 import { go, onEnter } from '../router.js';
 import { notice } from '../xp.js';
@@ -49,7 +49,7 @@ const step = x => `<li class="${x.cls || ''}${x.id || x.s ? ' go' : ''}" style="
     <span class="d">${x.d ? `${say(x.d, {day:'numeric'})}<small>${say(x.d, {month:'short'})}</small>` : `<b>Aug</b><small>${examYear()}</small>`}</span><span class="jn-n" aria-hidden="true"></span>
     <span class="p">${x.id ? `<button type="button" class="ex-m" data-exm="${esc(x.id)}">${esc(x.t)}</button>` : x.s ? `<button type="button" class="ex-m" data-exs1="${esc(x.s)}">${esc(x.t)}</button>` : esc(x.t)}${x.sub?.length ? `<small>${x.sub.filter(Boolean).map(s => esc(s.length > 20 ? s : nb(s))).join('\u00a0· ')}</small>` : ''}${x.more || ''}</span>
     <span class="left">${x.right || ''}</span></li>`;
-const chip = g => `<span class="jn-g">${esc(g)}</span>`, mark = s => `<b>${pct(s)}%</b>${s.g ? chip(s.g) : ''}`;
+const chip = g => `<span class="jn-g">${esc(g)}</span>`, mark = s => `<b>${pct(s)}%</b>${gradeOf(s) ? chip(gradeOf(s)) : ''}`;
 const wd = d => say(d, {weekday:'short'}), named = e => `${SUBJ[e.k].name} ${nb(short(e))}`;
 const names = L => { const n = L.map(topicLabel); return n.length > 4 ? [...n.slice(0, 3), `${n.length - 3} more`] : n; };
 
@@ -66,7 +66,7 @@ function behind(r) {
     L.push({d:s.date, k:s.subj, s:s.id, t:e ? `${n} ${short(e)}` : s.pp.n || `${n} past paper`, sub:[e ? seriesName(s.pp.y) : n], right:mark(s), cls:'past'});
   }
   for (const k of KEYS) for (const [d, g] of S.prefs.grades?.[k] || []) (grades[d] ||= []).push([k, g]);
-  const from = Object.keys(grades).sort()[0], first = from && !S.sess.some(s => s.g && +s.outOf > 0 && s.date < from);
+  const from = Object.keys(grades).sort()[0], first = from && !S.sess.some(s => gradeOf(s) && +s.outOf > 0 && s.date < from);
   for (const [d, x] of Object.entries(grades)) { const t = first && d === from ? 'Where you started' : x.length > 1 ? 'Grades you added' : 'A grade you added'; L.push(x.length > 1 ? {d, t, sub:x.map(([k, g]) => `${SUBJ[k].name} ${g}`), cls:'past'} : {d, k:x[0][0], t:SUBJ[x[0][0]].name, sub:[t], right:chip(x[0][1]), cls:'past'}); }
   for (const [id, d] of Object.entries(S.prefs.went || {})) if (d < r.M && topicRef(id) && isGreen(id)) (weeks[mondayOf(parseISO(d))] ||= []).push(id);
   for (const [m, x] of Object.entries(weeks)) L.push({d:iso(addDays(parseISO(m), 6)), t:`${plural(x.length, 'topic')} turned green`, sub:names(x), cls:'past'});

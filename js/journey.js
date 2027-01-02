@@ -6,8 +6,8 @@
      went    {topic: day} the day each topic turned green (rate() below is the one place a topic's rating changes)
      week    {d: its Monday, t: [topics], x: [topics]} the topics picked for this week, so your phone and laptop agree, and any
              you've swapped for others
-   A past paper, a mock or a test you've added with a grade counts as one of your grades too. Nothing here predicts a grade or
-   guesses a grade boundary: it only shows what you've put in.
+   A past paper, a mock or a test you've added counts as one of your grades too, when it has one: the grade you gave it, or what its
+   mark was worth that year by the board's own grade boundaries (gradeOf in js/papers.js). Nothing here predicts a grade.
    The road there: every topic green by about ten weeks before your first exam, then past papers, then the exams. How many
    topics that means a week is worked out again each Monday, so a slow week is spread over the ones left.
    Its page is js/views/exams.js, with the goals in js/views/goals.js. */
@@ -16,7 +16,7 @@ import { SUBJ, KEYS, topicRef, topicIds, topicGroups, notYet } from './course.js
 import { S, putConf, putPrefs } from './store.js';
 import { examList } from './derive.js';
 import { been, gone, allOver } from './prep.js';
-import { papersOf } from './papers.js';
+import { papersOf, gradeOf } from './papers.js';
 import { suggestions } from './views/focus.js';
 import { checkTopics } from './views/quiz.js';
 import { cloud } from './sync/cloud.js';
@@ -38,7 +38,7 @@ export const setWhy = t => keep('why', String(t || '').trim().slice(0, 60));
 /* every grade you've had in a subject, oldest first: {d, g, s: the paper, mock or test it's from}. One you've typed goes after
    anything else that day, so it's the one that counts */
 export function gradesOf(k) {
-  const got = S.sess.filter(s => s.subj === k && +s.outOf > 0 && rank(s.g) >= 0).map(s => ({d:s.date, g:s.g, s})), said = (S.prefs.grades?.[k] || []).filter(([, g]) => rank(g) >= 0).map(([d, g]) => ({d, g}));
+  const got = S.sess.filter(s => s.subj === k && +s.outOf > 0).map(s => ({d:s.date, g:gradeOf(s), s})).filter(x => rank(x.g) >= 0), said = (S.prefs.grades?.[k] || []).filter(([, g]) => rank(g) >= 0).map(([d, g]) => ({d, g}));
   return [...got, ...said].sort((a, b) => a.d.localeCompare(b.d) || !!b.s - !!a.s || (a.s?.at || 0) - (b.s?.at || 0));
 }
 /* where you are now: the latest of them */

@@ -25,6 +25,7 @@ import { reduced } from '../motion.js';
 import { xpNow, gain, notice } from '../xp.js';
 import { sfx } from '../sound.js';
 import { common } from '../local.js';
+import { usual } from '../bounds.js';
 
 const LS = 'swotbook-mock', SIZES = [20, 40, 60]; export const LEAST = 12;   // marks; a set of topics with fewer than LEAST can't make a paper
 let M = null, qs = [], view = '', from = 'questions', ticker = 0, last = 0, kept = 0, R = null;   // view: '', 'set', 'paper' or 'result'
@@ -38,6 +39,8 @@ const sum = (L, f) => L.reduce((a, x) => a + f(x), 0), marks = L => sum(L, q => 
 /* the whole minutes allowed for some questions, or for m marks of questions like them */
 const limit = (L, m) => Math.ceil(timeFor(L, mode(), m) / 60) * 60;
 const mins = s => { const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return [h && `${h} h`, m && `${m} min`].filter(Boolean).join(' ') || '0 min'; };
+/* a mini mock has no grade of its own, but this is what the real papers have asked for */
+const lately = k => { const u = usual(k); return u ? ` In the real papers since 2023, an A has taken about ${Math.round(u[1] * 100)}% and an A* about ${Math.round(u[0] * 100)}%.` : ''; };
 const paperName = x => `${SUBJ[x.k]?.name || ''} mini mock${x.name ? ` · ${x.name}` : ''}`;
 
 /* the paper you've started, for a reminder on Questions and Today: null when there isn't one.
@@ -288,7 +291,7 @@ function drawResult(fresh) {
   const slow = pace && z.q.map(([, , , m, t], i) => ({i, m, t, x:t - m * pace})).filter(q => q.x > 90 && q.t > q.m * pace * 1.6).sort((a, b) => b.x - a.x)[0];
   b.innerHTML = `<p class="xchip"><span class="sw"></span><span>${esc(paperName(z))}${fresh ? '' : ' · ' + fmtDay(z.d)}</span></p>
     <article class="paper xdone mm-res"><div class="xres"><h2 class="big" id="mmBig" tabindex="-1">${z.s}/${z.m}</h2><span class="pct">${pct}%</span></div>
-      <p class="meta">${mins(z.t)}${!z.lim ? ', no time limit' : left >= 60 ? `, with ${mins(left)} to spare` : left < -59 ? `, ${mins(-left)} over time` : ', right on time'}. Real grade boundaries change every year, so there’s no grade here.</p>
+      <p class="meta">${mins(z.t)}${!z.lim ? ', no time limit' : left >= 60 ? `, with ${mins(left)} to spare` : left < -59 ? `, ${mins(-left)} over time` : ', right on time'}.${lately(z.k)}</p>
       <h3>Question by question</h3><p class="note mm-tap">Open one to see your answer, its mark scheme and what you missed.</p>
       <ol class="mm-q">${z.q.map(([id, t, s, m, secs], i) => { const q = findQuestion(id), T = topicLabel(t); return `<li><button type="button" ${q ? `data-mq="${i}"` : 'disabled'} aria-label="Question ${i + 1}, ${esc(T)}, ${s} out of ${m}. ${goAt(z, i) ? 'See your answer' : 'Try it'}"><b>${i + 1}</b><span class="t">${esc(T || 'Not on your course now')}<small>${q ? esc(q.q.split('\n')[0]) : ''}</small></span><span class="mm-bar" aria-hidden="true"><i style="width:${s / m * 100}%"></i></span><em>${s}/${m}</em><small class="n">${secs >= 60 ? mins(secs) : secs >= 5 ? `${secs} s` : s ? '' : 'Not tried'}</small></button></li>`; }).join('')}</ol>
       ${slow ? `<p class="note">Question ${slow.i + 1} took ${mins(slow.t)} for ${plural(slow.m, 'mark')}. At the pace of the paper it’s about ${mins(slow.m * pace)}: when you’re stuck, move on and come back.</p>` : ''}

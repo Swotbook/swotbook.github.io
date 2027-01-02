@@ -6,6 +6,7 @@
 import { today, parseISO, addDays, iso } from './util.js';
 import { SUBJ, EXAMS, topicGroups } from './course.js';
 import { CATALOGUE } from './boards.js';
+import { marksFor, gradeAt, placeOf, gradeOfPlace } from './bounds.js';
 import { S } from './store.js';
 
 /* ---------- the papers there are ---------- */
@@ -22,7 +23,7 @@ export function paperOf(id) {
   const e = EXAMS.find(x => x.id === id); if (e) return e;
   for (const [k, c] of Object.entries(CATALOGUE)) for (const [b, B] of Object.entries(c.boards)) {
     const i = B.exams.findIndex((_, i) => id === (B.legacy ? `${k}-${i + 1}` : `${k}-${b}-${i + 1}`)), x = B.exams[i];
-    if (x) return {id, k, p:x[0], len:x[1], m:x[2], was:x[3], old:B.label};
+    if (x) return {id, k, p:x[0], len:x[1], m:x[2], was:x[3], code:B.code, no:i, old:B.label};
   }
   return null;
 }
@@ -57,6 +58,11 @@ export const goes = (e, y) => S.sess.filter(s => isFor(s, e, y) && +s.outOf > 0)
 /* one you've timed and not marked yet */
 export const unmarked = (e, y) => S.sess.filter(s => isFor(s, e, y) && !(+s.outOf > 0)).sort(newest)[0] || null;
 export const pct = s => Math.round(s.score / s.outOf * 100);
+/* the grade it got: the one you gave it, or else about what that mark was worth that year (js/bounds.js). '' when nobody can say */
+export function gradeOf(s) {
+  if (s?.g) return s.g; if (!s?.pp?.e || !(+s.outOf > 0)) return '';
+  const m = marksFor(paperOf(s.pp.e), s.pp.y); return m?.own ? gradeAt(m.at, s.score / s.outOf * m.of).g : '';
+}
 /* the topics that cost you marks in the last two months, each with the latest paper it happened in: {id: result} */
 export function lostOn() {
   const m = {}, from = iso(addDays(today(), -60));
@@ -74,5 +80,10 @@ export const kindOf = s => s.pp && s.kind === 'Focus timer' ? 'Past paper, timed
 export function average(L) {
   const seen = new Set(), one = L.filter(s => { const key = s.pp?.e ? s.pp.e + '|' + s.pp.y : s.id; return !seen.has(key) && seen.add(key); });
   return one.length ? Math.round(one.reduce((a, s) => a + s.score / s.outOf, 0) / one.length * 100) : 0;
+}
+/* and about what grade that is: each paper's place between that year's grades, averaged. Papers nobody has marks for don't count */
+export function averageGrade(L) {
+  const seen = new Set(), P = []; for (const s of L) { const key = s.pp?.e && s.pp.e + '|' + s.pp.y, m = key && !seen.has(key) && marksFor(paperOf(s.pp.e), s.pp.y); if (key) seen.add(key); if (m?.own) P.push(placeOf(m, s.score / s.outOf * m.of)); }
+  return P.length ? gradeOfPlace(P.reduce((a, b) => a + b, 0) / P.length) : '';
 }
 export const dayOf = d => parseISO(d).toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
