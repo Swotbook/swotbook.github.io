@@ -11,6 +11,7 @@ import { reduced, ring, forget, animateCounts } from './motion.js';
 import { sfx, cheer } from './sound.js';
 import { load, keep } from './local.js';
 import { reached } from './journey.js';
+import { stopDays, STOP_XP } from './path.js';
 import { worldNow } from './world/world.js';
 import { nextBuild, builtSince, movedIn, arrived, daysOf, named } from './world/home.js';
 
@@ -26,6 +27,7 @@ export const RULES = [
   ['Focus timer', '4 a minute'],
   ['Revision you log', '2 a minute'],
   ['Homework ticked off', '10'],
+  ['Finishing a stop on your path', '50'],
 ];
 export const quizXP = (right, run) => right ? (run >= 3 ? 3 : 2) : 0;
 /* v: 2 right first time, 1 with help, 0 not */
@@ -48,6 +50,7 @@ export function byDay() {
   Object.values(best).forEach(b => add(b.d, b.x));
   for (const h of S.hw) if (h.done && h.dd) add(h.dd, 10);
   for (const z of S.qz) add(z.d, +z.x || 0);
+  for (const d of stopDays()) add(d, STOP_XP);
   return m;
 }
 

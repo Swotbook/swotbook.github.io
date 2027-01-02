@@ -48,12 +48,12 @@ export function goalsPanel() {
 }
 
 /* ---------- on Today ---------- */
-/* one line in This week: how many of this week's topics have turned green, or where to set your goals */
+/* one line in This week: how many of this week's stops are done, or where to set your goals */
 export function goalRow() {
   if (!KEYS.length) return '';
   if (!hasAim()) return S.prefs.aims === 'no' ? '' : `<div class="td-gl"><button type="button" class="dkrow" data-goals>${FLAG}<span class="dk-t">Set your goal grades</span>${CHEV}</button><button type="button" class="hicon" data-goalsno aria-label="Don’t ask again">${X}</button></div>`;
   const w = thisWeek(); if (!w || !w.n) return '';
-  const all = w.got >= w.n, what = w.kind === 'papers' ? `past paper${w.n === 1 ? '' : 's'} done` : `topic${w.n === 1 ? '' : 's'} turned green`;
+  const all = w.got >= w.n, what = `${w.kind === 'papers' ? 'past paper' : 'stop'}${w.n === 1 ? '' : 's'} done`;
   return `<div class="td-gl"><button type="button" class="dkrow" data-go="exams"><span class="dk-ring" style="--c:var(--tint);--p:${Math.round(Math.min(1, w.got / w.n) * 100)}" aria-hidden="true"></span><span class="dk-t">${all ? `All ${w.n > 1 ? w.n + ' ' : ''}` : `${w.got} of ${w.n} `}${what}</span>${CHEV}</button></div>`;
 }
 
@@ -125,8 +125,8 @@ function next() {
 /* a topic you've just rated green: how this week's going, if you've set your goals */
 export function greened(id) {
   const w = hasAim() && thisWeek(); sfx('green'); if (!w || w.kind !== 'topics') return;
-  if (w.got === w.n) celebrate([['topics', `That’s this week’s goal: ${w.n === 1 ? 'one topic' : w.n + ' topics'} turned green.`]]);
-  else if (w.got < w.n) notice(`${topicLabel(id)} is green. That’s ${w.got} of this week’s ${w.n}.`);
+  if (w.got === w.n) celebrate([['topics', `That’s this week’s goal: ${w.n === 1 ? 'one stop' : w.n + ' stops'} done.`]]);
+  else if (w.got < w.n) notice(`${topicLabel(id)} is green. That’s ${w.got} of this week’s ${w.n} stops.`);
 }
 /* a grade has been added: was is the one you had before it. What to celebrate, if it's gone up (for celebrate() in js/xp.js) */
 export function graded(k, was) {

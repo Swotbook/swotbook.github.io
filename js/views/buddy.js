@@ -473,9 +473,9 @@ function insights() {
     const where = R === 1 ? ` (${esc(topicLabel(w.red[0]))})` : w.red.length === R ? `, all in ${name(w.k)}` : w.red.length > R / 2 ? `, most of them in ${name(w.k)}` : '';
     out.push({score:R ? 57 : 45, mood:G > R * 2 ? 'proud' : undefined, html:`<b>${G} of your ${A} topics</b> ${G === 1 ? 'is' : 'are'} green${R ? `, and <b>${R}</b> ${R === 1 ? 'is' : 'are'} still red${where}` : ''}.`, act:R ? reviseTopic(w.red[0]) : null});
   }
-  /* the grades you're aiming for, and this week's topics on the way to them */
+  /* the grades you're aiming for, and this week's stops on the way to them */
   const wk = hasAim() && thisWeek(), one = KEYS.filter(k => toGo(k) === 1);
-  if (wk?.n && wk.kind === 'topics') out.push(wk.got >= wk.n ? {score:66, mood:'proud', html:`You’ve turned <b>${wk.n === 1 ? 'this week’s topic' : `all ${wk.n} of this week’s topics`}</b> green.`} : {score:58, html:`<b>${wk.got} of this week’s ${plural(wk.n, 'topic')}</b> ${wk.got === 1 ? 'is' : 'are'} green so far.`, act:['See them', () => go('exams')]});
+  if (wk?.n && wk.kind === 'topics') out.push(wk.got >= wk.n ? {score:66, mood:'proud', html:`You’ve finished <b>${wk.n === 1 ? 'this week’s stop' : `all ${wk.n} of this week’s stops`}</b>.`} : {score:58, html:`<b>${wk.got} of this week’s ${plural(wk.n, 'stop')}</b> ${wk.got === 1 ? 'is' : 'are'} done so far.`, act:['See them', () => go('exams')]});
   if (one.length) out.push({score:53, html:`You’re <b>one grade</b> from your goal in ${one.map(name).join(one.length > 2 ? ', ' : ' and ')}.`});
   /* the next exam, and what's still red on it */
   const nx = nextExam();
@@ -771,7 +771,7 @@ function greet() {
   if (s.st.n >= 2 && !s.st.on && h >= 18) return say({t:`Keep your ${s.st.n}-day streak going.`, d:'It ends at midnight, and one quick quiz is enough.', mood:'think', act:'wave', acts:[['Quick quiz', () => startQuiz('mix', 'today'), 1]]});
   if (w?.n) {
     mem.week = mondayOf(); keep();
-    if (w.got < w.n && (new Date().getDay() + 6) % 7 < 3) return say({t:`New week: ${w.kind === 'papers' ? plural(w.n, 'past paper') + ' to do' : plural(w.n, 'topic') + ' to turn green'}.`, d:'They’re on the way to the grades you want.', mood:'happy', act:'wave', ttl:12000, acts:[['Show me', () => go('exams'), 1], ['Later', () => {}]]});
+    if (w.got < w.n && (new Date().getDay() + 6) % 7 < 3) return say({t:`New week: ${w.kind === 'papers' ? plural(w.n, 'past paper') + ' to do' : plural(w.n, 'stop') + ' on your path'}.`, d:'They’re on the way to the grades you want.', mood:'happy', act:'wave', ttl:12000, acts:[['Show me', () => go('exams'), 1], ['Later', () => {}]]});
   }
   say({t:pick(['Hello!', 'Ready when you are.', 'It’s good to see you!']), mood:'hi', act:'wave', ttl:2600});
 }
@@ -828,6 +828,8 @@ function react(e) {
     else if (m.shown) cheer(coachQ, 'think', now(SAY.check), 'nod');
     else if (m.soft) cheer(coachQ, 'think', '', 'nod');
     else cheer(coachQ, 'oops', now(SAY.wrong), 'wobble', 'sweat');
+  } else if (m.stop) {
+    tell({t:`That’s ${m.stop} done!`, mood:'cheer', act:'flip', prio:2, ttl:5000});   // a round that finished a stop on your path
   } else if (m.kind === 'drill-end') {
     if (m.n >= 5 && m.ok === m.n) tell({t:'All of them!', mood:'cheer', act:'flip', prio:2, ttl:4000});
     else tell({t:m.ok / m.n >= .6 ? 'That was good practice.' : 'The ones you missed come up again soon.', mood:m.ok / m.n >= .6 ? 'happy' : 'proud', act:m.ok / m.n >= .6 ? 'hop' : 'nod', prio:2, ttl:4000});
@@ -863,7 +865,7 @@ function react(e) {
     if (m.full) say({t:'Well done, now have five minutes away from the screen.', mood:'cheer', act:'jump', prio:2, ttl:5000});
   } else if (m.kind === 'goals-set') {
     mem.week = mondayOf(); keep();
-    say({t:'Now I know where we’re going.', d:'Each week has a few topics to get you there, and they come up first in your plan.', mood:'cheer', act:'jump', prio:2, ttl:7000});
+    say({t:'Now I know where we’re going.', d:'Each week has a few stops to get you there, and they come up first in your plan.', mood:'cheer', act:'jump', prio:2, ttl:7000});
   } else if (m.kind === 'day-done') {
     say({t:'You did it!', d:'Go and enjoy the rest of your day.', mood:'cheer', act:'flip', prio:2});
   } else if (m.kind === 'ev-add' && m.t === 'test') {

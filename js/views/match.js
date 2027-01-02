@@ -3,6 +3,7 @@
    The best time for each set of decks is kept on this device. */
 import { $, emit, esc, uid, T0 } from '../util.js';
 import { S, put, refresh, topicLabel } from '../store.js';
+import { stopOf, stopName } from './steps.js';
 import { poolFor, scIds, short, brief, shuffle } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { reduced } from '../motion.js';
@@ -37,7 +38,7 @@ export function startMatch(sc, from) {
 const now = () => performance.now() - M.t0 + M.slips * SLIP;
 function clock() { if (!M || M.ms) return clearInterval(tick); const el = $('mtTime'); if (el) el.textContent = secs(now()); }
 
-const title = () => { const ids = scIds(M.sc); return ids ? topicLabel(ids[0]) + (ids.length > 1 ? ` and ${ids.length - 1} more` : '') : 'All your cards'; };
+const title = () => { const ids = scIds(M.sc), s = M.sc.startsWith('p:') && stopOf(M.sc); if (s) return stopName(s); return ids ? topicLabel(ids[0]) + (ids.length > 1 ? ` and ${ids.length - 1} more` : '') : 'All your cards'; };
 function render() {
   const tile = (side, i, t, k) => `<button type="button" class="mt-t" data-s="${side}" data-i="${i}"><span class="sr">${side === 'q' ? 'Question' : 'Answer'}: </span><span>${show(t, k)}</span></button>`;
   $('mtBox').innerHTML = `<div class="sbar"><button type="button" class="ghost x" id="mtEnd">End</button><b class="mt-name">${esc(title())}</b><span class="mt-time" id="mtTime" aria-hidden="true">0.0s</span></div>

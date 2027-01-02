@@ -2460,9 +2460,6 @@ textarea.lines:focus-visible{outline:1.5px solid color-mix(in srgb,var(--tint) 4
 .jn-now .row{margin-top:14px}
 .jw-l{margin:0 -8px;padding:0;list-style:none}
 .jn .jw-l li{display:flex;align-items:center;gap:0;padding:0}
-.jw-s,.jw-s:hover{flex:none;width:40px;height:44px;border-radius:0;background:transparent;color:var(--mut)}
-@media(hover:hover){.jw-s:hover{background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink)}}
-.jw-s svg{width:18px;height:18px}
 .jw,.jw:hover{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 8px;border:0;border-radius:0;background:transparent;color:var(--ink);font-size:16px;font-weight:500;text-align:left;white-space:normal;filter:none}
 @media(hover:hover){.jw:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}}
 .jw-c{flex:none;display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--c);border-radius:var(--dot,50%)}
@@ -2470,9 +2467,7 @@ textarea.lines:focus-visible{outline:1.5px solid color-mix(in srgb,var(--tint) 4
 .jw.on .jw-c{background:var(--c)}
 .jw.on .jw-t{color:var(--mut)}
 .jw-t{flex:1;min-width:0;line-height:1.3}
-.jw-r{flex:none;display:flex;align-items:center;gap:7px;font-size:14px;color:var(--mut)}
-.jw-r .dot{width:8px;height:8px;border-width:0}
-@media(max-width:340px){.jw,.jw:hover{flex-wrap:wrap;row-gap:0}.jw-t{flex:1 0 calc(100% - 34px)}.jw-r{margin-left:34px}.dkrow,.dkrow:hover{gap:8px;font-size:15px}
+@media(max-width:340px){.dkrow,.dkrow:hover{gap:8px;font-size:15px}
   .dp-row,.dp-row:hover,.dp-row:disabled{gap:8px}.dp-row em{max-width:64px;white-space:normal;text-align:right}}   /* long names on the smallest phones */
 .jn-miss .panel{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
 .jn-miss .panel>div:first-child{flex:1 1 300px}

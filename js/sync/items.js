@@ -1,5 +1,5 @@
 /* Cloud sync, part 1: splitting saved data into small items and merging changes.
-   Each homework task, session, deck and card you made, topic rating, flashcard schedule, exam date and setting
+   Each homework task, session, deck and card you made, topic rating, finished stop, flashcard schedule, exam date and setting
    is one item with its own "last changed" time, so two devices can change different things without
    overwriting each other. When both changed the same item, the newer change wins.
    Flashcard counts per day are stored per device and added together.
@@ -79,6 +79,7 @@ function itemsOf() {
   for (const k of LATER) if (p[k]) m['pref:' + k] = p[k];
   for (const [k, v] of Object.entries(p.choice || {})) if (v) m['choice:' + k] = v;
   for (const [k, v] of Object.entries(p.exams || {})) if (v && (v.d || v.s)) m['exam:' + k] = v;
+  for (const [k, v] of Object.entries(p.lv || {})) if (v) m['stop:' + k] = v;
   return m;
 }
 
@@ -168,6 +169,7 @@ function checked(p, id, v) {
     case 'pref': return PREFS.includes(id) ? pref(id, v) : undefined;
     case 'choice': return pref('choice', {[id]:v})?.[id];
     case 'exam': return oneExam(v);
+    case 'stop': return pref('lv', {[id]:v})[id];
   }
 }
 /* put one item into S (value undefined = remove it). lists: the lists being changed, by id, so that signing in on a new device,
@@ -184,6 +186,7 @@ function setItem(p, id, v, lists) {
     case 'pref': if (v !== undefined) S.prefs[id] = v; else if (id === 'timer') S.prefs.timer = 'on'; else if (OFF.includes(id)) delete S.prefs[id]; break;   // 'on' is never stored
     case 'choice': map(S.prefs.choice); break;
     case 'exam': map(S.prefs.exams); break;
+    case 'stop': map(S.prefs.lv); break;
   }
 }
 
@@ -191,7 +194,7 @@ function setItem(p, id, v, lists) {
 export function applyRemote(rows) {
   fresh(); if (!rows.length) return false;
   let changed = false; const lists = {};
-  S.srs = {...S.srs}; S.conf = {...S.conf}; S.stats = {days:{...S.stats.days}}; S.prefs.choice = {...S.prefs.choice}; S.prefs.exams = {...S.prefs.exams};
+  S.srs = {...S.srs}; S.conf = {...S.conf}; S.stats = {days:{...S.stats.days}}; S.prefs.choice = {...S.prefs.choice}; S.prefs.exams = {...S.prefs.exams}; S.prefs.lv = {...S.prefs.lv};
   for (const r of rows) {
     const k = String(r.key), t = Date.parse(r.updated_at), lt = st.stamps[k]; if (!(t >= 0)) continue;
     if (k.startsWith('stat:')) {                     // another device's flashcard counts for a day

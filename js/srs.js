@@ -5,6 +5,7 @@ import { S } from './store.js';
 import { testedOn } from './prep.js';
 import { read, write } from './local.js';
 import { proper } from './typed.js';
+import { stopBy } from './parts.js';
 
 /* a card you made, ready to study. Its words are set the way the exam prints them, so H2SO4 is H₂SO₄. src is the card just as you typed it */
 const neat = new WeakMap();
@@ -48,11 +49,11 @@ export const brief = c => c.s || (c.f ? c.a.split('\n')[0] : c.a);
 export const allCards = k => { const seen = new Set(); return [...(k ? [k] : KEYS).flatMap(s => topicGroups(s).flatMap(p => p.ids)), ...(k ? [] : ownDecks('own').map(d => d.id))].flatMap(id => deck(id).cards).filter(c => !seen.has(c.id) && seen.add(c.id)); };
 /* the cards in a set of topics (decks), once each */
 export const deckCards = ids => { const seen = new Set(); return ids.flatMap(id => topicRef(id) ? deck(id).cards : []).filter(c => !seen.has(c.id) && seen.add(c.id)); };
-/* sc names what to study: 'mix' (everything), a subject key, 't:<topic id>', 'd:<id>,<id>…' (decks you picked),
+/* sc names what to study: 'mix' (everything), a subject key, 't:<topic id>', 'p:<stop id>' (part of a big topic, js/parts.js), 'd:<id>,<id>…' (decks you picked),
    'r:<id>,…' (only what's due in those decks), 'a:<id>,…' (every card in them, due or not), 'l:<id>,…' (a last look over them
    before a test) or 'hard' (the ones you forget). scIds gives the topics for the ones that name them, otherwise null */
-export const scIds = sc => sc.startsWith('t:') ? [sc.slice(2)] : /^[darl]:/.test(sc) ? sc.slice(2).split(',').filter(Boolean) : null;
-export const poolFor = sc => { const ids = scIds(sc); return ids ? deckCards(ids) : sc === 'hard' ? hardest() : allCards(sc === 'mix' ? null : sc); };
+export const scIds = sc => sc.startsWith('t:') ? [sc.slice(2)] : sc.startsWith('p:') ? [sc.split(':')[1]] : /^[darl]:/.test(sc) ? sc.slice(2).split(',').filter(Boolean) : null;
+export const poolFor = sc => { const ids = scIds(sc), s = sc.startsWith('p:') && stopBy(sc.slice(2)); return s?.cards ? deckCards(ids).filter(c => s.cards.includes(c.id)) : ids ? deckCards(ids) : sc === 'hard' ? hardest() : allCards(sc === 'mix' ? null : sc); };
 export const isNew = c => !S.srs[c.id];
 export const isDue = c => !!S.srs[c.id] && S.srs[c.id].d <= T0();
 export const learned = c => (S.srs[c.id]?.i || 0) >= 3;
@@ -92,7 +93,7 @@ const setFirst = id => write(FK, id);
    topics) still take turns.
    New cards you made yourself come before the ready-made ones, which stay out of it if you've said so (S.prefs.ready) or
    if they're for next year (joins).
-   Decks you picked ('d:') always give you something: with nothing due or new, every card in them, shuffled.
+   Decks you picked ('d:'), or part of one ('p:'), always give you something: with nothing due or new, every card in them, shuffled.
    most: how many of them you'll be given, if not all */
 export const joins = c => !!c.mine || (S.prefs.ready !== 'off' && !nextYear(c.topic));
 /* the cards that count towards a subject for now: next year's don't until you've started on them */
@@ -100,12 +101,14 @@ export const forNow = c => !!c.mine || !isNew(c) || !nextYear(c.topic);
 export function buildQueue(sc, most = Infinity) {
   if (sc.startsWith('l:')) return lookOver(poolFor(sc));
   const out = sc === 'hard' ? shuffle(hardest().slice(0, 20)) : sc.startsWith('a:') ? shuffle(poolFor(sc)) : mixed(sc);
-  if (!out.length && sc.startsWith('d:')) out.push(...shuffle(poolFor(sc)));
+  if (!out.length && /^[dp]:/.test(sc)) out.push(...shuffle(poolFor(sc)));
   const n = Math.min(out.length, most);
   if (n > 1 && out[0].id === lastFirst()) { const j = 1 + Math.floor(Math.random() * (n - 1)); [out[0], out[j]] = [out[j], out[0]]; }
   if (out[0]) setFirst(out[0].id);
   return out;
 }
+/* this week's stops on your path, in order (js/journey.js): their new cards come before any others */
+const weekStops = () => { const w = S.prefs.week; return w && iso(addDays(parseISO(w.d), 7)) > T0() ? w.t.map(stopBy).filter(Boolean) : []; };
 function mixed(sc) {
   const ids = scIds(sc), pool = poolFor(sc);
   let due = shuffle(pool.filter(isDue)), nw = sc.startsWith('r:') ? [] : shuffle(pool.filter(isNew));
@@ -113,7 +116,8 @@ function mixed(sc) {
   if (!ids) {
     nw = nw.filter(joins).map((c, i) => [c, i]).sort((a, b) => prio(a[0].topic) - prio(b[0].topic) || a[1] - b[1]).map(x => x[0]);
     const mix = L => sc === 'mix' ? turns(L) : L;
-    nw = [...mix(nw.filter(test)), ...mix(nw.filter(c => !test(c) && c.mine)), ...mix(nw.filter(c => !test(c) && !c.mine))].slice(0, newLeft());
+    const W = weekStops(), at = c => W.findIndex(s => s.topic === c.topic && (!s.cards || s.cards.includes(c.id))), rest = nw.filter(c => !test(c) && !c.mine), on = rest.filter(c => at(c) >= 0).sort((a, b) => at(a) - at(b));
+    nw = [...mix(nw.filter(test)), ...mix(nw.filter(c => !test(c) && c.mine)), ...mix(on), ...mix(rest.filter(c => at(c) < 0))].slice(0, newLeft());
   } else if (ids.length > 1) nw = rr(nw, c => c.topic);
   due = [...turns(due.filter(test)), ...turns(due.filter(c => !test(c)))];
   const out = [];

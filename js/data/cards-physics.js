@@ -573,7 +573,7 @@ export default {
     ["Independent, dependent and control variables?","What you change · what you measure · what you keep the same."],
     ["How do you head a column in a table of results?","Quantity / unit, e.g. current / A."],
     ["Range vs interval of your readings?","Range: lowest to highest. Interval: gap between readings."]]},
- "ph-option-topic":{s:"Paper 3 Section B tests one option. Choose yours above to see its cards.",v:{
+ "ph-option-topic":{s:"Paper 3 Section B tests one option. Choose yours to see its cards and questions.",v:{
   "Astrophysics":{
    s:"Telescopes, classification of stars by luminosity and temperature, the H–R diagram, cosmology, Doppler shift, Hubble's law and exoplanets.",c:[
      ["Minimum angular resolution of a telescope?","θ ≈ λ/D."],

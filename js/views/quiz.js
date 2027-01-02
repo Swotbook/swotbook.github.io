@@ -18,6 +18,8 @@ import { CATALOGUE } from '../boards.js';
 import { S, put, putSrs, putPrefs, refresh, topicLabel } from '../store.js';
 import { rate } from '../journey.js';
 import { greenAsk } from './goals.js';
+import { stepEnd, stopOf, earned } from './steps.js';
+import { settle } from '../path.js';
 import { beatEnd, beatButton, canSend, readyLink, sendBeat, right as rights } from './beat.js';
 import { openPicker } from './welcome.js';
 import { deck, allCards, isNew, isDue, schedule, rr, buildQueue, shuffle, poolFor, scIds, short, brief as ans, joins, forNow } from '../srs.js';
@@ -163,13 +165,12 @@ function answer(o) {
 function next() {
   if (!Q || Q.picked == null) return;
   if (Q.i + 1 < Q.list.length) { Q.i++; Q.picked = null; render(); toTop(); sfx('next'); return; }
-  const z = Q.z, b = xpNow(), n = Q.list.length, B = Q.beat; let vs;
-  if (z) { z.fin = true; if (n >= 5) z.x += roundXP(n, Q.ok); put('z-' + z.id, z); }
+  const z = Q.z, b = xpNow(), n = Q.list.length, B = Q.beat; let vs, fin = [];
+  if (z) { z.fin = true; if (n >= 5) z.x += roundXP(n, Q.ok); put('z-' + z.id, z); fin = settle(); }
   if (B) { const m = [...B.marks]; for (const it of Q.list) m[it.at] = it.ok ? '1' : '0'; Q.marks = m.join(''); vs = Math.sign(rights(Q.marks) - rights(B.marks)); }
   if (Q.check && S.prefs.diag !== 'done') { S.prefs.diag = 'done'; putPrefs(); }
   Q.end = true; spend(); refresh(); render(); toTop();
-  gain(b, $('qzScore'));
-  emit('quiz-end', {ok:Q.ok, n, check:Q.check, vs});
+  emit('quiz-end', {ok:Q.ok, n, check:Q.check, vs, stop:earned(b, $('qzScore'), fin, stopOf(Q.sc))});
 }
 
 /* a new question starts at the top of the card, below the sticky tabs */
@@ -203,14 +204,14 @@ function render() {
     return;
   }
   if (Q.end) {
-    const n = Q.list.length, z = Q.z, on = Q.from === 'today' ? nextButton() : '', go1 = on.startsWith('<button'), one = /^[td]:([^,]+)$/.exec(Q.sc)?.[1];
+    const n = Q.list.length, z = Q.z, step = stepEnd(stopOf(Q.sc), 'quiz', Q.from), on = step || (Q.from === 'today' ? nextButton() : ''), go1 = !!step || on.startsWith('<button'), one = /^[td]:([^,]+)$/.exec(Q.sc)?.[1];
     box.style.setProperty('--c', 'var(--amb)');
     box.innerHTML = `<div class="qcard qz qzend"><p class="qzeye">Round done</p><h2 id="qzScore">${Q.ok} out of ${n}</h2>
       <p class="meta">+${fmt(z?.x || 0)} XP${Q.best > 1 ? ` · longest run ${Q.best} in a row` : ''}${n >= 5 && Q.ok === n ? ' · every answer right' : ''}</p>
       ${on}<div class="row"><button type="button" class="${go1 ? 'ghost' : ''}" id="qzAgain">Another round</button><button type="button" class="ghost" id="qzDone">Done</button>${canSend(Q) ? beatButton() : ''}</div><p class="note" id="qzSaid" role="status"></p>
-      ${greenAsk(one, n >= 5 && Q.ok / n >= .8)}${Q.miss.length ? `<div class="block"><h4>Look at these again</h4><p class="note" style="margin:0 0 6px">They’re in today’s flashcards, so you’ll practise remembering them, not just spotting them.</p><ul class="clist">${Q.miss.map(it => `<li><b>${show(it.c.q, it.c.k)}</b><br><span>${lines(short(it.c), it.c.k)}</span></li>`).join('')}</ul></div>` : ''}</div>`;
+      ${step ? '' : greenAsk(one, n >= 5 && Q.ok / n >= .8)}${Q.miss.length ? `<div class="block"><h4>Look at these again</h4><p class="note" style="margin:0 0 6px">They’re in today’s flashcards, so you’ll practise remembering them, not just spotting them.</p><ul class="clist">${Q.miss.map(it => `<li><b>${show(it.c.q, it.c.k)}</b><br><span>${lines(short(it.c), it.c.k)}</span></li>`).join('')}</ul></div>` : ''}</div>`;
     if (canSend(Q)) readyLink(Q);
-    (box.querySelector('.dp-next') || $('qzAgain')).focus({preventScroll:true});
+    (box.querySelector('.dp-next,.st-go') || $('qzAgain')).focus({preventScroll:true});
     return;
   }
   const it = Q.list[Q.i], c = it.c, done = Q.picked != null, n = Q.list.length, right = done && Q.picked === it.right, them = Q.beat && rights(Q.beat.marks), col = `var(--${c.k || 'tint'})`;

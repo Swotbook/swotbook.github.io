@@ -15,6 +15,8 @@ import { canPractise, hasPractice, practiceReady, loadPractice, kindsFor, kindBy
 import { show, lines } from '../maths.js';
 import { nextButton } from './dayplan.js';
 import { greenAsk } from './goals.js';
+import { stepEnd, stopOf, earned } from './steps.js';
+import { stopBy, settle } from '../path.js';
 import { logTime } from './today.js';
 import { openQuestion } from './exam.js';
 import { ofYear } from './years.js';
@@ -28,7 +30,8 @@ const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stro
 const CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M8 4h4v2h-4zM10 6h4v2h-4zM12 8h4v2h-4zM14 10h4v4h-4zM12 14h4v2h-4zM10 16h4v2h-4zM8 18h4v2h-4z"/></svg>';
 
-/* A: the sitting. ids: the topics it asks about · only: the one kind you chose · from: the tab it was opened from · n: how many are in
+/* A: the sitting. ids: the topics it asks about · only: the one kind you chose · kinds: just these, for a stop on your path (stop, and
+   name, what it's called) · from: the tab it was opened from · n: how many are in
    this set · L: the ones you've done in it, [{topic, kind, name, v}] · asked, seen: every kind and question so far
    the question now: q · topic · X: what's in each box · cur: the box you're in · miss: wrong goes · hint: you've had it · v: how it went, once
    it's over · box, say: what the marking said
@@ -45,20 +48,21 @@ export function practiceTopics(k) {
   const L = all.filter(id => taught(id) && (S.conf[id] || tried.has(id) || met.has(id) || deck(id).cards.some(c => S.srs[c.id])));
   return L.length ? L : all.filter(taught).sort((a, b) => WORDY.test(a) - WORDY.test(b)).slice(0, 3);
 }
-/* o: {ids: topics, only: a kind's id, from: a tab} */
+/* o: {ids: topics, only: a kind's id, kinds: the ones to choose from, stop: the stop it's for, name: its name, from: a tab} */
 export async function startPractice(o) {
   const ids = o.ids.filter(canPractise); if (!ids.length) return;
   await Promise.all([...new Set(ids.map(id => topicRef(id).k))].map(loadPractice));
   const L = ids.filter(id => kindsFor(id).length);
   if (!L.length) { notice(ids.some(id => !practiceReady(topicRef(id).k)) ? 'The questions didn’t load. Check your internet and try again.' : 'No quick questions on this yet.'); return; }
   loadBank(topicRef(L[0]).k);   // for an exam question at the end
-  A = {ids:L, only:o.only || '', from:TABS_BACK.includes(o.from) ? o.from : 'today', asked:[], seen:new Set(), run:0, best:0, spent:{}, sup:false};
+  A = {ids:L, only:o.only || '', kinds:o.kinds || null, stop:o.stop || '', name:o.name || '', from:TABS_BACK.includes(o.from) ? o.from : 'today', asked:[], seen:new Set(), run:0, best:0, spent:{}, sup:false};
   newSet(); go('practice'); render();
 }
 function newSet() { Object.assign(A, {n:SET, L:[], z:null, end:false, best:A.run}); ask(); }
 /* the next question. like: the same kind again, with new numbers */
 function ask(like) {
-  const H = past(), topic = like ? A.topic : pickTopic(A.ids, A.topic), k = topicRef(topic).k, kind = like ? kindBy(k, A.q.kind) : A.only && kindBy(k, A.only) || pickKind(kindsFor(topic), A.asked, H);
+  const H = past(), topic = like ? A.topic : pickTopic(A.ids, A.topic), k = topicRef(topic).k, all = kindsFor(topic).filter(x => !A.kinds || A.kinds.includes(x.id)), left = A.kinds ? all.filter(x => stateOf(H[x.id]) !== 'ok') : all;   // for a stop, the ones you haven't got right twice running
+  const kind = like ? kindBy(k, A.q.kind) : A.only && kindBy(k, A.only) || pickKind(left.length ? left : all.length ? all : kindsFor(topic), A.asked, H);
   const same = q => q.q + (q.tb ? JSON.stringify(q.tb) : ''); let q; for (let i = 0; i < 20; i++) { q = make(kind, Math.floor(Math.random() * 2 ** 31), k); if (!A.seen.has(same(q))) break; }
   A.seen.add(same(q)); A.asked.push(kind.id);
   Object.assign(A, {q, topic, X:q.a.map(() => ''), cur:Math.max(0, q.a.findIndex(typed)), miss:0, hint:false, v:null, shown:false, box:[], out:[], say:'', last:Date.now(), sup:false});
@@ -88,13 +92,15 @@ function over(v, shown) {
   put('z-' + z.id, z); render(); gain(b, $('ptNext'));
   emit('drill-answer', {right:v > 0, shown, run:A.run, at:A.L.length, of:A.n});
 }
+/* the stop on your path it's all for, if it's for one */
+const doing = () => A.stop ? stopBy(A.stop) : A.ids.length === 1 ? stopOf('t:' + A.ids[0]) : null;
 function next(like) {
   if (!A || A.v == null) return;
   if (like && A.L.length >= A.n) A.n = A.L.length + 1;
   if (A.L.length < A.n) { ask(like); render(); toTop(); sfx('next'); return; }
-  A.z.fin = true; put('z-' + A.z.id, A.z); A.end = true; spend(); refresh(); render(); toTop();
+  const b = xpNow(); A.z.fin = true; put('z-' + A.z.id, A.z); const fin = settle(); A.end = true; spend(); refresh(); render(); toTop();
   const n = A.L.length, ok = A.L.filter(x => x.v).length;
-  emit('drill-end', {ok, n});
+  emit('drill-end', {ok, n, stop:earned(b, $('qzScore'), fin, doing())});
 }
 function toTop() { const y = $('ptBox').getBoundingClientRect().top + scrollY - topOffset() - 12; if (y < scrollY) window.scrollTo({top:Math.max(0, y)}); }
 
@@ -140,7 +146,7 @@ function render() {
   const done = A.v != null, last = A.L.length >= A.n, one = alone(q), help_ = !done && !one && q.a.some(typed);
   box.innerHTML = `<div class="sbar qzbar"><button type="button" class="ghost x sbx" id="ptEnd" aria-label="End practice">${CROSS}<span>End practice</span></button>${dots()}<span class="qzrun${A.run >= 3 ? ' hot' : ''}" ${A.run >= 2 ? '' : 'hidden'}>${A.run} in a row</span></div>
     <div class="qcard qz pt${done ? ' done' : ''}" tabindex="-1">
-      <div class="chip"><span class="sw" style="--c:var(--${k})"></span><span>${esc(SUBJ[k]?.name || '')} · ${esc(topicLabel(A.topic))}</span></div>
+      <div class="chip"><span class="sw" style="--c:var(--${k})"></span><span>${esc(SUBJ[k]?.name || '')} · ${esc(A.name || topicLabel(A.topic))}</span></div>
       <div class="pt-q" id="ptQ">${lines(q.q, k)}</div>${q.tb ? table(q.tb) : ''}${q.d ? `<p class="pt-d">${show(q.d, k)}</p>` : ''}
       ${one ? `<div class="pt-ans qzopts" id="ptAns" role="group" aria-labelledby="ptQ">${choices({opts:q.a[0].o, right:q.a[0].v}, done ? A.X[0] === '' ? -1 : +A.X[0] : null, k)}</div>` : boxes()}
       ${help_ ? `<p class="pt-pre" id="ptPre"></p>` : ''}
@@ -171,12 +177,12 @@ function marks(at) {
 }
 /* the end of a set: how each one went, by name, and tapping one practises just that */
 function result() {
-  const n = A.L.length, ok = A.L.filter(x => x.v).length, on = A.from === 'today' ? nextButton() : '', go1 = on.startsWith('<button'), t = A.ids.length === 1 ? A.ids[0] : '', xq = t && bankReady(topicRef(t).k) && questionsFor(t).length;
+  const n = A.L.length, ok = A.L.filter(x => x.v).length, step = stepEnd(doing(), 'practise', A.from), on = step || (A.from === 'today' ? nextButton() : ''), go1 = !!step || on.startsWith('<button'), t = A.ids.length === 1 ? A.ids[0] : '', xq = t && !step && bankReady(topicRef(t).k) && questionsFor(t).length;
   const rows = []; A.L.forEach((x, i) => { const r = rows.find(y => y.x.kind === x.kind); if (r) { r.x = x; r.vs.push(x.v); } else rows.push({x, i, vs:[x.v]}); });   // the same skill twice is one line
-  return `<div class="qcard qz qzend" tabindex="-1"><p class="qzeye">${A.only ? esc(A.L[0].name) : t ? esc(topicLabel(t)) : 'Set done'}</p><h2 id="qzScore">${ok} out of ${n}</h2>
+  return `<div class="qcard qz qzend" tabindex="-1"><p class="qzeye">${A.only ? esc(A.L[0].name) : A.name ? esc(A.name) : t ? esc(topicLabel(t)) : 'Set done'}</p><h2 id="qzScore">${ok} out of ${n}</h2>
       ${A.z.x ? `<p class="meta">+${fmt(A.z.x)} XP${A.best > 1 ? ` · ${A.best} in a row right first time` : ''}</p>` : ''}
-      ${on}<div class="row"><button type="button" class="${go1 ? 'ghost' : ''}" id="ptMore">${SET} more</button>${xq ? '<button type="button" class="ghost" id="ptExam">Exam question</button>' : ''}<button type="button" class="ghost" id="ptDone">Done</button></div>
-      ${greenAsk(t, !A.only && n >= SET && A.L.filter(x => x.v > 1).length / n >= .8)}<div class="block"><h4>What you practised</h4><ul class="dk-list pt-list">${rows.map(({x, i, vs}) => `<li><button type="button" class="dkrow" data-one="${i}">${face(['weak', 'mid', 'ok'][x.v])}<span class="dk-t">${esc(x.name)}${t ? '' : `<em>${esc(topicLabel(x.topic))}</em>`}</span><span class="dk-m">${vs.length > 1 ? `${vs.filter(Boolean).length} of ${vs.length}` : ['Not yet', 'With help', 'First time'][x.v]}</span>${CHEV}</button></li>`).join('')}</ul></div></div>`;
+      ${on}<div class="row">${step && !A.only ? '' : `<button type="button" class="${go1 ? 'ghost' : ''}" id="ptMore">${SET} more</button>`}${xq ? '<button type="button" class="ghost" id="ptExam">Exam question</button>' : ''}<button type="button" class="ghost" id="ptDone">Done</button></div>
+      ${step ? '' : greenAsk(t, !A.only && n >= SET && A.L.filter(x => x.v > 1).length / n >= .8)}<div class="block"><h4>What you practised</h4><ul class="dk-list pt-list">${rows.map(({x, i, vs}) => `<li><button type="button" class="dkrow" data-one="${i}">${face(['weak', 'mid', 'ok'][x.v])}<span class="dk-t">${esc(x.name)}${t ? '' : `<em>${esc(topicLabel(x.topic))}</em>`}</span><span class="dk-m">${vs.length > 1 ? `${vs.filter(Boolean).length} of ${vs.length}` : ['Not yet', 'With help', 'First time'][x.v]}</span>${CHEV}</button></li>`).join('')}</ul></div></div>`;
 }
 /* how a skill is going: not tried, not yet, getting there, secure */
 const face = st => `<span class="pt-f ${st}" aria-hidden="true">${st === 'ok' ? TICK : ''}</span>`;
@@ -292,7 +298,7 @@ export function initPractice() {
     const b = e.target.closest('button'), D = b?.dataset; if (!b || !A) return;
     if (D.o != null) { if (A.v == null && !b.hasAttribute('aria-disabled')) { A.X[0] = +D.o; check(); } }
     else if (D.pick) { const [i, j] = D.pick.split(':'); choose(+i, +j); }
-    else if (D.one != null) { const x = A.L[+D.one]; startPractice({ids:[x.topic], only:x.kind, from:A.from}); }
+    else if (D.one != null) { const x = A.L[+D.one]; startPractice({ids:[x.topic], only:x.kind, stop:A.stop, name:A.name, from:A.from}); }
     else if (b.id === 'ptCheck') check();
     else if (b.id === 'ptNext') next();
     else if (b.id === 'ptLike') next(true);

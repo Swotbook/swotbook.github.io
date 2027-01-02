@@ -3,7 +3,8 @@
      node tools/release.mjs --check   only says whether everything is up to date
    It writes sw.js's list of files and their fingerprints (a file that doesn't match its fingerprint is never kept on anyone's device,
    so if this isn't run, nobody's offline copy updates), the version in js/config.js, three parts of index.html (the version, the list of the
-   code to start downloading straight away, and the intro page's words), and the pages for search engines (tools/pages.mjs). */
+   code to start downloading straight away, and the intro page's words), what there is to do in each topic for the path (js/data/stock.js,
+   from tools/stock.mjs), and the pages for search engines (tools/pages.mjs). */
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), at = f => path.join(ROOT, f), read = f => fs.readFileSync(at(f), 'utf8');
 const check = process.argv.includes('--check'), version = process.argv.slice(2).find(x => /^\d+$/.test(x));
@@ -26,6 +27,10 @@ for (const f of seen) if (!fs.existsSync(at(f))) { console.error(`${f} is import
 const V = version || /revision-v(\d+)/.exec(read('sw.js'))?.[1], conf = read('js/config.js').replace(/(export const VERSION = ')[^']*/, `$1${V}`), late = conf !== read('js/config.js');
 if (!check && late) fs.writeFileSync(at('js/config.js'), conf);
 
+/* what there is to do in each topic, which the path's steps are made from */
+const { stock } = await import('./stock.mjs'), STOCK = 'js/data/stock.js', list2 = await stock(), moved = read(STOCK) !== list2;
+if (!check && moved) fs.writeFileSync(at(STOCK), list2);
+
 const between = (text, a, b, put) => { const i = text.indexOf(a), j = text.indexOf(b, i); if (i < 0 || j < 0) throw new Error(`can’t find ${a}`); return text.slice(0, i + a.length) + put + text.slice(j); };
 /* the intro page, ready to read before any code has loaded. Lines are cut at the tags, only to keep the file readable */
 const { intro } = await import('../js/views/intro.js');
@@ -39,7 +44,7 @@ const sw = between(was, '/* list */\n', '/* end of list */', `const CACHE = 'rev
 
 /* the pages for each subject and exam board. One for a course that's gone goes too */
 const { pages } = await import('./pages.mjs'), P = await pages(), gone = fs.existsSync(at('revise')) ? walk('revise').filter(f => !P.has(f)) : [], old = [...P].filter(([f, t]) => !fs.existsSync(at(f)) || read(f) !== t).map(([f]) => f);
-const stale = [late && 'js/config.js', page !== read('index.html') && 'index.html', sw !== was && 'sw.js', (old.length || gone.length) && `${old.length + gone.length} of the subject pages`].filter(Boolean);
+const stale = [late && 'js/config.js', moved && STOCK, page !== read('index.html') && 'index.html', sw !== was && 'sw.js', (old.length || gone.length) && `${old.length + gone.length} of the subject pages`].filter(Boolean);
 if (check) { console.log(stale.length ? `Out of date: ${stale.join(' and ')}. Run node tools/release.mjs ${v}` : `Up to date: version ${v}, ${all.length} files`); process.exit(stale.length ? 1 : 0); }
 fs.writeFileSync(at('index.html'), page); fs.writeFileSync(at('sw.js'), sw);
 for (const f of old) { fs.mkdirSync(path.dirname(at(f)), {recursive:true}); fs.writeFileSync(at(f), P.get(f)); }

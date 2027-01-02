@@ -17,6 +17,7 @@ import { minsOf } from './papers.js';
 import { factor, alike, unitLike } from './practice.js';
 import { keyed, proper } from './typed.js';
 import { LENT } from './data/lend-questions.js';
+import { PAPERS } from './data/stock.js';
 
 const BANKS = {ma:'questions-maths', ph:'questions-physics', ge:'questions-geography', ch:'questions-chemistry', bi:'questions-biology', ps:'questions-psychology'};
 const banks = {}, waiting = {}, lost = new Set();
@@ -74,6 +75,14 @@ export function questionsFor(id) {
   if (r.k === 'ge') { const V = built.map(x => x.v); built.sort((a, b) => V.indexOf(a.v) - V.indexOf(b.v) || a.m - b.m); }
   const mine = S.myq.filter(x => x.topic === id).map(x => yourQuestion(x, r.k));
   return built.concat(mine).map(x => ({...x, k:r.k, topic:id}));
+}
+/* the questions a topic has on your board and option, known before its bank has loaded: [{id, m: its marks, lv: it's marked by level, mine}] */
+export function listed(id) {
+  const r = topicRef(id); if (!r) return [];
+  const variant = HOME[r.k] ? S.prefs.choice?.[r.k + '-' + r.t] || '' : '', lent = lentTo(id, r);
+  const from = t => { const [s, ...opts] = [].concat(PAPERS[t] || ''); return s.split(' ').filter(Boolean).map((x, i) => ({id:`q:${t}:${i}`, i, m:parseInt(x), lv:x.includes('*'), v:opts[x.match(/[a-w]/)?.[0].charCodeAt(0) - 97] || '', gone:x.endsWith('x')})).filter(x => !x.gone); };
+  const built = lent ? lent.flatMap(([t, n]) => from(t).filter(x => !n || n.includes(x.i))) : from(id).filter(x => !x.v || x.v === variant);
+  return [...built, ...S.myq.filter(x => x.topic === id).map(x => ({id:'u:' + x.id, m:x.m, lv:false, mine:true}))];
 }
 /* false for a question on an option when you haven't chosen yours: you can look at it, but mocks, random questions and
    Today's plan leave it out */

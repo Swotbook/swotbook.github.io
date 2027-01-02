@@ -1,5 +1,5 @@
-/* Subjects tab: a subject's topics (and the decks you've made for it), and for each one your confidence, its flashcards,
-   blurting and exam questions. A subject Swotbook has no specification for has only your decks. Cards are written and
+/* Subjects tab: a subject's topics (and the decks you've made for it), and for each one its steps (js/views/steps.js), your confidence,
+   its flashcards, blurting and exam questions. A subject Swotbook has no specification for has only your decks. Cards are written and
    changed on the Flashcards tab (js/views/deckpage.js). */
 import { $, esc, T0, centre } from '../util.js';
 import { SUBJ, KEYS, SPECS, PMT, CONF, HOME, BASE, topicRef, topicGroups, myTopics } from '../course.js';
@@ -22,6 +22,8 @@ import { typed } from '../typed.js';
 import { openCards } from './flashcards.js';
 import { hasFormulae, topicFormulae } from './formulae.js';
 import { yearShown, showYearOf, ofYear, groupName, yearSwitch, yearWaits } from './years.js';
+import { stepPanel, stopRow } from './steps.js';
+import { stopsOf, stepsOf, isDone, unchosen } from '../path.js';
 
 let lSubj = '', lTopic = '', blurt = null;
 /* the first topic of a subject (in the year you're looking at), or '' for one of your own that has no decks yet */
@@ -78,10 +80,10 @@ function examBlock() {
   const k = lSubj;
   if (bankLost(k)) return `<div class="block"><h4>Exam questions</h4><p style="margin:0 0 12px">${LOST}</p><button type="button" class="ghost" id="tRetry">Try again</button></div>`;
   if (!bankReady(k)) { const t = lTopic; loadBank(k).then(() => { if (lTopic === t) renderDetail(); }); return '<div class="block"><h4>Exam questions</h4><p class="note">Loading questions…</p></div>'; }
-  const T = tally(questionsFor(lTopic));
+  const o = deck(lTopic), pick = o.choices && !o.variant, T = tally(questionsFor(lTopic).filter(q => !pick || !q.v));   // not every option's questions, before you've chosen one
   return `<div class="block"><h4>Exam questions</h4>${T.n ? `<p style="margin:0 0 12px">${T.tried ? `${T.tried} of ${T.n} tried · ${T.pct}% average` : `${T.n} question${T.n === 1 ? '' : 's'}, timed, then marked against a mark scheme`}</p>
     <div class="row"><button type="button" id="tAsk">${T.tried ? 'Next question' : 'Try one'}</button><button type="button" class="ghost" id="tAsks">See them all</button></div>`
-    : `<p style="margin:0 0 12px">None for this topic yet. Add one from a real past paper, with its mark scheme.</p><button type="button" class="ghost" id="tAddQ">Add a question</button>`}</div>`;
+    : `<p style="margin:0 0 12px">${pick ? 'Choose your option above to see its questions.' : 'None for this topic yet. Add one from a real past paper, with its mark scheme.'}</p><button type="button" class="ghost" id="tAddQ">Add a question</button>`}</div>`;
 }
 
 /* quick practice on it: short questions with new numbers each time (js/views/practice.js) */
@@ -92,12 +94,20 @@ function quickBlock() {
   return `<div class="block"><h4>Quick practice</h4><p style="margin:0 0 12px">${s?.ok ? `${s.ok} of ${s.n} skills secure` : 'Five short questions, with new numbers every time'}</p><div class="row"><button type="button" class="${s?.ok || s?.on ? '' : 'ghost'}" id="tDrill">Start</button>${topicFormulae(lTopic) ? `<button type="button" class="ghost" data-fml="${esc(lTopic)}">Formulae</button>` : ''}</div></div>`;
 }
 
+/* its steps: a big topic is split into stops, with one open at a time (js/views/steps.js) */
+let open = null;   // the one you've opened: '' when you've closed it, null for the next one to do
+function stepsBlock() {
+  const L = stopsOf(lTopic), n = L.filter(isDone).length; if (unchosen(L[0]) || !L.some(s => stepsOf(s).length)) return '';
+  if (L.length < 2) return `<div class="block"><h4>Steps${n ? '<span class="st-ok">Finished</span>' : ''}</h4>${stepPanel(L[0], 'subjects')}</div>`;
+  const cur = open === '' || L.some(s => s.id === open) ? open : L.find(s => !isDone(s))?.id;
+  return `<div class="block"><h4>${n ? `${n} of ${L.length} stops done` : `${L.length} stops`}</h4><ul class="sl">${L.map(s => stopRow(s, s.id === cur, 'subjects', {place:false})).join('')}</ul></div>`;
+}
 export function renderDetail() {
   if (!lTopic) { $('lDetail').innerHTML = `<div class="l-none"><h3>Nothing in ${esc(SUBJ[lSubj].name)} yet</h3><p>Make a deck for each topic you study. It’s listed here, and you can rate it, plan it and add exam questions to it.</p><button type="button" data-lnew>New deck</button></div>`; return; }
   if (!topicRef(lTopic)) return;
   const d = deck(lTopic), cs = d.cards, ln = cs.filter(learned).length, du = cs.filter(isDue).length, nw = cs.filter(isNew).length, r = S.conf[lTopic] || 0, own = d.r.own;
   $('lDetail').innerHTML = `<header class="dhead"><div><h3>${esc(topicLabel(lTopic))}</h3><p class="meta">${own ? 'Your own deck' : [d.r.paper, d.r.pd].filter(Boolean).map(esc).join(' · ')}</p></div><span id="tFocusSlot">${focusBtn()}</span></header>
-  ${own ? own.notes ? `<div class="block"><h4>Your notes</h4><div class="nt l-nt">${notesHtml(own.notes, own.v)}</div><button type="button" class="ghost x" data-lcards="notes">Open the notes</button></div>` : ''
+  ${stepsBlock()}${own ? own.notes ? `<div class="block"><h4>Your notes</h4><div class="nt l-nt">${notesHtml(own.notes, own.v)}</div><button type="button" class="ghost x" data-lcards="notes">Open the notes</button></div>` : ''
     : `<div class="block"><h4>What the spec covers</h4><p class="spec">${esc(d.spec) || `See the topic in your <a href="${esc(SPECS[lSubj]?.url || '')}" target="_blank" rel="noopener">${esc(SUBJ[lSubj].board)} specification</a>.`}</p>
     ${d.choices ? `<div class="opt">Your option<select data-choice="${esc(lSubj + '-' + d.r.t)}">${d.variant ? '' : '<option value="">Choose…</option>'}${d.choices.map(o => `<option ${o === d.variant ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : ''}</div>`}
   <div class="block"><h4>How confident are you?</h4><div class="conf" role="group" aria-label="Confidence">${CONF.map(([l, c], i) => `<button type="button" data-cf="${i}" aria-pressed="${i === r}">${i ? `<span class="dot ${c}"></span>` : ''}${l}</button>`).join('')}</div></div>
@@ -107,8 +117,8 @@ export function renderDetail() {
   ${quickBlock()}${examBlock()}`;
 }
 
-export function openTopic(id) { if (!topicRef(id)) return; lTopic = id; lSubj = topicRef(id).k; showYearOf(id); blurt = null; renderSubjects(); renderDetail(); }
-export function openSubject(k) { lSubj = k; lTopic = firstTopic(k); blurt = null; renderSubjects(); renderDetail(); }
+export function openTopic(id) { if (!topicRef(id)) return; open = null; lTopic = id; lSubj = topicRef(id).k; showYearOf(id); blurt = null; renderSubjects(); renderDetail(); }
+export function openSubject(k) { open = null; lSubj = k; lTopic = firstTopic(k); blurt = null; renderSubjects(); renderDetail(); }
 const redraw = () => { refresh(); renderDetail(); };
 
 export function initSubjects() {
@@ -125,6 +135,7 @@ export function initSubjects() {
   D.addEventListener('click', e => {
     const t = e.target, id = t.id, cf = t.closest('[data-cf]');
     if (cf) { const v = +cf.dataset.cf, was = S.conf[lTopic]; rate({[lTopic]:v}); redraw(); if (v === 3 && was !== 3) greened(lTopic); else sfx('tap'); }
+    else if (t.closest('[data-jt]')) { const b = t.closest('[data-jt]'); open = b.getAttribute('aria-expanded') === 'true' ? '' : b.dataset.jt; renderDetail(); D.querySelector(`[data-jt="${CSS.escape(b.dataset.jt)}"]`)?.focus({preventScroll:true}); sfx('tap'); }
     else if (t.dataset.step) deckSteps(lTopic, 'subjects')[+t.dataset.step]?.[1]();
     else if (id === 'tQuizT') startQuiz('t:' + lTopic, 'subjects');
     else if (id === 'tFocus') startFocus(lSubj, lTopic);

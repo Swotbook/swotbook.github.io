@@ -48,7 +48,7 @@ const LIST = () => [
     ['Log revision', 'Add something you did away from Swotbook, with its marks if it was a past paper.', 'log'],
     ['Your lessons', 'Tap in your school timetable once. Homework is then due at your next lesson, and Today shows tomorrow’s lessons and has a quick recap of today’s.', 'lessons'],
     ['Homework list', 'Everything you’ve got to hand in. Paste it in from Satchel One, Teams, Google Classroom or Class Charts, or import a calendar file.', 'homework'],
-    ['Your journey', 'A timeline from now to results day: this week’s topics, your tests and mocks, how far to have got by the end of each month, and every exam.', 'exams'],
+    ['Your journey', 'A timeline from now to results day: this week’s stops with the steps to do in each, your tests and mocks, how far to have got by the end of each month, and every exam.', 'exams'],
     ['Exam countdown', 'Every paper for your subjects with its date, and the days left.', 'exams'],
     ['Fill in dates from a timetable', 'Choose the PDF or a photo of your exam or mock timetable, or paste it. Your dates fill themselves in for you to check.', 'dates'],
   ]],

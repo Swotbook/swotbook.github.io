@@ -11,6 +11,8 @@ import { reduced, ring } from '../motion.js';
 import { logTime } from './today.js';
 import { nextButton } from './dayplan.js';
 import { greenAsk } from './goals.js';
+import { stepEnd, stopOf, earned } from './steps.js';
+import { settle } from '../path.js';
 import { known } from '../prep.js';
 import { withWrong, optionsFor, choices } from './quiz.js';
 import { reportButton, cardWords } from './report.js';
@@ -231,21 +233,21 @@ function endSession() {
   const {n, ok, miss, learn} = ss, from = lastSum?.from || 'today', sc = lastSum.sc;
   if (!n) { spend(); ss = null; view('sess'); go(from); return; }   // nothing rated: straight back
   const mins = Math.round(ss.all / 60), xp = xpNow().total - ss.x0, pct = Math.round(ok / n * 100);
-  spend(); ss = null; view('done'); refresh();
+  const b = xpNow(), fin = settle(), s = stopOf(sc); spend(); ss = null; view('done'); refresh();
   $('dRing').innerHTML = ring(pct, pct >= 80 ? 'met' : '') + `<b>${pct}%</b>`;
   $('dTitle').textContent = `${n} ${learn ? 'new ' : ''}card${n === 1 ? '' : 's'} done`;
   $('dSub').textContent = `${ok === n ? n > 1 ? 'You knew every one' : 'You knew it' : `You knew ${ok} of them first time`}${mins ? ` ${nb(`· ${mins} min`)}` : ''} ${nb(`· +${xp} XP`)}`;
-  const next = from === 'today' ? nextButton() : ''; $('dNext').innerHTML = next;
-  const one = /^\w:([^,]+)$/.exec(sc)?.[1], k1 = one && known([one]);
+  const step = stepEnd(s, 'learn', from), next = step || (from === 'today' ? nextButton() : ''); $('dNext').innerHTML = next;
+  const one = !step && /^[^p]:([^,]+)$/.exec(sc)?.[1], k1 = one && known([one]);
   $('dWeak').innerHTML = greenAsk(one, k1?.n > 0 && k1.l / k1.n >= .8 && pct >= 80) + (miss.length ? `<h4>The ${miss.length === 1 ? 'one' : miss.length} you forgot</h4><ul class="clist">${miss.slice(0, 8).map(c => `<li><b>${show(c.q, c.k)}</b><br><span>${lines(short(c), c.k)}</span></li>`).join('')}</ul>${miss.length > 8 ? `<p class="note">And ${miss.length - 8} more. They’ll all come back soon.</p>` : ''}` : '');
   /* more of the same; once a deck's new cards or reviews are done, its (other) new cards */
-  const deckOnly = learn || sc.startsWith('r:'), ids = 'd:' + sc.slice(2), q = queueSize(sc), go1 = next.startsWith('<button');
+  const deckOnly = learn || sc.startsWith('r:'), ids = sc.startsWith('p:') ? sc : 'd:' + sc.slice(2), q = queueSize(sc), go1 = !!step || next.startsWith('<button');
   const nw = deckOnly ? batch(newCards(ids).length) : 0, more = deckOnly ? nw : Math.min(q.due + q.nw, lastSum.most || 10, 20);
   again = deckOnly ? () => startLearn(ids, from) : () => startSession(sc, from, more);
-  $('dMore').hidden = !more; $('dMore').textContent = deckOnly ? `Learn ${more} ${learn ? 'more' : `new card${more === 1 ? '' : 's'}`}` : `Keep going · ${more} more`; $('dMore').classList.toggle('ghost', from === 'today');
+  $('dMore').hidden = !more || !!step; $('dMore').textContent = deckOnly ? `Learn ${more} ${learn ? 'more' : `new card${more === 1 ? '' : 's'}`}` : `Keep going · ${more} more`; $('dMore').classList.toggle('ghost', from === 'today');
   $('dBack').classList.toggle('ghost', go1 || (from !== 'today' && !!more)); $('dBack').textContent = from === 'today' && !go1 ? 'Back to Today' : 'Done';
   window.scrollTo({top:0, behavior:'instant'}); $('dTitle').focus({preventScroll:true});
-  emit('cards-done', {n, pct, today:from === 'today'});
+  emit('cards-done', {n, pct, today:from === 'today', stop:earned(b, $('dTitle'), fin, s)});
 }
 
 export function initStudy() {

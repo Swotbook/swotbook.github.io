@@ -76,10 +76,10 @@ a.pill{border:0 solid var(--lo);border-bottom-width:4px;background:var(--card);b
 :focus-visible{outline:3px solid var(--ma);outline-offset:4px}
 
 /* rows, links and small tools aren't buttons to look at: no edge, no lip, and plain lettering */
-button:where(.dkrow,.cal-ui,.sr-row,.dp-row,.jw,.jw-s,.ex-m,.hw-t,.pg-s,.pg-x,.pp-b,.lk,.acct-eye,.acct-link,.lp-pet,.pip-me,.cl-i,.k,.td-gl .hicon,.jw-l .hicon,.sbx,#sKnow,#sTypeT,.ticks button,.tlist button,.ampm button,.more-list button,.nw-ways button,.fc-list button,.k-pad button,.cl-lcd button,.lp-try-s button,.swatches button,.navrow button,.cal-d,.side .hicon,.hacts .hicon,.seg button,.findbar,.hud button,.ck-row,.qrow>button,.mm-q button,.cal-li .t,.pip-x,.pip-me,.sayit,.x-zoom){border-width:0}
-:is(.dkrow,.cal-ui,.sr-row,.dp-row,.jw,.jw-s,.ex-m,.hw-t,.pg-s,.pg-x,.pp-b,.lk,.acct-eye,.acct-link,.lp-pet,.pip-me,.cl-i,.k,.td-gl .hicon,.jw-l .hicon,.sbx,#sKnow,#sTypeT,.ticks button,.tlist button,.ampm button,.more-list button,.nw-ways button,.fc-list button,.k-pad button,.cl-lcd button,.lp-try-s button,.swatches button,.navrow button,.cal-d),
+button:where(.dkrow,.cal-ui,.sr-row,.dp-row,.dp-topic,.jw,.sl-b,.st-b,.ex-m,.hw-t,.pg-s,.pg-x,.pp-b,.lk,.acct-eye,.acct-link,.lp-pet,.pip-me,.cl-i,.k,.td-gl .hicon,.sbx,#sKnow,#sTypeT,.ticks button,.tlist button,.ampm button,.more-list button,.nw-ways button,.fc-list button,.k-pad button,.cl-lcd button,.lp-try-s button,.swatches button,.navrow button,.cal-d,.side .hicon,.hacts .hicon,.seg button,.findbar,.hud button,.ck-row,.qrow>button,.mm-q button,.cal-li .t,.pip-x,.pip-me,.sayit,.x-zoom){border-width:0}
+:is(.dkrow,.cal-ui,.sr-row,.dp-row,.dp-topic,.jw,.sl-b,.st-b,.ex-m,.hw-t,.pg-s,.pg-x,.pp-b,.lk,.acct-eye,.acct-link,.lp-pet,.pip-me,.cl-i,.k,.td-gl .hicon,.sbx,#sKnow,#sTypeT,.ticks button,.tlist button,.ampm button,.more-list button,.nw-ways button,.fc-list button,.k-pad button,.cl-lcd button,.lp-try-s button,.swatches button,.navrow button,.cal-d),
 :is(.dkrow,.cal-ui,.sr-row,.dp-row,.hw-t,.tlist button,.more-list button,.nw-ways button,.fc-list button):active:not(:disabled,[aria-disabled=true]){box-shadow:none;transform:none;filter:none}
-:is(.dkrow,.cal-ui,.sr-row,.dp-row,.ex-m,.hw-t,.pg-s,.pp-b,.lk,.acct-link,.tlist button,.nw-ways button,.fc-list button,.ticks button,.cal-d){font-family:Inter,system-ui,sans-serif;letter-spacing:0}
+:is(.dkrow,.cal-ui,.sr-row,.dp-row,.jw,.sl-b,.st-b,.ex-m,.hw-t,.pg-s,.pp-b,.lk,.acct-link,.tlist button,.nw-ways button,.fc-list button,.ticks button,.cal-d){font-family:Inter,system-ui,sans-serif;letter-spacing:0}
 
 /* what you read and answer is in plain letters, whatever it's on */
 :is(.qzopts button,.w-ways button,.nw-pills button,.mt-grid button,.face .a,.qback,.q){font-family:Inter,system-ui,sans-serif;letter-spacing:0}
@@ -115,6 +115,67 @@ input[type=checkbox]:checked:not(.dp-c input){border-color:var(--tint);backgroun
 input[type=checkbox]:disabled{opacity:.5;cursor:default}
 input[type=checkbox]:not(.dp-c input)::after{content:'';width:16px!important;height:12px!important;margin:0!important;border:0!important;background:var(--on-tint);clip-path:polygon(0 4px,2px 4px,2px 6px,4px 6px,4px 8px,6px 8px,6px 6px,8px 6px,8px 4px,10px 4px,10px 2px,12px 2px,12px 0,16px 0,16px 2px,14px 2px,14px 4px,12px 4px,12px 6px,10px 6px,10px 8px,8px 8px,8px 10px,6px 10px,6px 12px,4px 12px,4px 10px,2px 10px,2px 8px,0 8px);transform:scale(0)!important}
 input[type=checkbox]:checked:not(.dp-c input)::after{transform:none!important}
+
+/* ---------- stops and their steps ---------- */
+/* a square for each step: filled in once it's done, and outlined when it's the one to do now */
+.pips{display:inline-flex;flex:none;gap:4px}
+.pips i{width:10px;height:10px;background:var(--line)}
+.pips i.on{background:var(--c)}
+.pips i.now{background:none;box-shadow:inset 0 0 0 2px var(--c)}
+/* stops in a list. The one that's open has its steps under it */
+.sl{margin:0 -8px;padding:0;list-style:none}
+.jn .sl>li{display:block;padding:0}
+.sl>li.open{margin:8px 0 12px;background:var(--card);box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line)}
+.sl-b,.sl-b:hover{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 8px;border:0;background:transparent;color:var(--ink);font-size:16px;font-weight:500;text-align:left;white-space:normal;filter:none}
+@media(hover:hover){.sl-b:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}}
+.sl-c{flex:none;display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--c);color:var(--on-c)}
+.sl-c svg{width:12px!important;height:12px!important}
+.sl-b.on .sl-c{background:var(--c)}
+.sl-t{flex:1;min-width:0;line-height:1.3}
+.sl-t small{display:block;margin-top:2px;font-size:13.5px;font-weight:400;color:var(--mut)}
+.sl-b.on .sl-t{color:var(--mut)}
+.sl .open .sl-t{font-weight:600}
+.sl-b .chev{flex:none;width:16px;height:16px}
+.sl .open .sl-b .chev{transform:scaleY(-1)}
+.sl-p{padding:2px 12px 14px}
+.sl-o{flex:none;font-size:13.5px;color:var(--mut)}
+.jw-how{margin:0 0 10px}
+/* one stop's steps, in order, with a button for the next */
+.st-l{margin:0;padding:0;list-style:none}
+.st-l .st{display:block;padding:0;border:0}
+.st-b,.st-b:hover{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:48px;padding:8px 6px;border:0;background:transparent;color:var(--ink);font-size:15.5px;font-weight:500;line-height:1.35;text-align:left;white-space:normal;filter:none}
+@media(hover:hover){.st-b:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}}
+.st-n{flex:none;display:grid;place-items:center;width:24px;height:24px;background:var(--card);box-shadow:inset 0 0 0 2px var(--lines);color:var(--mut);font:400 15px/1 var(--pxf)}
+.st-n svg{width:12px!important;height:12px!important}
+.now .st-n{box-shadow:inset 0 0 0 2px var(--c);color:var(--ink)}
+.on .st-n{background:var(--c);box-shadow:none;color:var(--on-c)}
+.st-t{flex:1;min-width:0;padding-top:1px}
+.st-t small{display:block;margin-top:2px;font-size:14px;font-weight:400;color:var(--mut)}
+.st.on .st-t{color:var(--mut)}
+.st.now .st-t{font-weight:600}
+.st-p .row{gap:12px;margin-top:12px;align-items:stretch}
+.st-s{flex:none;width:48px;padding:0}
+.st-s svg{width:20px;height:20px}
+.st-x{display:flex;flex-wrap:wrap;gap:0 20px;margin:10px 0 -6px}
+.st-x .lk{min-height:36px;font-size:14.5px;font-weight:500;color:var(--mut)}
+.st-o{display:grid;gap:6px;font-weight:600}
+.st-ok{margin-left:10px;padding:2px 8px 3px;background:var(--mint2);font:400 15px/1.2 var(--pxf);color:var(--ink)}
+/* the step to do now, on Today */
+.st-now{display:flex;align-items:baseline;gap:10px;margin:0}
+.st-now b{font-weight:600;color:var(--ink)}
+/* at the end of a round: how far that's got you */
+.st-end{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px 18px;margin:18px 0;padding:16px 18px;background:var(--card);box-shadow:var(--box);text-align:left}
+.st-end b{font-size:17px;font-weight:600}
+.st-end p{margin:2px 0 0;font-size:15px;color:var(--mut)}
+.pips.big{gap:6px}
+.pips.big i{display:grid;place-items:center;width:24px;height:24px;color:var(--on-c);font-style:normal}
+.pips.big svg{width:12px!important;height:12px!important}
+.xstd{margin:0;font-weight:600}
+.st-end.fin{background:var(--mint2)}
+.st-xp{display:inline-block;margin-left:10px;padding:2px 8px 3px;background:var(--plate);color:var(--on-plate);font:400 15px/1.2 var(--pxf);white-space:nowrap}
+.st-gl{display:flex;flex-wrap:wrap;justify-content:center;column-gap:.4em;height:1.4em;line-height:1.4;overflow:hidden}
+.st-gl>span{flex:none}
+@media(max-width:620px){.st-end{grid-template-columns:minmax(0,1fr);gap:12px}.st-end .st-go,.st-end .dp-next{width:100%}.st-p .row .st-go{flex:1 1 0;min-width:min-content;min-height:48px}}
 
 /* ---------- small pictures ---------- */
 /* the small icons: 12 squares each way, two pixels to a square (css sizes from before don't fit them) */

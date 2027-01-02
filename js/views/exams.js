@@ -1,6 +1,6 @@
 /* Goals and exams: the grades you're aiming for (js/views/goals.js), then your journey to them as one timeline: how your tests,
-   mocks and past papers have gone, what this week is for, the tests and mocks to come, how many topics to have green by the end
-   of each month, every exam, and results day. The sums are in js/journey.js.
+   mocks and past papers have gone, this week's stops with the steps of the one you're on (js/views/steps.js), the tests and mocks to
+   come, how many stops to have done by the end of each month, every exam, and results day. The sums are in js/journey.js.
    Each test and exam opens its page (js/views/prep.js). Exam dates have an editor here, and can be filled in from a timetable
    (js/views/filldates.js). */
 import { $, esc, iso, parseISO, addDays, today, T0, dayDiff, nb } from '../util.js';
@@ -11,7 +11,7 @@ import { examList } from '../derive.js';
 import { evName, evEnd, evOn } from '../events.js';
 import { isTest, been, resultOf, isMarked } from '../prep.js';
 import { pct, short, about, seriesName, paperOf, gradeOf } from '../papers.js';
-import { road, thisWeek, unrated, checkpoints, moreTopics, swapTopic, isGreen, mondayOf, aimOf, toGo, gradesOf, hasPapers, why, examYear, RESULTS } from '../journey.js';
+import { road, thisWeek, unrated, checkpoints, moreStops, swapStop, isGreen, mondayOf, aimOf, toGo, gradesOf, hasPapers, why, examYear, RESULTS } from '../journey.js';
 import { go, onEnter } from '../router.js';
 import { notice } from '../xp.js';
 import { sfx } from '../sound.js';
@@ -21,9 +21,11 @@ import { openTopic } from './subjects.js';
 import { openPapers } from './questionbank.js';
 import { openAdd } from './add.js';
 import { openItem } from './prep.js';
+import { stopRow, stopName } from './steps.js';
+import { isDone, doneAt, stopsOf, stopBy, stopsDone } from '../path.js';
 import { filling, openDates, renderDates, initDates } from './filldates.js';
 
-let exEdit = false, all = false;   // editing your dates · everything behind you is showing
+let exEdit = false, all = false, open = null;   // editing your dates · everything behind you is showing · the stop you've opened ('' when you've closed it, null for the one to do next)
 const SWAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M6 4h2v2h-2zM4 6h4v2h-4zM2 8h18v2h-18zM4 10h4v2h-4zM6 12h2v2h-2zM16 12h2v2h-2zM16 14h4v2h-4zM4 16h18v2h-18zM16 18h4v2h-4zM16 20h2v2h-2z"/></svg>';
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M8 4h4v2h-4zM10 6h4v2h-4zM12 8h4v2h-4zM14 10h4v4h-4zM12 14h4v2h-4zM10 16h4v2h-4zM8 18h4v2h-4z"/></svg>', TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="px" d="M20 4h2v2h-2zM18 6h4v2h-4zM16 8h4v2h-4zM2 10h2v2h-2zM14 10h4v2h-4zM2 12h4v2h-4zM12 12h4v2h-4zM4 14h4v2h-4zM10 14h4v2h-4zM6 16h6v2h-6zM8 18h2v2h-2z"/></svg>';
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -51,9 +53,9 @@ const step = x => `<li class="${x.cls || ''}${x.id || x.s ? ' go' : ''}" style="
     <span class="left">${x.right || ''}</span></li>`;
 const chip = g => `<span class="jn-g">${esc(g)}</span>`, mark = s => `<b>${pct(s)}%</b>${gradeOf(s) ? chip(gradeOf(s)) : ''}`;
 const wd = d => say(d, {weekday:'short'}), named = e => `${SUBJ[e.k].name} ${nb(short(e))}`;
-const names = L => { const n = L.map(topicLabel); return n.length > 4 ? [...n.slice(0, 3), `${n.length - 3} more`] : n; };
+const names = L => { const n = L.map(stopName); return n.length > 4 ? [...n.slice(0, 3), `${n.length - 3} more`] : n; };
 
-/* behind you: how each test, mock and past paper went, grades you've added, and the topics that turned green each week */
+/* behind you: how each test, mock and past paper went, grades you've added, and the stops you finished each week */
 const LATELY = 28, SHOWN = 3;
 function behind(r) {
   const L = [], grades = {}, weeks = {};
@@ -68,8 +70,10 @@ function behind(r) {
   for (const k of KEYS) for (const [d, g] of S.prefs.grades?.[k] || []) (grades[d] ||= []).push([k, g]);
   const from = Object.keys(grades).sort()[0], first = from && !S.sess.some(s => gradeOf(s) && +s.outOf > 0 && s.date < from);
   for (const [d, x] of Object.entries(grades)) { const t = first && d === from ? 'Where you started' : x.length > 1 ? 'Grades you added' : 'A grade you added'; L.push(x.length > 1 ? {d, t, sub:x.map(([k, g]) => `${SUBJ[k].name} ${g}`), cls:'past'} : {d, k:x[0][0], t:SUBJ[x[0][0]].name, sub:[t], right:chip(x[0][1]), cls:'past'}); }
-  for (const [id, d] of Object.entries(S.prefs.went || {})) if (d < r.M && topicRef(id) && isGreen(id)) (weeks[mondayOf(parseISO(d))] ||= []).push(id);
-  for (const [m, x] of Object.entries(weeks)) L.push({d:iso(addDays(parseISO(m), 6)), t:`${plural(x.length, 'topic')} turned green`, sub:names(x), cls:'past'});
+  const into = (d, s) => { if (d < r.M) (weeks[mondayOf(parseISO(d))] ||= []).push(s); };
+  for (const id of Object.keys(S.prefs.lv || {})) { const s = stopBy(id), at = s && doneAt(s); if (at) into(iso(new Date(at)), s); }
+  for (const [id, d] of Object.entries(S.prefs.went || {})) if (topicRef(id) && isGreen(id)) for (const s of stopsOf(id)) if (!doneAt(s)) into(d, s);   // one you rated green yourself
+  for (const [m, x] of Object.entries(weeks)) L.push({d:iso(addDays(parseISO(m), 6)), t:`${plural(x.length, 'stop')} done`, sub:names(x), cls:'past'});
   L.sort((a, b) => a.d.localeCompare(b.d));
   const show = L.filter((x, i) => all || x.keep || i >= L.length - SHOWN || L.length === SHOWN + 1);
   return {show, more:L.length - show.length};
@@ -82,16 +86,16 @@ function coming(r) {
     const d = nextOn(v), end = v.rep ? d : evEnd(v), n = dayDiff(d); if (d) L.push({d, k:SUBJ[v.k] ? v.k : '', id:v.id, t:evName(v), sub:[wd(d), end !== d && `until ${say(end, {weekday:'short', day:'numeric', month:'short'})}`, v.at || v.s, v.rep && 'every week'], right:n < 0 ? 'On now' : away(n)});
   }
   for (const e of examList()) if (e.d && SUBJ[e.k] && !been(e.d, e.s) && !(r.stage === 'exams' && r.next?.id === e.id)) L.push({d:e.d, k:e.k, id:e.id, t:named(e), sub:[[wd(e.d), e.s].filter(Boolean).join(' '), about(e)], right:away(dayDiff(e.d))});   // the next one's on the card by then
-  for (const c of checkpoints(r)) L.push({d:c.d, t:plural(c.n, 'topic') + ' green', sub:[`of your ${r.total}`], cls:'cp'});
-  if (r.stage === 'topics' && r.total && !r.tight) L.push({d:r.by, t:'Every topic green', sub:['Past papers from here'], cls:'cp'});
+  for (const c of checkpoints(r)) L.push({d:c.d, t:plural(c.n, 'stop') + ' done', sub:[`of your ${r.total}`], cls:'cp'});
+  if (r.stage === 'topics' && r.total && !r.tight) L.push({d:r.by, t:'Every stop done', sub:['Past papers from here'], cls:'cp'});
   return L.sort((a, b) => a.d.localeCompare(b.d));
 }
 /* with more than a year to go, where each new year starts */
 function years(L) { let y = T0().slice(0, 4), far = dayDiff(`${examYear()}-08-01`) > 365; return L.map(x => { const n = x.d.slice(0, 4), on = far && n !== y; y = n; return (on ? `<li class="jn-y"><span>${n}</span><span class="jn-n" aria-hidden="true"></span></li>` : '') + step(x); }).join(''); }
 
-/* this week: the step you're on */
-const tickRow = (on, attr, t, side, swap) => `<li><button type="button" class="jw${on ? ' on' : ''}" ${attr}><span class="jw-c" aria-hidden="true">${on ? TICK : ''}</span><span class="jw-t">${esc(t)}</span><span class="jw-r">${side}</span>${swap ? '' : CHEV}</button>${swap || ''}</li>`;
-const RATED = {0:'Not rated', 1:'<span class="dot r1"></span>Red', 2:'<span class="dot r2"></span>Amber', 3:'<span class="dot r3"></span>Green'};
+/* this week: a past paper in each subject, or its stops. One's open, with its steps */
+const paperRow = (on, k) => `<li><button type="button" class="jw${on ? ' on' : ''}" data-jp="${k}" style="--c:var(--${k})"><span class="jw-c" aria-hidden="true">${on ? TICK : ''}</span><span class="jw-t">${esc(SUBJ[k].name)} past paper</span>${CHEV}</button></li>`;
+const beside = s => ({side:`<button type="button" class="ghost st-s" data-jswap="${esc(s.id)}" aria-label="Swap ${esc(stopName(s))} for another stop" title="Swap it for another stop">${SWAP}</button>`, links:`<button type="button" class="lk" data-jo="${esc(s.topic)}">Open the topic</button>`});
 function now(r) {
   const card = (t, side, html) => `<li class="jn-now"><section class="panel" aria-labelledby="jnT"><div class="td-h"><h3 id="jnT">${t}</h3>${side ? `<p class="jn-of">${side}</p>` : ''}</div>${html}</section></li>`;
   if (r.stage === 'over') {
@@ -104,13 +108,14 @@ function now(r) {
   if (!r.total) return '';
   if (r.stage === 'topics' && unrated()) return card('First, find your weak spots', '', '<p class="note">Twelve quick questions rate your topics for you. Then each week has a few to work on.</p><div class="row"><button type="button" data-jcheck>Start</button></div>');
   const w = thisWeek(r); if (!w) return '';
-  if (w.kind === 'papers') return card('This week', `<b>${w.got} of ${w.n}</b> done`, `<ul class="jw-l">${w.t.map(k => tickRow(w.done.includes(k), `data-jp="${k}" style="--c:var(--${k})"`, `${SUBJ[k].name} past paper`, '')).join('')}</ul>
-    <p class="note">${r.green === r.total ? 'Every topic’s green. Now do' : 'Do'} a timed paper${w.n > 1 ? ' in each subject' : ''}, mark it, and go over what cost you marks.</p>`);
-  if (!w.n) return card('This week', '', '<p class="note">Every topic you’ve covered so far is green. When you finish the next one in class, rate it on its page and it joins your weeks.</p>');
+  if (w.kind === 'papers') return card('This week', `<b>${w.got} of ${w.n}</b> done`, `<ul class="jw-l">${w.t.map(k => paperRow(w.done.includes(k), k)).join('')}</ul>
+    <p class="note">${r.done === r.total ? 'Every stop’s done. Now do' : 'Do'} a timed paper${w.n > 1 ? ' in each subject' : ''}, mark it, and go over what cost you marks.</p>`);
+  if (!w.n) return card('This week', '', '<p class="note">You’ve done every topic you’ve been taught so far. When you finish the next one in class, rate it on its page and it joins your weeks.</p>');
   const done = w.got >= w.n, sun = !today().getDay(), pace = r.tight ? 'There isn’t time for every topic, and that’s normal. These are the ones that will help you most.'
-    : `${done ? 'About' : `Turn ${w.n > 1 ? 'these' : 'it'} green by ${sun ? 'tonight' : 'Sunday'}. About`} ${nb((r.per > 1 ? r.per : 'one') + ' a week')} gets you through every topic by ${long(r.by).replace(' ', '\u00a0')}.`;
+    : `${done ? 'About' : `Finish ${w.n > 1 ? 'these' : 'it'} by ${sun ? 'tonight' : 'Sunday'}. About`} ${nb((r.per > 1 ? r.per : 'one') + ' a week')} gets you through every topic by ${long(r.by).replace(' ', '\u00a0')}.`;
   const papers = dayDiff(r.start) < 70 && KEYS.some(hasPapers) ? ' Fit in a <button type="button" class="lk" data-jpp>past paper</button> each week too.' : '';
-  return card('This week', `<b>${w.got} of ${w.n}</b> green`, `<ul class="jw-l">${w.t.map(id => tickRow(isGreen(id), `data-jt="${esc(id)}" style="--c:var(--${topicRef(id).k})"`, topicLabel(id), RATED[S.conf[id] || 0], !isGreen(id) && `<button type="button" class="hicon jw-s" data-jswap="${esc(id)}" aria-label="Swap ${esc(topicLabel(id))} for another topic" title="Swap it for another topic">${SWAP}</button>`)).join('')}</ul>
+  const L = w.t.map(stopBy).filter(Boolean), cur = open === '' || L.some(s => s.id === open) ? open : L.find(s => !isDone(s))?.id;
+  return card('This week', `<b>${w.got} of ${w.n}</b> done`, `${Object.keys(S.prefs.lv || {}).length ? '' : '<p class="note jw-how">Each stop has up to three steps: learn the cards, practise, then exam questions at the standard of the grade you want.</p>'}<ul class="sl">${L.map(s => stopRow(s, s.id === cur, 'exams', beside(s))).join('')}</ul>
     <p class="note">${done ? 'That’s this week done. ' : ''}${pace}${papers}</p>${done ? '<div class="row"><button type="button" class="ghost x" data-jmore>Add two more</button></div>' : ''}`);
 }
 /* papers with no date yet: all of them to begin with */
@@ -132,7 +137,7 @@ export function renderExams() {
   const r = road(), past = behind(r), sat = L.filter(e => e.d && SUBJ[e.k] && been(e.d, e.s)), aims = KEYS.filter(aimOf);
   $('exGoals').innerHTML = goalsPanel();
   $('exHead').innerHTML = `<div class="secthead ex-hd"><h3 class="ex-h">Your journey</h3><button type="button" class="ghost x" id="exNew">Add a date</button></div>
-    ${r.total && r.stage !== 'exams' && r.stage !== 'over' ? `<div class="jn-sum"><p><b>${r.green} of ${r.total}</b> topics green</p><div class="fc-bar" aria-hidden="true"><i style="width:${r.green / r.total * 100}%"></i></div></div>` : ''}`;
+    ${r.total && r.stage !== 'exams' && r.stage !== 'over' ? `<div class="jn-sum"><p><b>${r.done} of ${r.total}</b> stops done</p><div class="fc-bar" aria-hidden="true"><i style="width:${r.done / r.total * 100}%"></i></div></div>` : ''}`;
   const back = [...past.show, ...sat.map(e => ({d:e.d, k:e.k, id:e.id, t:named(e), sub:[[wd(e.d), e.s].filter(Boolean).join(' ')], right:'Done', cls:'past sat'}))].sort((a, b) => a.d.localeCompare(b.d));
   $('exList').innerHTML = (past.more ? `<li class="jn-more"><button type="button" class="lk" data-jall>Show ${past.more} earlier</button></li>` : '') + back.map(step).join('') + now(r) + years(coming(r)) + undated(L)
     + step({d:RESULTS[examYear()], t:'Results day', sub:[aims.length ? why() : RESULTS[examYear()] ? wd(RESULTS[examYear()]) : 'In the middle of the month'], cls:'end',
@@ -140,7 +145,7 @@ export function renderExams() {
 }
 export function initExams() {
   initDates(saved => { if (saved) exEdit = false; renderExams(); });   // once they're saved, show the list
-  onEnter('exams', () => { exEdit = all = false; renderExams(); });
+  onEnter('exams', () => { exEdit = all = false; open = null; renderExams(); });
   $('exUse').addEventListener('click', openDates);
   $('exEdit').addEventListener('click', () => { exEdit = !exEdit; renderExams(); });
   $('exHead').addEventListener('click', e => { if (e.target.closest('#exNew')) openAdd({t:'test', kinds:'some'}); });
@@ -149,7 +154,7 @@ export function initExams() {
     S.prefs.exams = {...S.prefs.exams, [id]:cur}; putPrefs(); refresh();
     document.querySelector(focus)?.focus();
   };
-  const list = $('exList');
+  const list = $('exList'), at = id => list.querySelector(`[data-jt="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
   list.addEventListener('change', e => { const id = e.target.dataset.exd; if (id) save(id, 'd', e.target.value, `[data-exd="${id}"]`); });
   list.addEventListener('input', e => { const w = e.target.closest('.dpick'); if (w) w.classList.toggle('empty', !e.target.value); });
   list.addEventListener('click', e => {
@@ -157,17 +162,18 @@ export function initExams() {
     const b = e.target.closest('button') || e.target.closest('li.go')?.querySelector('.ex-m'), D = b?.dataset; if (!b) return;   // anywhere on its row
     if (D.exm) openItem(D.exm);
     else if (D.exs1) { const s = S.sess.find(x => x.id === D.exs1); if (s) openPapers({k:s.subj, ...(s.pp.e ? {e:s.pp.e, y:s.pp.y} : {id:s.id})}); }
-    else if (D.jt) { openTopic(D.jt); go('subjects'); }
+    else if (D.jt) { open = b.getAttribute('aria-expanded') === 'true' ? '' : D.jt; renderExams(); at(D.jt); sfx('tap'); }
+    else if (D.jo) { openTopic(D.jo); go('subjects'); }
     else if (D.jp) openPapers({k:D.jp});
     else if (D.jpp != null) openPapers({k:KEYS.find(hasPapers)});
     else if (D.jcheck != null) startCheck('mix', 'exams');
-    else if (D.jmore != null) { if (moreTopics()) refresh(); else notice('That’s every topic for now.'); }
+    else if (D.jmore != null) { if (moreStops()) refresh(); else notice('That’s every topic for now.'); }
     else if (D.jswap) {
-      const id = D.jswap, w = swapTopic(id), at = id => list.querySelector(`[data-jt="${id}"]`)?.focus({preventScroll:true}); if (!w) return notice('There’s nothing left to swap it for.');
-      sfx('flip'); refresh(); at(w.to);
+      const id = D.jswap, t = stopBy(id).topic, w = swapStop(id); if (!w) return notice('There’s nothing left to swap it for.');
+      sfx('flip'); open = w.to; refresh(); at(w.to);
       /* a topic you haven't been taught yet can wait until you say so, as on Today */
-      if (!S.conf[id]) notice(`Swapped. Not learned ${topicLabel(id)} yet?`, () => { S.prefs.later = {...S.prefs.later, [id]:T0()}; putPrefs(); refresh(); notice('OK. It won’t be suggested for now.'); }, 'Not yet');
-      else notice(`${topicLabel(w.to)} this week instead.`, () => { w.undo(); refresh(); at(id); });
+      if (!S.conf[t] && !stopsDone(t)) notice(`Swapped. Not learned ${topicLabel(t)} yet?`, () => { S.prefs.later = {...S.prefs.later, [t]:T0()}; putPrefs(); refresh(); notice('OK. It won’t be suggested for now.'); }, 'Not yet');
+      else notice(`${stopName(stopBy(w.to))} this week instead.`, () => { w.undo(); open = id; refresh(); at(id); });
     }
     else if (D.jall != null) { all = true; const y = list.getBoundingClientRect().bottom; renderExams(); scrollBy(0, list.getBoundingClientRect().bottom - y); }   // what you were looking at stays put
     else if (b.id === 'exAdd') { exEdit = true; renderExams(); scrollTo({top:0, behavior:'instant'}); }

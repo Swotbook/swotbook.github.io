@@ -1,6 +1,6 @@
 /* Quick checks to run before putting anything live:
      node tools/check.mjs           everything, in a few seconds
-     node tools/check.mjs cards     only the parts named: code, look, cards, questions, practice, marking, bounds, release
+     node tools/check.mjs cards     only the parts named: code, look, cards, questions, practice, stops, marking, bounds, release
    Nothing to install, and nothing leaves this computer. It reads all the code, every card, every exam question and every kind of
    practice question, marks a pile of answers, and says what's wrong. tools/test/walk.mjs is the one that needs a browser. */
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { execFile, execFileSync } from 'node:child_process'; import { fileURLToPath } from 'node:url';
@@ -92,6 +92,30 @@ const CHECKS = {
       }
     }
     return `${kinds} kinds of practice question, ${n.toLocaleString('en-GB')} made and marked`;
+  },
+
+  /* the parts big topics are cut into (js/parts.js): every card, question and kind of practice has a part, no card or question has two,
+     and on every board a topic's stops hold all of its cards between them */
+  async stops() {
+    const { _parts, _index, stopsOf } = await load('parts'), { CATALOGUE } = await load('boards'), { S } = await load('store'), C = await load('course'), R = await load('srs'), P = await load('practice'), was = S.prefs; let n = 0;
+    for (const [k, T] of Object.entries(_parts)) {
+      const D = (await load('data/cards-' + SUBJECTS[k])).default, Q = (await load('data/questions-' + SUBJECTS[k])).default, I = _index(k), lists = new Set(Object.keys(I.cards).map(id => id.replace(/:\d+$/, ''))), slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), no = m => say('stops', `${SUBJECTS[k]}: ${m}`);
+      const real = Object.entries(D).flatMap(([t, d]) => [...(d.c || []).map((_, i) => `b:${t}:${i}`), ...Object.entries(d.v || {}).flatMap(([v, x]) => x.c.map((_, i) => `b:${t}:${slug(v)}:${i}`))]), there = new Set(real);
+      for (const id of real) if (lists.has(id.replace(/:\d+$/, '')) && !I.cards[id]) no(`${id} isn’t in a part. Add it to one in js/parts.js`);
+      const count = {}; for (const [key, [name, cards, , qs]] of Object.entries(T)) { if (!name || !/^[a-z]+$/.test(key)) no(`the part ${key} needs a name`); const L = cards.split(', ').map(x => { const i = x.indexOf(' '); return [x.slice(0, i), x.slice(i)]; }), each = s => s.split(' ').filter(Boolean).flatMap(x => { const [a, b = a] = x.split('-').map(Number); return Array.from({length:b - a + 1}, (_, i) => a + i); }); for (const [d, s] of L) for (const i of each(s)) { const id = `b:${k}-${d}:${i}`; count[id] = (count[id] || 0) + 1; if (!there.has(id)) no(`${key} has ${id}, which isn’t there`); } for (const i of each(qs)) { const id = `q:${k}-${L[0][0].split(':')[0]}:${i}`; count[id] = (count[id] || 0) + 1; } }
+      for (const [id, x] of Object.entries(count)) if (x > 1) no(`${id} is in ${x} parts`);
+      const home = new Set([...lists].map(x => x.split(':')[1])); for (const t of home) (Q[t] || []).forEach((_, i) => { if (!count[`q:${t}:${i}`]) no(`question q:${t}:${i} isn’t in a part`); }); for (const id in count) if (id.startsWith('q:') && !Q[id.split(':')[1]]?.[+id.split(':')[2]]) no(`${id} isn’t there`);
+      const prac = P.hasPractice(k) ? new Set() : null;
+      for (const b of Object.keys(CATALOGUE[k].boards)) {
+        S.prefs = {...was, course:{[k]:b}, year:2027, split:'ma', opts:'later', choice:{}}; await C.setCourse(S.prefs.course); if (prac) await P.loadPractice(k);
+        for (const id of C.topicGroups(k).flatMap(g => g.ids)) for (const o of R.deck(id).choices || ['']) {
+          S.prefs.choice = o ? {[k + '-' + C.topicRef(id).t]:o} : {}; const L = stopsOf(id), all = R.deck(id).cards.map(c => c.id); n++; if (!L.length) no(`${id} on ${b} has no stops`);
+          if (prac && C.HOME[k] && home.has(id)) for (const x of P.kindsFor(id)) if (!I.kinds[x.id]) no(`practice ${x.id} isn’t in a part`);
+          if (L.length > 1) { const got = L.flatMap(s => s.cards); if (got.length !== all.length || new Set(got).size !== got.length) no(`${id}${o ? ` (${o})` : ''} on ${b}: its stops have ${got.length} cards and it has ${all.length}`); for (const s of L) if (s.cards.length < 5) no(`${s.id} on ${b} has only ${s.cards.length} cards`); }
+        }
+      }
+    }
+    S.prefs = was; return `${Object.values(_parts).reduce((a, T) => a + Object.keys(T).length, 0)} parts of big topics, on every board`;
   },
 
   /* answers and sums the way students really type them (tools/test/), which have caught the marker out before */

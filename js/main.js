@@ -19,6 +19,8 @@ import { initMatch } from './views/match.js';
 import { initMock, mockOn, resumeMock } from './views/mock.js';
 import { renderHw, initHomework } from './views/homework.js';
 import { renderExams, initExams } from './views/exams.js';
+import { told, initSteps } from './views/steps.js';
+import { settle } from './path.js';
 import { initGoals } from './views/goals.js';
 import { initBeat } from './views/beat.js';
 import { renderProgress, initProgress } from './views/progress.js';
@@ -31,6 +33,7 @@ import { renderTimer, initFocus } from './views/focus.js';
 import { renderDay, initDay } from './views/dayplan.js';
 import { $, T0 } from './util.js';
 import { startCloud, cloud, onCloud, configured } from './sync/cloud.js';
+import { keepWeek } from './journey.js';
 import { bar, unbar } from './bar.js';
 import { initXP, notice } from './xp.js';
 import { initAI } from './ai.js';
@@ -57,14 +60,14 @@ if (document.documentElement.hasAttribute('data-framed')) {
   await new Promise(() => {});
 }
 await arrive();   // from the site's old address, with what was saved there
-onRefresh(() => { if (!KEYS.length) return; renderHeader(); renderDay(); renderToday(); renderTimer(); renderPlan(); renderCal(); renderCards(); renderQs(); renderSubjects(); renderHw(); renderExams(); renderPrep(); renderProgress(); renderPrefs(); renderLook(); applyLook(); renderFeatBtn(); renderBuddy(); topicOpts(); renderCloud(); animateCounts(); });
+onRefresh(() => { if (!KEYS.length) return; told(settle()); renderHeader(); renderDay(); renderToday(); renderTimer(); renderPlan(); renderCal(); renderCards(); renderQs(); renderSubjects(); renderHw(); renderExams(); renderPrep(); renderProgress(); renderPrefs(); renderLook(); applyLook(); renderFeatBtn(); renderBuddy(); topicOpts(); renderCloud(); animateCounts(); });
 
 /* no subjects chosen yet: every tab leads to the welcome screen */
 setGate(t => S.prefs.course || t === 'quiz' ? t : 'welcome');   // a friend's challenge needs nothing set up
 /* restoring a backup (or the Claude copy loading saved data) can change the subjects */
 setAfterReplace(async () => { await applyCourse(); renderWelcome(); if (!S.prefs.course) go('welcome'); else if (!document.getElementById('p-welcome').hidden && !changing()) go('today'); });
 
-initPaper(); initRouter(); initWelcome(); initDay(); initToday(); initSubjects(); initStudy(); initExam(); initQuiz(); initPractice(); initFormulae(); initOpeners(); initMatch(); initMock(); initHomework(); initExams(); initGoals(); initProgress(); initSettings(); initOptions(); initYears(); initLook(); initCloud(); initAccount(); initFocus(); initCards(); initQs(); initPlan(); initAdd(); initLessons(); initCal(); initPrep(); initFeatures();
+initPaper(); initRouter(); initWelcome(); initDay(); initToday(); initSubjects(); initStudy(); initExam(); initQuiz(); initPractice(); initFormulae(); initOpeners(); initMatch(); initMock(); initHomework(); initExams(); initSteps(); initGoals(); initProgress(); initSettings(); initOptions(); initYears(); initLook(); initCloud(); initAccount(); initFocus(); initCards(); initQs(); initPlan(); initAdd(); initLessons(); initCal(); initPrep(); initFeatures();
 migrateKnown();
 const h0 = location.hash.slice(1);
 await applyCourse();
@@ -83,7 +86,7 @@ function saving() {
   const out = configured && !cloud.email, acc = out ? [['Sign in', () => document.getElementById('acctBtn').click()]] : [];
   bar('save', (trouble === 'full' ? 'This device has no room left to save your progress' : 'This browser isn’t saving your progress, so it goes when you close the page. You may be in a private window') + (window.claude ? '.' : out ? '. Sign in, and it’s kept in your account instead.' : cloud.email ? ', but it’s still backing up to your account.' : '.'), acc);
 }
-onTrouble(saving); onCloud(saving); saving();
+onTrouble(saving); onCloud(saving); onCloud(keepWeek); saving();
 connect().catch(() => {});
 initAI().then(() => { if (document.body.classList.contains('ai-img') && KEYS.length) refresh(); }).catch(() => {});
 startCloud().catch(() => {});

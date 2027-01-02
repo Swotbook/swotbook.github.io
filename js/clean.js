@@ -57,7 +57,7 @@ const PREFS = {
   choice:v => { const o = {}; if (plain(v)) for (const [k, x] of Object.entries(v)) if (typeof x === 'string' && !(k in {})) o[k] = x.slice(0, 200); return o; },
   exams:map(exam), later:map(day), paper:map(yes), look:map(either(num, code)),
   course:v => { if (!plain(v)) return undefined; const o = {}; for (const [k, x] of Object.entries(v)) if (/^[a-z][\w-]*$/i.test(k) && !(k in {})) { const y = plain(x) ? obj({n:text(80), c:num, ex:num}, ['n'])(x) : id(x); if (y) o[k] = y; } return o; },
-  aim:map(grade), aims:code, why:text(80), went:map(day), week:obj({d:day, t:list(id), x:list(id)}, ['d', 't']),
+  aim:map(grade), aims:code, lv:map(obj({at:num, re:num, no:num}, ['at'])), why:text(80), went:map(day), week:obj({d:day, t:list(id), x:list(id)}, ['d', 't']),
   les:obj({n:num, a:week, b:week, w:day, wk:code, made:day}, ['a']), now:map(id),
   grades:map(v => list(x => Array.isArray(x) && day(x[0]) && grade(x[1]) ? [x[0], x[1]] : undefined)(v)),
   plan:obj({wk:num, we:num, wkAt:clock, weAt:clock, len:num, off:list(num), wks:num, made:day, days:list(obj({d:day, b:list(session), ex:list(text(200)), o:code}, ['d']))}),

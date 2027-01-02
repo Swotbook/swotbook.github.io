@@ -19,7 +19,8 @@ import { openPapers } from './questionbank.js';
 import { logSession } from './today.js';
 import { paperName, paperOf, short, lostOn } from '../papers.js';
 import { testedOn, askedOn, gone } from '../prep.js';
-import { mondayOf, toGo, isGreen } from '../journey.js';
+import { mondayOf, toGo } from '../journey.js';
+import { openStop, stopBy, isDone } from '../path.js';
 import { xpNow, gain, notice } from '../xp.js';
 import { sfx, ambient, AMBIENT } from '../sound.js';
 import { common } from '../local.js';
@@ -41,30 +42,32 @@ function touched() {
 const lastCard = cs => cs.reduce((b, c) => { const s = S.srs[c.id]; if (!s?.d) return b; const r = iso(addDays(parseISO(s.d), -(s.i || 0))); return r > b ? r : b; }, '');
 const CW = {1:[6, 'rated red'], 2:[4, 'rated amber'], 0:[3, 'not started yet'], 3:[0, '']};
 
-/* off: days from now, for the calendar's plan, which weighs each day as it will look then */
+/* off: days from now, for the calendar's plan, which weighs each day as it will look then. rest: how much of its score it lost for being
+   revised in the last few days, which matters when you're choosing for today but not for the week (js/journey.js) */
 export function suggestions(off = 0) {
   if (!KEYS.length) return [];
-  const t = touched(), w = weekSums(), lost = lostOn(), tests = testedOn(off), next = askedOn(off), over = gone(off), near = {}, W = S.prefs.week, week = W?.d === mondayOf(addDays(today(), off)) ? new Set(W.t) : null, far = Object.fromEntries(KEYS.map(k => [k, toGo(k)]));
+  const t = touched(), w = weekSums(), lost = lostOn(), tests = testedOn(off), next = askedOn(off), over = gone(off), near = {}, W = S.prefs.week, week = W?.d === mondayOf(addDays(today(), off)) ? new Set(W.t.map(stopBy).filter(s => s && !isDone(s)).map(s => s.topic)) : null, far = Object.fromEntries(KEYS.map(k => [k, toGo(k)]));
   for (const [id, x] of Object.entries(next)) { const k = topicRef(id)?.k; if (k && !(near[k] <= x.n)) near[k] = x.n; }
   const first = Object.keys(near).sort((a, b) => near[a] - near[b])[0];
   const low = KEYS.length > 1 && w.all ? KEYS.slice().sort((a, b) => w.sum[a] - w.sum[b])[0] : null;
   return planTopics().filter(id => !over.has(id)).map((id, order) => {
-    const k = topicRef(id).k, cs = deck(id).cards, due = cs.filter(isDue).length, why = [];
+    const k = topicRef(id).k, cs = deck(id).cards, due = cs.filter(isDue).length, why = []; let rest = 0;
     const add = (n, s) => { if (n) why.push([n, s]); };
     add(...(S.conf[id] ? CW[S.conf[id]] : S.prefs.later?.[id] ? [0, ''] : CW[0]));   // not learned yet: wait
+    if (S.conf[id] !== 3 && !openStop(id)) add(-3, '');   // every step's done
     const x = next[id], y = tests[id];
     if (y) add(9 - y.n, `${y.t} ${inDays(y.n)}`);
     if (x && x.n <= 60) add(3 - x.n / 20 + (k === first ? 1 : 0), y?.n === x.n ? '' : `${x.p} ${inDays(x.n)}`);
     else if (k === first) add(1, 'your first exam');
-    if (week?.has(id) && !isGreen(id)) add(2.5, 'one of this week’s topics');
+    if (week?.has(id)) add(2.5, 'on this week’s path');
     if (far[k]) add(Math.min(2, far[k]) * .6, far[k] > 1 ? `${far[k]} grades to go` : '');
     if (k === low) add(1.5, 'least revised this week');
     if (due) add(Math.min(2, due / 4), `${plural(due, 'flashcard')} due`);
     /* raw: it cost you marks, and you haven't been back to it since */
     const last = [t[id] || '', lastCard(cs)].sort().pop(), P = lost[id], raw = P && !(last > P.date);
     if (P) add(raw ? 7 : 1, !raw ? '' : `cost you marks in ${P.pp?.e ? short(paperOf(P.pp.e) || {p:'a past paper'}) : P.ev && P.pp?.n ? `your ${P.pp.n}` : P.pp?.n || 'a past paper'}`);
-    if (last) { const n = off - dayDiff(last); if (n <= 1) add(raw && n ? 0 : y && n ? -2 : -5, ''); else if (n <= 3) add(raw ? 0 : y ? -1 : -2, ''); else if (n >= 10) add(n >= 21 ? 1.5 : .75, `last revised ${ago(n)}`); }
-    return {id, k, order, score:why.reduce((a, [n]) => a + n, 0), why:why.filter(([n, s]) => s && n > .5).sort((a, b) => b[0] - a[0]).slice(0, 2).map(x => x[1])};
+    if (last) { const n = off - dayDiff(last); if (n <= 3) add(rest = n <= 1 ? raw && n ? 0 : y && n ? -2 : -5 : raw ? 0 : y ? -1 : -2, ''); else if (n >= 10) add(n >= 21 ? 1.5 : .75, `last revised ${ago(n)}`); }
+    return {id, k, order, rest, score:why.reduce((a, [n]) => a + n, 0), why:why.filter(([n, s]) => s && n > .5).sort((a, b) => b[0] - a[0]).slice(0, 2).map(x => x[1])};
   }).sort((a, b) => b.score - a.score || a.order - b.order);
 }
 
